@@ -28,16 +28,26 @@ Donor support helps the school provide learning opportunities and assistance to 
 
 This responsive school website is built with React, TypeScript, Vite, and SCSS. It includes information about the school, admissions, programmes, facilities, donations, contacts, and a photo gallery.
 
+### Project structure
+
+```
+frontend/   React + TypeScript + Vite public website (and, soon, the staff/student/parent portal)
+backend/    Express + MongoDB API for school management (in progress)
+```
+
 ### Run locally
 
-Install dependencies, then start the Vite development server:
+Install dependencies, then start the Vite development server from the `frontend` folder:
 
 ```sh
+cd frontend
 npm install
 npm run dev
 ```
 
-Check the production build and lint the project with:
+In development, Vite forwards requests to `/api` to the backend at `http://localhost:5000`.
+
+Check the production build and lint the project (inside `frontend/`) with:
 
 ```sh
 npm run build
@@ -50,6 +60,6 @@ The Contact page validates entries in the browser and sends valid submissions to
 
 ### Deploy to Host Africa shared hosting
 
-Run `npm run build`, then upload the contents of the generated `dist` directory to the hosting account’s website document root. Vite reads `VITE_FORMSPREE_ENDPOINT` at build time, so configure the deployment environment before creating the production build. Note that client-side form endpoints are visible in the published site and must not contain private credentials.
+Run `npm run build` inside `frontend/`, then upload the contents of the generated `frontend/dist` directory to the hosting account’s website document root. Vite reads `VITE_FORMSPREE_ENDPOINT` at build time, so configure the deployment environment before creating the production build. Note that client-side form endpoints are visible in the published site and must not contain private credentials.
 
-> **Image assets:** Large school photos under `src/assets/images/` are excluded by `.gitignore` to keep Git pushes small. Keep the local assets available when building, or arrange separate image hosting before building from a fresh clone.
+> **Image assets:** Large school photos under `frontend/src/assets/images/` are excluded by `.gitignore` to keep Git pushes small. Keep the local assets available when building, or arrange separate image hosting before building from a fresh clone.

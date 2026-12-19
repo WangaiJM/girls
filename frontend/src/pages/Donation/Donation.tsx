@@ -66,7 +66,7 @@ const Donation = () => (
       className="donation-page__banner"
       style={{ backgroundImage: `url("${donationBannerImage}")` }}
       role="img"
-      aria-label="Support education at Petal Girls Senior School"
+      aria-label="Support education at Petal Girls School"
     />
 
     <div className="container donation-page__content">

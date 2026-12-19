@@ -12,7 +12,7 @@ const facilitySections = [
       "Classrooms with interactive Promethean Boards",
     ],
     image: labImage,
-    imageAlt: "Science laboratory facilities at Petal Girls Senior School",
+    imageAlt: "Science laboratory facilities at Petal Girls School",
   },
   {
     title: "Sports Facilities",
@@ -28,7 +28,7 @@ const Facilities = () => (
       className="facilities-page__banner"
       style={{ backgroundImage: `url("${classroomImage}")` }}
       role="img"
-      aria-label="Learning at Petal Girls Senior School"
+      aria-label="Learning at Petal Girls School"
     />
 
     <div className="container facilities-page__content">

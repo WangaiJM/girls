@@ -82,7 +82,7 @@ const About = () => (
         <img
           className="about-section__image"
           src={assemblyImage}
-          alt="Students gathered at a Petal Girls Senior School assembly"
+          alt="Students gathered at a Petal Girls School assembly"
         />
       </section>
 

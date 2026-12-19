@@ -11,8 +11,12 @@ node_modules
 dist
 dist-ssr
 *.local
-src/assets/images/
-public/documents/
+
+# Backend secrets and uploads
+.env
+backend/uploads/
+frontend/src/assets/images/
+frontend/public/documents/
 
 # Editor directories and files
 .vscode/*

@@ -11,6 +11,7 @@ const links = [
   { to: "/gallery", label: "Gallery" },
   { to: "/donation", label: "Donate" },
   { to: "/contacts", label: "Contact Us" },
+  { to: "/login", label: "Portal" },
 ];
 
 const Nav = () => {

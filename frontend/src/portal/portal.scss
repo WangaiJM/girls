@@ -1,0 +1,364 @@
+// Styles for the login page and the staff/student/parent portal.
+// Uses the same colours as the public site (see index.scss).
+
+// ---------- Layout ----------
+.portal {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.portal__topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.2rem 2rem;
+  background: var(--primary-color);
+  color: #fff;
+}
+
+.portal__brand {
+  color: #fff;
+  font-weight: bold;
+  font-size: 1.8rem;
+}
+
+.portal__user {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+
+  span {
+    display: flex;
+    flex-direction: column;
+    text-align: right;
+  }
+
+  small {
+    opacity: 0.85;
+  }
+}
+
+.portal__body {
+  flex: 1;
+  display: flex;
+}
+
+.portal__menu {
+  width: 22rem;
+  flex-shrink: 0;
+  background: var(--surface-color);
+  border-right: 1px solid var(--line-color);
+  padding: 2rem 0;
+
+  a {
+    display: block;
+    padding: 1rem 2rem;
+    color: var(--text-color);
+    border-left: 4px solid transparent;
+
+    &:hover {
+      background: var(--surface-hover);
+    }
+
+    &.active {
+      border-left-color: var(--primary-color);
+      background: var(--surface-hover);
+      color: var(--primary-color);
+      font-weight: bold;
+    }
+  }
+}
+
+.portal__content {
+  flex: 1;
+  padding: 2.5rem;
+  min-width: 0;
+
+  h2 {
+    margin-bottom: 1rem;
+    color: var(--accent-color);
+  }
+}
+
+// On phones the side menu becomes a row of links above the content.
+@media (max-width: 768px) {
+  .portal__body {
+    flex-direction: column;
+  }
+
+  .portal__menu {
+    width: 100%;
+    padding: 0;
+    border-right: none;
+    border-bottom: 1px solid var(--line-color);
+
+    ul {
+      display: flex;
+      overflow-x: auto;
+    }
+
+    a {
+      border-left: none;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+
+      &.active {
+        border-bottom-color: var(--primary-color);
+      }
+    }
+  }
+
+  .portal__content {
+    padding: 1.5rem;
+  }
+
+  .portal__topbar {
+    padding: 1rem;
+  }
+}
+
+// ---------- Building blocks ----------
+.portal-card {
+  display: block;
+  background: var(--surface-color);
+  border: 1px solid var(--line-color);
+  border-radius: 8px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  color: var(--text-color);
+
+  h3 {
+    margin-bottom: 0.8rem;
+    color: var(--accent-color);
+  }
+}
+
+.portal-card--link:hover {
+  border-color: var(--primary-color);
+  background: var(--surface-muted);
+}
+
+.portal-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(26rem, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.portal-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.portal-form {
+  max-width: 48rem;
+
+  h2,
+  h3 {
+    margin-bottom: 1.5rem;
+  }
+}
+
+.portal-form--grid {
+  max-width: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr));
+  gap: 0 2rem;
+
+  h3,
+  .portal-error {
+    grid-column: 1 / -1;
+  }
+}
+
+.portal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  font-weight: bold;
+  font-size: 1.4rem;
+
+  input,
+  select,
+  textarea {
+    font: inherit;
+    font-weight: normal;
+    font-size: 1.6rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+
+    &:focus {
+      outline: 2px solid var(--primary-color);
+      outline-offset: 1px;
+    }
+  }
+}
+
+.portal-button {
+  font: inherit;
+  padding: 0.9rem 2rem;
+  border: none;
+  border-radius: 6px;
+  background: var(--button-color);
+  color: #fff;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--primary-color);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+}
+
+.portal-button--light {
+  background: #fff;
+  color: var(--button-color);
+  border: 1px solid var(--border-color);
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+}
+
+.portal-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  input,
+  select {
+    font: inherit;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+  }
+
+  input {
+    flex: 1;
+    min-width: 20rem;
+  }
+}
+
+.portal-table-wrap {
+  overflow-x: auto;
+  background: var(--surface-color);
+  border: 1px solid var(--line-color);
+  border-radius: 8px;
+}
+
+.portal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.4rem;
+
+  th,
+  td {
+    text-align: left;
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid var(--line-color);
+    vertical-align: middle;
+  }
+
+  th {
+    background: var(--surface-muted);
+    color: var(--accent-color);
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+.portal-table__actions {
+  white-space: nowrap;
+
+  button {
+    font: inherit;
+    font-size: 1.3rem;
+    margin-right: 0.6rem;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--accent-color);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--surface-hover);
+    }
+
+    &.danger {
+      color: #b00020;
+    }
+  }
+}
+
+.portal-muted {
+  color: #666;
+  text-align: left;
+}
+
+.portal-error {
+  color: #b00020;
+  margin-bottom: 1.5rem;
+  text-align: left;
+}
+
+.portal-success {
+  color: #1b5e20;
+  margin-bottom: 1.5rem;
+  text-align: left;
+}
+
+.portal-notice {
+  background: var(--surface-hover);
+  border-left: 4px solid var(--primary-color);
+  padding: 1rem 1.2rem;
+  margin-bottom: 1.5rem;
+  text-align: left;
+}
+
+.portal-loading {
+  padding: 4rem;
+  text-align: center;
+}
+
+// ---------- Login page ----------
+.login-page {
+  display: flex;
+  justify-content: center;
+  padding: 5rem 1.5rem;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 42rem;
+
+  h2 {
+    color: var(--accent-color);
+    margin-bottom: 0.4rem;
+  }
+
+  > .portal-muted {
+    margin-bottom: 2rem;
+  }
+
+  .portal-button {
+    width: 100%;
+  }
+}
+
+.login-card__help {
+  margin-top: 1.5rem;
+  font-size: 1.4rem;
+}

@@ -1,0 +1,140 @@
+// Admin-only management of user accounts: list, view, create, edit, reset password, delete.
+import { Router } from "express";
+import bcrypt from "bcryptjs";
+import { z } from "zod";
+import { requireAuth, requireRole } from "../../middleware/auth.js";
+import { ApiError } from "../../utils/ApiError.js";
+import { ROLES, User, publicUser } from "./user.model.js";
+
+const router = Router();
+
+// Every route in this file needs a logged-in admin.
+router.use(requireAuth, requireRole("admin"));
+
+const createUserSchema = z
+  .object({
+    firstName: z.string().trim().min(2, "First name must be at least 2 characters"),
+    lastName: z.string().trim().min(2, "Last name must be at least 2 characters"),
+    email: z.email("Enter a valid email address").optional().or(z.literal("")),
+    admissionNo: z.string().trim().optional(),
+    phone: z.string().trim().optional(),
+    role: z.enum(ROLES),
+    position: z.string().trim().optional(),
+    password: z.string().min(8, "Temporary password must be at least 8 characters"),
+  })
+  .refine((data) => data.role === "student" || data.email, {
+    message: "Email is required for staff, parents and admins",
+    path: ["email"],
+  })
+  .refine((data) => data.role !== "student" || data.admissionNo || data.email, {
+    message: "Students need an admission number or an email",
+    path: ["admissionNo"],
+  });
+
+const updateUserSchema = z.object({
+  firstName: z.string().trim().min(2).optional(),
+  lastName: z.string().trim().min(2).optional(),
+  email: z.email("Enter a valid email address").optional(),
+  admissionNo: z.string().trim().optional(),
+  phone: z.string().trim().optional(),
+  role: z.enum(ROLES).optional(),
+  position: z.string().trim().optional(),
+  isActive: z.boolean().optional(),
+});
+
+const resetPasswordSchema = z.object({
+  password: z.string().min(8, "Temporary password must be at least 8 characters"),
+});
+
+async function findUserOr404(id: string) {
+  const user = await User.findById(id).catch(() => null);
+  if (!user) throw new ApiError(404, "User not found.");
+  return user;
+}
+
+// GET /api/users?role=staff&search=jane
+router.get("/", async (req, res) => {
+  const filter: Record<string, unknown> = {};
+
+  const role = req.query.role;
+  if (typeof role === "string" && ROLES.includes(role as (typeof ROLES)[number])) {
+    filter.role = role;
+  }
+
+  const search = req.query.search;
+  if (typeof search === "string" && search.trim()) {
+    // Escape special characters so the search text is matched literally.
+    const pattern = new RegExp(search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+    filter.$or = [
+      { firstName: pattern },
+      { lastName: pattern },
+      { email: pattern },
+      { admissionNo: pattern },
+    ];
+  }
+
+  const users = await User.find(filter).sort({ role: 1, lastName: 1, firstName: 1 });
+  res.json({ users: users.map(publicUser) });
+});
+
+router.get("/:id", async (req, res) => {
+  const user = await findUserOr404(req.params.id);
+  res.json({ user: publicUser(user) });
+});
+
+router.post("/", async (req, res) => {
+  const data = createUserSchema.parse(req.body);
+
+  const user = await User.create({
+    firstName: data.firstName,
+    lastName: data.lastName,
+    email: data.email || undefined,
+    admissionNo: data.admissionNo || undefined,
+    phone: data.phone,
+    role: data.role,
+    position: data.role === "staff" ? data.position : undefined,
+    passwordHash: await bcrypt.hash(data.password, 10),
+    mustChangePassword: true,
+  });
+
+  res.status(201).json({ user: publicUser(user) });
+});
+
+router.patch("/:id", async (req, res) => {
+  const data = updateUserSchema.parse(req.body);
+  const user = await findUserOr404(req.params.id);
+
+  // Stop an admin from locking themselves out by accident.
+  const isSelf = user.id === req.user!.id;
+  if (isSelf && (data.isActive === false || (data.role && data.role !== "admin"))) {
+    throw new ApiError(400, "You cannot deactivate your own account or remove your own admin role.");
+  }
+
+  // An empty email or admission number means "remove it" (they must be unique, so no blanks).
+  if (data.admissionNo === "") data.admissionNo = undefined;
+
+  user.set(data);
+  await user.save();
+  res.json({ user: publicUser(user) });
+});
+
+router.post("/:id/reset-password", async (req, res) => {
+  const { password } = resetPasswordSchema.parse(req.body);
+  const user = await findUserOr404(req.params.id);
+
+  user.passwordHash = await bcrypt.hash(password, 10);
+  user.mustChangePassword = true;
+  await user.save();
+
+  res.json({ message: "Password reset. The user must choose a new password at next login." });
+});
+
+router.delete("/:id", async (req, res) => {
+  const user = await findUserOr404(req.params.id);
+  if (user.id === req.user!.id) throw new ApiError(400, "You cannot delete your own account.");
+
+  await user.deleteOne();
+  res.json({ message: "User deleted." });
+});
+
+export default router;

@@ -1,0 +1,53 @@
+// requireAuth: only logged-in users may continue.
+// requireRole("admin", "staff"): only users with one of these roles may continue.
+import type { NextFunction, Request, Response } from "express";
+import jwt from "jsonwebtoken";
+import { env } from "../config/env.js";
+import { User, type Role, type UserDoc } from "../modules/users/user.model.js";
+import { ApiError } from "../utils/ApiError.js";
+
+export const AUTH_COOKIE = "petal_token";
+
+// Lets every route use req.user after requireAuth has run.
+declare global {
+  namespace Express {
+    interface Request {
+      user?: UserDoc;
+    }
+  }
+}
+
+type TokenPayload = { userId: string };
+
+export function createToken(userId: string) {
+  return jwt.sign({ userId } satisfies TokenPayload, env.JWT_SECRET, { expiresIn: "7d" });
+}
+
+export async function requireAuth(req: Request, _res: Response, next: NextFunction) {
+  const token = req.cookies?.[AUTH_COOKIE];
+  if (!token) throw new ApiError(401, "Please log in.");
+
+  let payload: TokenPayload;
+  try {
+    payload = jwt.verify(token, env.JWT_SECRET) as TokenPayload;
+  } catch {
+    throw new ApiError(401, "Your session has expired. Please log in again.");
+  }
+
+  // Look the user up every time, so a deactivated account is locked out at once.
+  const user = await User.findById(payload.userId);
+  if (!user || !user.isActive) throw new ApiError(401, "Your account is not active.");
+
+  req.user = user;
+  next();
+}
+
+export function requireRole(...roles: Role[]) {
+  return (req: Request, _res: Response, next: NextFunction) => {
+    if (!req.user) throw new ApiError(401, "Please log in.");
+    if (!roles.includes(req.user.role)) {
+      throw new ApiError(403, "You do not have permission to do this.");
+    }
+    next();
+  };
+}

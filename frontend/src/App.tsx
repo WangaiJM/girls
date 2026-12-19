@@ -1,15 +1,32 @@
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter, useLocation } from "react-router-dom";
+import AuthProvider from "./auth/AuthProvider";
 import Footer from "./components/Footer/Footer";
 import Header from "./components/Header/Header";
 import AppRoutes from "./routes/AppRoutes";
 
+// The portal has its own top bar and menu, so hide the public header and footer there.
+const Layout = () => {
+  const { pathname } = useLocation();
+  const isPortal = pathname.startsWith("/portal");
+
+  if (isPortal) return <AppRoutes />;
+
+  return (
+    <>
+      <Header />
+      <main>
+        <AppRoutes />
+      </main>
+      <Footer />
+    </>
+  );
+};
+
 const App = () => (
   <BrowserRouter>
-    <Header />
-    <main>
-      <AppRoutes />
-    </main>
-    <Footer />
+    <AuthProvider>
+      <Layout />
+    </AuthProvider>
   </BrowserRouter>
 );
 

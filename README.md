@@ -54,6 +54,22 @@ npm run build
 npm run lint
 ```
 
+### Run the backend (school portal API)
+
+The backend needs MongoDB: either installed locally, or a free MongoDB Atlas cluster.
+
+```sh
+cd backend
+npm install
+cp .env.example .env      # then edit .env: MONGODB_URI, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
+npm run seed:admin        # creates the first admin account (run once)
+npm run dev               # API on http://localhost:5000
+```
+
+With both `frontend` and `backend` running, open `http://localhost:5173/login` and sign in with the admin account. You will be asked to choose a new password, then you can create staff, student and parent accounts under **Users**.
+
+Useful backend commands: `npm run typecheck`, `npm run build` (compiles to `dist/`), `npm start` (runs the compiled build).
+
 ### Contact form
 
 The Contact page validates entries in the browser and sends valid submissions to Formspree. Its endpoint is configured locally using the `VITE_FORMSPREE_ENDPOINT` environment variable. Keep local configuration out of Git, enable Formspree’s spam protection, and never add passwords, private credentials, student records, or other confidential information to this public repository.

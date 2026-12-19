@@ -1,0 +1,51 @@
+import { Schema, model, type InferSchemaType, type HydratedDocument } from "mongoose";
+
+export const ROLES = ["admin", "staff", "student", "parent"] as const;
+export type Role = (typeof ROLES)[number];
+
+const userSchema = new Schema(
+  {
+    firstName: { type: String, required: true, trim: true },
+    lastName: { type: String, required: true, trim: true },
+
+    // Staff and parents log in with email. Students may log in with admission number instead.
+    email: { type: String, trim: true, lowercase: true, unique: true, sparse: true },
+    admissionNo: { type: String, trim: true, uppercase: true, unique: true, sparse: true },
+
+    phone: { type: String, trim: true },
+    passwordHash: { type: String, required: true, select: false },
+
+    role: { type: String, enum: ROLES, required: true },
+    // Only for staff, e.g. "Teacher", "Bursar", "Principal". Used later for finer access.
+    position: { type: String, trim: true },
+
+    isActive: { type: Boolean, default: true },
+    // Set when an admin creates or resets the account, so the user picks their own password.
+    mustChangePassword: { type: Boolean, default: true },
+    lastLoginAt: { type: Date },
+  },
+  { timestamps: true },
+);
+
+export type UserFields = InferSchemaType<typeof userSchema>;
+export type UserDoc = HydratedDocument<UserFields>;
+
+export const User = model("User", userSchema);
+
+// The user data that is safe to send to the browser (never the password hash).
+export function publicUser(user: UserDoc) {
+  return {
+    id: user.id as string,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    email: user.email,
+    admissionNo: user.admissionNo,
+    phone: user.phone,
+    role: user.role,
+    position: user.position,
+    isActive: user.isActive,
+    mustChangePassword: user.mustChangePassword,
+    lastLoginAt: user.lastLoginAt,
+    createdAt: user.createdAt,
+  };
+}

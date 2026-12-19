@@ -1,0 +1,34 @@
+import { createContext, useContext } from "react";
+
+export type Role = "admin" | "staff" | "student" | "parent";
+
+export type User = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email?: string;
+  admissionNo?: string;
+  phone?: string;
+  role: Role;
+  position?: string;
+  isActive: boolean;
+  mustChangePassword: boolean;
+  lastLoginAt?: string;
+  createdAt: string;
+};
+
+export type AuthState = {
+  user: User | null;
+  loading: boolean; // true while we check if the visitor is already logged in
+  login: (login: string, password: string) => Promise<User>;
+  logout: () => Promise<void>;
+  setUser: (user: User) => void;
+};
+
+export const AuthContext = createContext<AuthState | null>(null);
+
+export function useAuth() {
+  const auth = useContext(AuthContext);
+  if (!auth) throw new Error("useAuth must be used inside <AuthProvider>");
+  return auth;
+}

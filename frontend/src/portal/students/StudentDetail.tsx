@@ -137,11 +137,15 @@ const StudentDetail = () => {
       <div className="portal-heading">
         <h2>{fullName(student)}</h2>
         {!isAdmin && (
-          <Link to={`/portal/students/${student.id}/report`} className="portal-button portal-button--light">Report card</Link>
+          <div className="portal-heading__side">
+            <Link to={`/portal/students/${student.id}/report`} className="portal-button portal-button--light">Report card</Link>
+            <Link to={`/portal/students/${student.id}/attendance`} className="portal-button portal-button--light">Attendance</Link>
+          </div>
         )}
         {isAdmin && !editing && (
           <div className="portal-heading__side">
             <Link to={`/portal/students/${student.id}/report`} className="portal-button portal-button--light">Report card</Link>
+            <Link to={`/portal/students/${student.id}/attendance`} className="portal-button portal-button--light">Attendance</Link>
             <button type="button" className="portal-button" onClick={() => setEditing(true)}>Edit</button>
             <button type="button" className="portal-button portal-button--light" onClick={deleteStudent}>Delete</button>
           </div>

@@ -6,6 +6,7 @@ import helmet from "helmet";
 import morgan from "morgan";
 import { env, isProduction } from "./config/env.js";
 import { errorHandler, notFound } from "./middleware/error.js";
+import attendanceRoutes from "./modules/attendance/attendance.routes.js";
 import announcementRoutes from "./modules/announcements/announcements.routes.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import classRoutes from "./modules/classes/classes.routes.js";
@@ -15,6 +16,7 @@ import promotionRoutes from "./modules/promotion/promotion.routes.js";
 import resultRoutes from "./modules/results/results.routes.js";
 import studentRoutes from "./modules/students/students.routes.js";
 import subjectRoutes from "./modules/subjects/subjects.routes.js";
+import timetableRoutes from "./modules/timetable/timetable.routes.js";
 import userRoutes from "./modules/users/users.routes.js";
 
 const app = express();
@@ -42,6 +44,8 @@ app.use("/api/students", studentRoutes);
 app.use("/api/subjects", subjectRoutes);
 app.use("/api/results", resultRoutes);
 app.use("/api/promotion", promotionRoutes);
+app.use("/api/timetable", timetableRoutes);
+app.use("/api/attendance", attendanceRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

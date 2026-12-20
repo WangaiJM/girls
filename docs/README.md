@@ -2,7 +2,7 @@
 
 This document explains **why** the school website is being extended with a backend, **what** has been decided, and **how** the work is broken into phases. Update it at the end of every phase.
 
-_Last updated: 20 December 2026 · Current status: Phase 5 complete, Phase 6 next_
+_Last updated: 20 December 2026 · Current status: Phase 6 complete, Phase 7 next_
 
 ---
 
@@ -193,10 +193,23 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 - Every promotion is logged with each student's grade, class and status before and after, who ran it and when.
 - **Undo** (the most recent promotion only) puts every student back, switches graduates' logins back on, and removes the classes it created unless someone has since put students in them. Changes made to those students after the promotion are overwritten.
 
-### ⏳ Phase 6: Timetable and attendance
-- A class timetable: day, period, subject and teacher.
-- Teachers take attendance per class each day.
-- Parents get an email when their daughter is marked absent. Attendance reports by student and by class.
+### ✅ Phase 6: Timetable and attendance
+**Bell times** (`/api/timetable/periods`)
+- The periods of the school day, lessons and breaks, shared by every class timetable. It starts with 8 lessons of 40 minutes (8:00 to 4:00, with a short break, tea break, lunch and games). Admins edit the times on the Bell Times page.
+- Changing a period's times keeps the lessons in it. A period that has lessons can't be removed or turned into a break.
+
+**Class timetables** (`/api/timetable`)
+- A Monday-to-Friday grid per class. Admins pick the subject for each lesson; staff can view any class.
+- The teacher isn't entered on the timetable: it comes from **Subject Teachers**, so changing a subject's teacher updates the timetable.
+- Setting a lesson warns (without blocking) if that teacher already has another class at the same time, since some lessons are combined.
+- **My Timetable:** teachers see the lessons they teach across classes; students see their class; parents see each daughter's.
+
+**Attendance** (`/api/attendance`)
+- One register per class per day: each student is Present, Absent, Late or Excused, with an optional note. Everyone starts as Present, so the teacher only marks the exceptions.
+- The class teacher, any teacher of a subject in that class, and admins can take or correct the register. Registers can't be taken for future dates.
+- When a student is marked **Absent**, her parents are emailed straight away, once per day only, even if the register is saved again. Late and Excused don't send an email. The page says which absent students have no parent email on record.
+- **Reports:** per class over a date range (present, late, absent, excused, and % in school, where late counts as in school). Click a student, or open Attendance from her record, for the days she missed. Students see **My Attendance** and parents see **Attendance** for the year.
+- A class with attendance records can't be deleted. Deleting a student deletes her attendance.
 
 ### ⏳ Phase 7: Calendar, planner and to-do list
 - A school events calendar (term dates, exams, meetings, sports), with an audience for each event.
@@ -227,6 +240,8 @@ These are known follow-ups, deliberately left simple for now:
 - **Student import:** if the school's own spreadsheet uses different column names, add a column-matching step; optionally allow updating existing students from a file. Excel (.xlsx) upload if CSV proves awkward.
 - **Results:** a class broadsheet (all subjects × students) and subject analysis; class teacher and principal remarks on report cards; PDF report cards to email to parents; uploading marks from a spreadsheet.
 - **Student status and logins:** deactivate a student's login automatically when she is marked transferred or left by hand (promotion already does this for graduates).
+- **Timetable:** Saturday lessons (only Monday to Friday today), printing a timetable, and a whole-school view to spot clashes.
+- **Attendance:** taking it per lesson instead of once a day; an email or SMS when an absence is corrected; SMS to parents instead of only email.
 - **Promotion:** report cards for a past year show the student's current class in the header; they could use the class she was in that year (it is in the promotion log).
 - **Roles and permissions:** user management is basic today (four roles). Later: finer access for staff by position (e.g. Teacher, Bursar, Principal) and per-feature permissions.
 

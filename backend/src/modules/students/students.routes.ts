@@ -4,6 +4,7 @@ import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
+import { Attendance } from "../attendance/attendance.model.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { GRADES, SchoolClass } from "../classes/schoolClass.model.js";
 import { Mark } from "../results/mark.model.js";
@@ -197,6 +198,7 @@ router.patch("/:id", requireRole("admin"), async (req, res) => {
 router.delete("/:id", requireRole("admin"), async (req, res) => {
   const student = await findStudentOr404(req.params.id);
   await Mark.deleteMany({ student: student._id });
+  await Attendance.deleteMany({ student: student._id });
   await student.deleteOne();
   res.json({
     message: student.user

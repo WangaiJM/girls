@@ -214,3 +214,48 @@ export type PromotionEntry = {
   toClassName?: string;
   loginDeactivated: boolean;
 };
+
+// ---------- Timetable ----------
+export type Period = { id: string; name: string; start: string; end: string; isBreak: boolean };
+
+export type TimetableEntry = {
+  id: string;
+  day: number; // 1 = Monday … 5 = Friday
+  periodId: string;
+  classId: string;
+  className: string;
+  subjectId: string;
+  subjectName: string;
+  teacherName?: string; // from Subject Teachers
+};
+
+// ---------- Attendance ----------
+export type AttendanceStatus = "present" | "absent" | "late" | "excused";
+
+export type AttendanceCounts = Record<AttendanceStatus, number>;
+
+export type RegisterData = {
+  className: string;
+  date: string;
+  taken: boolean;
+  takenBy?: string;
+  takenAt?: string;
+  students: { id: string; admissionNo: string; name: string; status?: AttendanceStatus; note?: string; parentNotified: boolean }[];
+};
+
+export type ClassAttendanceReport = {
+  className: string;
+  from: string;
+  to: string;
+  daysTaken: number;
+  students: ({ id: string; admissionNo: string; name: string; rate: number | null } & AttendanceCounts)[];
+};
+
+export type StudentAttendanceReport = {
+  student: { id: string; admissionNo: string; name: string };
+  from: string;
+  to: string;
+  counts: AttendanceCounts;
+  rate: number | null;
+  days: { date: string; status: AttendanceStatus; note?: string; className?: string }[];
+};

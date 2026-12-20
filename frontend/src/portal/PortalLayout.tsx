@@ -46,6 +46,18 @@ const menuSections: MenuSection[] = [
     ],
   },
   {
+    title: "Timetable & Attendance",
+    links: [
+      { to: "/portal/attendance", label: "Take Attendance", roles: ["admin", "staff"] },
+      { to: "/portal/attendance/reports", label: "Attendance Reports", roles: ["admin", "staff"] },
+      { to: "/portal/my-attendance", label: "Attendance", roles: ["parent"] },
+      { to: "/portal/my-attendance", label: "My Attendance", roles: ["student"] },
+      { to: "/portal/my-timetable", label: "My Timetable", roles: everyone },
+      { to: "/portal/timetables", label: "Class Timetables", roles: ["admin", "staff"] },
+      { to: "/portal/bell-times", label: "Bell Times", roles: ["admin", "staff"] },
+    ],
+  },
+  {
     title: "User Management",
     links: [{ to: "/portal/users", label: "Users", roles: ["admin"] }],
   },

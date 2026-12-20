@@ -7,6 +7,7 @@ import { ApiError } from "../../utils/ApiError.js";
 import { SchoolClass, className } from "../classes/schoolClass.model.js";
 import { Mark } from "../results/mark.model.js";
 import { Student } from "../students/student.model.js";
+import { TimetableEntry } from "../timetable/timetableEntry.model.js";
 import { User } from "../users/user.model.js";
 import { Subject } from "./subject.model.js";
 import { TeachingAssignment } from "./teachingAssignment.model.js";
@@ -80,6 +81,7 @@ router.delete("/:id", requireRole("admin"), async (req, res) => {
   }
 
   await TeachingAssignment.deleteMany({ subject: subject._id });
+  await TimetableEntry.deleteMany({ subject: subject._id });
   await Student.updateMany({}, { $pull: { subjects: subject.name } });
   await subject.deleteOne();
   res.json({ message: "Subject deleted." });

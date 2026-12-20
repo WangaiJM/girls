@@ -779,3 +779,79 @@
     border: none;
   }
 }
+
+// ---------- Timetable ----------
+.timetable {
+  th[scope="row"] {
+    white-space: nowrap;
+    text-align: left;
+  }
+
+  td {
+    min-width: 11rem;
+    vertical-align: top;
+  }
+
+  small {
+    color: #666;
+  }
+}
+
+.timetable__break td,
+.timetable__break th {
+  background: var(--surface-hover);
+  color: #666;
+  text-align: center;
+  font-size: 1.3rem;
+}
+
+.timetable__edit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+
+  select {
+    width: 100%;
+  }
+}
+
+// ---------- Attendance register ----------
+.attendance-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+
+  button {
+    border: 1px solid #ccc;
+    background: #fff;
+    border-radius: 4px;
+    padding: 0.4rem 0.9rem;
+    font-size: 1.3rem;
+    cursor: pointer;
+  }
+
+  .is-on {
+    color: #fff;
+    font-weight: bold;
+  }
+
+  .attendance-choice__present.is-on {
+    background: #2e7d32;
+    border-color: #2e7d32;
+  }
+
+  .attendance-choice__absent.is-on {
+    background: #b00020;
+    border-color: #b00020;
+  }
+
+  .attendance-choice__late.is-on {
+    background: #b26a00;
+    border-color: #b26a00;
+  }
+
+  .attendance-choice__excused.is-on {
+    background: #546e7a;
+    border-color: #546e7a;
+  }
+}

@@ -17,6 +17,13 @@ import Messages from "../portal/admin/Messages";
 import Users from "../portal/admin/Users";
 import Announcements from "../portal/announcements/Announcements";
 import Classes from "../portal/classes/Classes";
+import TakeAttendance from "../portal/attendance/TakeAttendance";
+import AttendanceReport from "../portal/attendance/AttendanceReport";
+import StudentAttendancePage from "../portal/attendance/StudentAttendancePage";
+import MyAttendance from "../portal/attendance/MyAttendance";
+import ClassTimetable from "../portal/timetable/ClassTimetable";
+import MyTimetable from "../portal/timetable/MyTimetable";
+import BellTimes from "../portal/timetable/BellTimes";
 import Promotion from "../portal/promotion/Promotion";
 import Assessments from "../portal/results/Assessments";
 import EnterMarks from "../portal/results/EnterMarks";
@@ -125,6 +132,62 @@ const AppRoutes = () => (
         element={
           <ProtectedRoute roles={["admin"]}>
             <Promotion />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="attendance"
+        element={
+          <ProtectedRoute roles={["admin", "staff"]}>
+            <TakeAttendance />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="attendance/reports"
+        element={
+          <ProtectedRoute roles={["admin", "staff"]}>
+            <AttendanceReport />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="students/:id/attendance"
+        element={
+          <ProtectedRoute roles={["admin", "staff"]}>
+            <StudentAttendancePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="my-attendance"
+        element={
+          <ProtectedRoute roles={["student", "parent"]}>
+            <MyAttendance />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="timetables"
+        element={
+          <ProtectedRoute roles={["admin", "staff"]}>
+            <ClassTimetable />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="my-timetable"
+        element={
+          <ProtectedRoute roles={["admin", "staff", "student", "parent"]}>
+            <MyTimetable />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="bell-times"
+        element={
+          <ProtectedRoute roles={["admin", "staff"]}>
+            <BellTimes />
           </ProtectedRoute>
         }
       />

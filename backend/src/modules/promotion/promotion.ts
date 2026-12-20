@@ -3,9 +3,11 @@
 // Each student keeps her stream, e.g. Grade 10 Rose 2026 → Grade 11 Rose 2027.
 import type { Types } from "mongoose";
 import { ApiError } from "../../utils/ApiError.js";
+import { Attendance } from "../attendance/attendance.model.js";
 import { SchoolClass, className } from "../classes/schoolClass.model.js";
 import { Student } from "../students/student.model.js";
 import { TeachingAssignment } from "../subjects/teachingAssignment.model.js";
+import { TimetableEntry } from "../timetable/timetableEntry.model.js";
 import { User } from "../users/user.model.js";
 import { PromotionRun, type PromotionEntry } from "./promotionRun.model.js";
 
@@ -210,15 +212,17 @@ export async function undoPromotion(runId: unknown, undoneBy: Types.ObjectId) {
   const loginsOn = entries.filter((e) => e.loginDeactivated && e.user).map((e) => e.user);
   if (loginsOn.length > 0) await User.updateMany({ _id: { $in: loginsOn } }, { isActive: true });
 
-  // Remove the classes this run created, unless someone has since put students in them.
+  // Remove the classes this run created, unless someone has since put students in them
+  // (or taken registers in them, which would leave attendance pointing at a missing class).
   let removed = 0;
   let kept = 0;
   for (const classId of run.createdClasses) {
-    if (await Student.exists({ schoolClass: classId })) {
+    if ((await Student.exists({ schoolClass: classId })) || (await Attendance.exists({ schoolClass: classId }))) {
       kept += 1;
       continue;
     }
     await TeachingAssignment.deleteMany({ schoolClass: classId });
+    await TimetableEntry.deleteMany({ schoolClass: classId });
     await SchoolClass.deleteOne({ _id: classId });
     removed += 1;
   }
@@ -230,7 +234,7 @@ export async function undoPromotion(runId: unknown, undoneBy: Types.ObjectId) {
   let message = `Promotion undone: ${entries.length} student${entries.length === 1 ? "" : "s"} put back.`;
   if (removed > 0) message += ` Removed ${removed} class${removed === 1 ? "" : "es"} it had created.`;
   if (kept > 0) {
-    message += ` Kept ${kept} class${kept === 1 ? "" : "es"} it created, because ${kept === 1 ? "it now has" : "they now have"} other students.`;
+    message += ` Kept ${kept} class${kept === 1 ? "" : "es"} it created, because ${kept === 1 ? "it now has" : "they now have"} other students or attendance.`;
   }
   return message;
 }

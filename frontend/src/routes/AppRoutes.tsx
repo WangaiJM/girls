@@ -17,6 +17,7 @@ import Messages from "../portal/admin/Messages";
 import Users from "../portal/admin/Users";
 import Announcements from "../portal/announcements/Announcements";
 import Classes from "../portal/classes/Classes";
+import Promotion from "../portal/promotion/Promotion";
 import Assessments from "../portal/results/Assessments";
 import EnterMarks from "../portal/results/EnterMarks";
 import GradingScale from "../portal/results/GradingScale";
@@ -116,6 +117,14 @@ const AppRoutes = () => (
         element={
           <ProtectedRoute roles={["admin", "staff"]}>
             <Classes />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="promotion"
+        element={
+          <ProtectedRoute roles={["admin"]}>
+            <Promotion />
           </ProtectedRoute>
         }
       />

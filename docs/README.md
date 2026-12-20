@@ -2,7 +2,7 @@
 
 This document explains **why** the school website is being extended with a backend, **what** has been decided, and **how** the work is broken into phases. Update it at the end of every phase.
 
-_Last updated: 20 December 2026 · Current status: Phase 4 complete, Phase 5 next_
+_Last updated: 20 December 2026 · Current status: Phase 5 complete, Phase 6 next_
 
 ---
 
@@ -180,9 +180,18 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 - Students see **My Results**; parents see **Results** and pick a daughter. Both see released assessments only. Staff open a report card from the student's record and also see unreleased marks, marked as such. Report cards print cleanly.
 - Last year's results stay visible after a student moves up a grade.
 
-### ⏳ Phase 5: Year-end promotion
-- An admin action at the end of the year: Grade 10 → 11, 11 → 12, and Grade 12 → graduated.
-- Shows a preview before applying, has an exception list for students repeating a grade, and keeps a full log with an undo option.
+### ✅ Phase 5: Year-end promotion
+**Year-End Promotion page** (`/api/promotion`, admin only)
+- The admin picks the school year that is ending. Every active student in that year's classes moves on: Grade 10 → 11, 11 → 12, and Grade 12 → graduated.
+- Each student keeps her stream: Grade 10 Rose 2026 becomes Grade 11 Rose 2027. Next year's classes are created automatically if they don't exist yet, without class teachers or subject teachers (the admin adds those afterwards).
+- A **preview** shows where every student goes before anything changes. Ticking **Repeats** keeps a student in her grade (she moves to the same grade's class for next year).
+- The preview also lists active students who would be missed: those with no class, or still in a class from an earlier year.
+- Graduates get the status *graduated*, stay linked to their last class, and their login is switched off. Their record and results stay. Parent accounts are not changed.
+- Students already placed in next year's classes (e.g. the new Grade 10 intake) are not touched. A year can only be promoted once, unless that promotion is undone.
+
+**Log and undo**
+- Every promotion is logged with each student's grade, class and status before and after, who ran it and when.
+- **Undo** (the most recent promotion only) puts every student back, switches graduates' logins back on, and removes the classes it created unless someone has since put students in them. Changes made to those students after the promotion are overwritten.
 
 ### ⏳ Phase 6: Timetable and attendance
 - A class timetable: day, period, subject and teacher.
@@ -217,7 +226,8 @@ These are known follow-ups, deliberately left simple for now:
 - **Announcements:** attachments (PDF, images) and rich text formatting.
 - **Student import:** if the school's own spreadsheet uses different column names, add a column-matching step; optionally allow updating existing students from a file. Excel (.xlsx) upload if CSV proves awkward.
 - **Results:** a class broadsheet (all subjects × students) and subject analysis; class teacher and principal remarks on report cards; PDF report cards to email to parents; uploading marks from a spreadsheet.
-- **Student status and logins:** deactivate a student's login automatically when she is marked transferred or left (Phase 5 handles graduation).
+- **Student status and logins:** deactivate a student's login automatically when she is marked transferred or left by hand (promotion already does this for graduates).
+- **Promotion:** report cards for a past year show the student's current class in the header; they could use the class she was in that year (it is in the promotion log).
 - **Roles and permissions:** user management is basic today (four roles). Later: finer access for staff by position (e.g. Teacher, Bursar, Principal) and per-feature permissions.
 
 ---

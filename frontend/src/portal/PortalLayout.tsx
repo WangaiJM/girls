@@ -28,6 +28,7 @@ const menuSections: MenuSection[] = [
       { to: "/portal/students", label: "Students", roles: ["admin", "staff"] },
       { to: "/portal/classes", label: "Classes", roles: ["admin", "staff"] },
       { to: "/portal/students/import", label: "Import Students", roles: ["admin"] },
+      { to: "/portal/promotion", label: "Year-End Promotion", roles: ["admin"] },
       { to: "/portal/my-students", label: "My Daughters", roles: ["parent"] },
       { to: "/portal/my-students", label: "My Details", roles: ["student"] },
     ],

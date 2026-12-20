@@ -167,3 +167,50 @@ export type ReportCardData = {
     bands: Band[];
   } | null;
 };
+
+// ---------- Year-end promotion ----------
+export type PromotionAction = "promoted" | "repeated" | "graduated";
+
+export type PromotionPlanRow = {
+  studentId: string;
+  admissionNo: string;
+  name: string;
+  action: PromotionAction;
+  fromGrade: number;
+  fromClassName: string;
+  toGrade: number;
+  toClassName?: string; // none for graduates
+  toClassIsNew: boolean;
+};
+
+export type PromotionPlan = {
+  fromYear: number;
+  toYear: number;
+  rows: PromotionPlanRow[];
+  newClasses: { grade: number; stream: string; name: string }[];
+  missed: { studentId: string; admissionNo: string; name: string; grade: number }[];
+  alreadyRunAt?: string;
+};
+
+export type PromotionRun = {
+  id: string;
+  fromYear: number;
+  toYear: number;
+  runBy?: string;
+  createdAt: string;
+  undoneAt?: string;
+  undoneBy?: string;
+  counts: Record<PromotionAction, number>;
+  classesCreated: number;
+  canUndo: boolean;
+};
+
+export type PromotionEntry = {
+  studentId: string;
+  admissionNo?: string;
+  name?: string;
+  action: PromotionAction;
+  fromClassName?: string;
+  toClassName?: string;
+  loginDeactivated: boolean;
+};

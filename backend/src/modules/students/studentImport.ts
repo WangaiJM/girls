@@ -13,6 +13,7 @@ import { z } from "zod";
 import { ApiError } from "../../utils/ApiError.js";
 import { csvToRecords, parseCsv } from "../../utils/csv.js";
 import { SchoolClass, className } from "../classes/schoolClass.model.js";
+import { Subject, matchSubjectNames } from "../subjects/subject.model.js";
 import { User } from "../users/user.model.js";
 import { PATHWAYS, Student } from "./student.model.js";
 
@@ -123,6 +124,8 @@ export async function importStudents(csv: string, options: ImportOptions) {
     (await User.find({ email: { $in: parentEmails } })).map((u) => [u.email as string, u]),
   );
 
+  const subjectList = await Subject.find().lean();
+
   const passwordOk = options.tempPassword.length >= 8;
   const newParents = new Map<string, NewParent>(); // by email, so a parent with two daughters is created once
   const seenNos = new Set<string>();
@@ -177,6 +180,10 @@ export async function importStudents(csv: string, options: ImportOptions) {
       pathway = parsePathway(r.pathway);
       if (!pathway) error(`Pathway "${r.pathway}" should be one of: ${PATHWAYS.join(", ")}.`);
     }
+
+    // Subjects must be on the Subjects list (core subjects are implied, so they're dropped).
+    const { electives, unknown } = matchSubjectNames((r.subjects ?? "").split(/[;,]/), subjectList);
+    if (unknown.length > 0) error(`Not on the Subjects list: ${unknown.join(", ")}. Add them on the Subjects page first.`);
 
     let admissionYear;
     if (r.admission_year) {
@@ -245,7 +252,7 @@ export async function importStudents(csv: string, options: ImportOptions) {
       grade: grade!, // a missing grade is an error above, so this row would have stopped
       schoolClass: schoolClass?._id,
       pathway: pathway || undefined,
-      subjects: (r.subjects ?? "").split(/[;,]/).map((s) => s.trim()).filter(Boolean),
+      subjects: electives,
       admissionYear,
       status: "active",
     };

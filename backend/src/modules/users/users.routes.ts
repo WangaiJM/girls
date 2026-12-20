@@ -6,6 +6,7 @@ import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { SchoolClass } from "../classes/schoolClass.model.js";
 import { Student } from "../students/student.model.js";
+import { TeachingAssignment } from "../subjects/teachingAssignment.model.js";
 import { ROLES, User, publicUser } from "./user.model.js";
 
 const router = Router();
@@ -160,6 +161,7 @@ router.delete("/:id", async (req, res) => {
   await Student.updateMany({ user: user._id }, { $unset: { user: 1 } });
   await Student.updateMany({ parents: user._id }, { $pull: { parents: user._id } });
   await SchoolClass.updateMany({ classTeacher: user._id }, { $unset: { classTeacher: 1 } });
+  await TeachingAssignment.deleteMany({ teacher: user._id });
 
   res.json({ message: "User deleted." });
 });

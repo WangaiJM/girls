@@ -81,7 +81,10 @@ const ImportStudents = () => {
           <strong>first_name</strong>, <strong>last_name</strong> and <strong>grade</strong> are required.
         </p>
         <ul className="portal-muted">
-          <li>Dates as DD/MM/YYYY. Separate subjects with semicolons, e.g. Biology; Chemistry.</li>
+          <li>
+            Dates as DD/MM/YYYY. <strong>subjects</strong> lists her electives, separated with semicolons (e.g. Biology;
+            Chemistry), spelled as on the <Link to="/portal/subjects">Subjects</Link> page. Core subjects can be left out.
+          </li>
           <li>
             <strong>stream</strong> must match a class on the <Link to="/portal/classes">Classes</Link> page for the
             chosen school year. Add the classes first.

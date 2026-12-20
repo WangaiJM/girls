@@ -1,0 +1,303 @@
+// Results: grading scale, assessments, mark entry and report cards.
+//   - Admins manage the grading scale and assessments, and can enter any marks.
+//   - Staff enter marks only for the subjects and classes they are assigned to teach,
+//     and only until the assessment is released.
+//   - Students and parents see report cards built from released assessments only.
+import { Router } from "express";
+import { z } from "zod";
+import { requireAuth, requireRole } from "../../middleware/auth.js";
+import { ApiError } from "../../utils/ApiError.js";
+import type { UserDoc } from "../users/user.model.js";
+import { SchoolClass, className } from "../classes/schoolClass.model.js";
+import { Student } from "../students/student.model.js";
+import { Subject, takesSubject } from "../subjects/subject.model.js";
+import { TeachingAssignment } from "../subjects/teachingAssignment.model.js";
+import { ASSESSMENT_TYPES, Assessment } from "./assessment.model.js";
+import { DEFAULT_BANDS, GradingScale, getBands } from "./gradingScale.model.js";
+import { Mark } from "./mark.model.js";
+import { buildReport, termsWithAssessments } from "./report.js";
+
+const router = Router();
+router.use(requireAuth);
+
+// ---------- Grading scale ----------
+
+const scaleSchema = z.object({
+  bands: z
+    .array(
+      z.object({
+        code: z.string().trim().min(1, "Every band needs a code, e.g. EE1"),
+        label: z.string().trim().optional(),
+        min: z.number().min(0, "Lowest % must be 0–100").max(100, "Lowest % must be 0–100"),
+        points: z.number().min(0, "Points can't be negative"),
+      }),
+    )
+    .min(1, "Add at least one band")
+    .max(15)
+    .refine((bands) => bands.some((b) => b.min === 0), "One band must start at 0%, so every score gets a level")
+    .refine((bands) => new Set(bands.map((b) => b.min)).size === bands.length, "Two bands start at the same %"),
+});
+
+router.get("/scale", async (_req, res) => {
+  const saved = await GradingScale.exists({});
+  res.json({ bands: await getBands(), isDefault: !saved });
+});
+
+router.put("/scale", requireRole("admin"), async (req, res) => {
+  const { bands } = scaleSchema.parse(req.body);
+  await GradingScale.updateOne({}, { bands }, { upsert: true });
+  res.json({ bands: await getBands(), isDefault: false, message: "Grading scale saved." });
+});
+
+// Back to the built-in CBC scale.
+router.delete("/scale", requireRole("admin"), async (_req, res) => {
+  await GradingScale.deleteMany({});
+  res.json({ bands: DEFAULT_BANDS, isDefault: true, message: "Grading scale reset to the CBC default." });
+});
+
+// ---------- Assessments ----------
+
+const assessmentSchema = z.object({
+  name: z.string().trim().min(2, "Enter a name, e.g. Term 1 CAT 1"),
+  type: z.enum(ASSESSMENT_TYPES),
+  year: z.number().int().min(2020, "Enter a valid year").max(2100),
+  term: z.number().int().min(1, "Term must be 1, 2 or 3").max(3, "Term must be 1, 2 or 3"),
+  grades: z.array(z.number().int().min(10).max(12)).min(1, "Pick at least one grade"),
+  outOf: z.number().positive("Out of must be more than 0").max(1000),
+  weight: z.number().positive("Weight must be more than 0").max(100, "Weight is at most 100"),
+});
+
+type AssessmentRecord = {
+  _id: unknown;
+  name: string;
+  type: string;
+  year: number;
+  term: number;
+  grades: number[];
+  outOf: number;
+  weight: number;
+  released: boolean;
+  releasedAt?: Date | null;
+};
+
+function assessmentView(a: AssessmentRecord, markCount?: number) {
+  return {
+    id: String(a._id),
+    name: a.name,
+    type: a.type,
+    year: a.year,
+    term: a.term,
+    grades: a.grades,
+    outOf: a.outOf,
+    weight: a.weight,
+    released: a.released,
+    releasedAt: a.releasedAt ?? undefined,
+    markCount,
+  };
+}
+
+async function findAssessmentOr404(id: unknown) {
+  const assessment = await Assessment.findById(id).catch(() => null);
+  if (!assessment) throw new ApiError(404, "Assessment not found.");
+  return assessment;
+}
+
+// GET /api/results/assessments?year=2027 — newest first. Students and parents see released ones only.
+router.get("/assessments", async (req, res) => {
+  const filter: Record<string, unknown> = {};
+  if (req.query.year) filter.year = Number(req.query.year);
+  const isStaff = ["admin", "staff"].includes(req.user!.role);
+  if (!isStaff) filter.released = true;
+
+  const assessments = (await Assessment.find(filter).sort({ year: -1, term: -1, createdAt: -1 }).lean()) as unknown as AssessmentRecord[];
+
+  // How many marks each has, so admins can see progress.
+  const counts = isStaff
+    ? await Mark.aggregate<{ _id: unknown; count: number }>([{ $group: { _id: "$assessment", count: { $sum: 1 } } }])
+    : [];
+  const countById = new Map(counts.map((c) => [String(c._id), c.count]));
+
+  res.json({ assessments: assessments.map((a) => assessmentView(a, isStaff ? (countById.get(String(a._id)) ?? 0) : undefined)) });
+});
+
+router.post("/assessments", requireRole("admin"), async (req, res) => {
+  const data = assessmentSchema.parse(req.body);
+  const assessment = await Assessment.create(data);
+  res.status(201).json({ assessment: assessmentView(assessment.toObject() as unknown as AssessmentRecord) });
+});
+
+router.patch("/assessments/:id", requireRole("admin"), async (req, res) => {
+  const data = assessmentSchema.partial().extend({ released: z.boolean().optional() }).parse(req.body);
+  const assessment = await findAssessmentOr404(req.params.id);
+
+  // Saved scores are out of the old total, so it can't change once marks exist.
+  if (data.outOf !== undefined && data.outOf !== assessment.outOf && (await Mark.exists({ assessment: assessment._id }))) {
+    throw new ApiError(400, `Marks have been entered out of ${assessment.outOf}, so "out of" can't change now.`);
+  }
+
+  if (data.released !== undefined && data.released !== assessment.released) {
+    assessment.releasedAt = data.released ? new Date() : undefined;
+  }
+  assessment.set(data);
+  await assessment.save();
+  res.json({ assessment: assessmentView(assessment.toObject() as unknown as AssessmentRecord) });
+});
+
+router.delete("/assessments/:id", requireRole("admin"), async (req, res) => {
+  const assessment = await findAssessmentOr404(req.params.id);
+  const markCount = await Mark.countDocuments({ assessment: assessment._id });
+  if (markCount > 0) {
+    throw new ApiError(400, `This assessment has ${markCount} mark${markCount === 1 ? "" : "s"} entered, so it cannot be deleted.`);
+  }
+  await assessment.deleteOne();
+  res.json({ message: "Assessment deleted." });
+});
+
+// ---------- Mark entry ----------
+
+// Staff may enter marks only for a subject they teach in that class. Admins may enter any.
+async function checkCanEnterMarks(user: UserDoc, classId: unknown, subjectId: unknown) {
+  if (user.role === "admin") return;
+  const filter: Record<string, unknown> = { schoolClass: classId, subject: subjectId, teacher: user._id };
+  const assigned = await TeachingAssignment.exists(filter).catch(() => null);
+  if (!assigned) throw new ApiError(403, "You are not assigned to teach this subject in this class.");
+}
+
+// Loads the assessment, class and subject, checks they fit together, and lists the active
+// students in the class who take the subject.
+async function loadMarkSheet(assessmentId: unknown, classId: unknown, subjectId: unknown) {
+  const assessment = await findAssessmentOr404(assessmentId);
+  const schoolClass = await SchoolClass.findById(classId).catch(() => null);
+  const subject = await Subject.findById(subjectId).catch(() => null);
+  if (!schoolClass) throw new ApiError(404, "Class not found.");
+  if (!subject) throw new ApiError(404, "Subject not found.");
+  if (!assessment.grades.includes(schoolClass.grade)) {
+    throw new ApiError(400, `${assessment.name} is not for Grade ${schoolClass.grade}.`);
+  }
+
+  const classStudents = await Student.find({ schoolClass: schoolClass._id, status: "active" })
+    .sort({ lastName: 1, firstName: 1 })
+    .lean();
+  const students = classStudents.filter((s) => takesSubject(s.subjects ?? [], subject));
+  return { assessment, schoolClass, subject, students };
+}
+
+const markQuerySchema = z.object({
+  assessmentId: z.string().min(1, "Pick an assessment"),
+  classId: z.string().min(1, "Pick a class"),
+  subjectId: z.string().min(1, "Pick a subject"),
+});
+
+// GET /api/results/marks?assessmentId=...&classId=...&subjectId=... — the mark sheet.
+router.get("/marks", requireRole("admin", "staff"), async (req, res) => {
+  const query = markQuerySchema.parse(req.query);
+  await checkCanEnterMarks(req.user!, query.classId, query.subjectId);
+  const { assessment, schoolClass, subject, students } = await loadMarkSheet(query.assessmentId, query.classId, query.subjectId);
+
+  const marks = await Mark.find({ assessment: assessment._id, subject: subject._id, student: { $in: students.map((s) => s._id) } }).lean();
+  const markByStudent = new Map(marks.map((m) => [String(m.student), m]));
+
+  res.json({
+    assessment: assessmentView(assessment.toObject() as unknown as AssessmentRecord),
+    className: `${className(schoolClass)} (${schoolClass.year})`,
+    subjectName: subject.name,
+    // Released marks are locked for teachers; admins can still correct them.
+    canEdit: req.user!.role === "admin" || !assessment.released,
+    bands: await getBands(),
+    students: students.map((s) => {
+      const mark = markByStudent.get(String(s._id));
+      return {
+        id: String(s._id),
+        admissionNo: s.admissionNo,
+        name: [s.firstName, s.middleName, s.lastName].filter(Boolean).join(" "),
+        score: mark?.score,
+        comment: mark?.comment ?? undefined,
+      };
+    }),
+  });
+});
+
+const saveMarksSchema = markQuerySchema.extend({
+  marks: z.array(
+    z.object({
+      studentId: z.string(),
+      score: z.number().min(0, "Scores can't be negative").nullable(), // null clears the mark
+      comment: z.string().trim().max(300).optional(),
+    }),
+  ),
+});
+
+// PUT /api/results/marks — save the whole sheet at once.
+router.put("/marks", requireRole("admin", "staff"), async (req, res) => {
+  const data = saveMarksSchema.parse(req.body);
+  await checkCanEnterMarks(req.user!, data.classId, data.subjectId);
+  const { assessment, subject, students } = await loadMarkSheet(data.assessmentId, data.classId, data.subjectId);
+
+  if (assessment.released && req.user!.role !== "admin") {
+    throw new ApiError(403, "These marks have been released, so only an admin can change them now.");
+  }
+
+  // Only students on this sheet, and no score above the total.
+  const allowed = new Set(students.map((s) => String(s._id)));
+  for (const m of data.marks) {
+    if (!allowed.has(m.studentId)) throw new ApiError(400, "One of the students is not in this class or doesn't take this subject.");
+    if (m.score !== null && m.score > assessment.outOf) {
+      throw new ApiError(400, `Scores must be out of ${assessment.outOf}. One score is ${m.score}.`);
+    }
+  }
+
+  let saved = 0;
+  let cleared = 0;
+  for (const m of data.marks) {
+    const key = { assessment: assessment._id, student: m.studentId, subject: subject._id };
+    if (m.score === null) {
+      cleared += (await Mark.deleteOne(key)).deletedCount;
+    } else {
+      await Mark.updateOne(key, { score: m.score, comment: m.comment || undefined, enteredBy: req.user!._id }, { upsert: true });
+      saved++;
+    }
+  }
+
+  res.json({ message: `Saved ${saved} mark${saved === 1 ? "" : "s"}${cleared ? `, cleared ${cleared}` : ""}.` });
+});
+
+// ---------- Report cards ----------
+
+// GET /api/results/report/:studentId?year=2027&term=1 — leave out year/term for the latest term.
+router.get("/report/:studentId", async (req, res) => {
+  const student = await Student.findById(req.params.studentId).populate("schoolClass", "grade stream year").lean().catch(() => null);
+  if (!student) throw new ApiError(404, "Student not found.");
+
+  // Students see their own; parents see their daughters'; staff and admins see everyone's.
+  const user = req.user!;
+  const isStaff = user.role === "admin" || user.role === "staff";
+  const isSelf = user.role === "student" && String(student.user) === String(user._id);
+  const isParent = user.role === "parent" && (student.parents ?? []).some((p) => String(p) === String(user._id));
+  if (!isStaff && !isSelf && !isParent) throw new ApiError(403, "You do not have permission to see this report.");
+
+  const releasedOnly = !isStaff;
+  const reportStudent = { _id: student._id, grade: student.grade, subjects: student.subjects ?? [] };
+  const terms = await termsWithAssessments(reportStudent, releasedOnly);
+  const year = Number(req.query.year) || terms[0]?.year;
+  const term = Number(req.query.term) || terms[0]?.term;
+
+  const schoolClass = student.schoolClass as unknown as { grade: number; stream: string; year: number } | null;
+  const studentInfo = {
+    id: String(student._id),
+    admissionNo: student.admissionNo,
+    name: [student.firstName, student.middleName, student.lastName].filter(Boolean).join(" "),
+    grade: student.grade,
+    className: schoolClass ? `${className(schoolClass)} (${schoolClass.year})` : undefined,
+    pathway: student.pathway ?? undefined,
+  };
+
+  if (!year || !term) {
+    res.json({ student: studentInfo, terms, report: null });
+    return;
+  }
+
+  const report = await buildReport(reportStudent, year, term, releasedOnly);
+  res.json({ student: studentInfo, terms, report });
+});
+
+export default router;

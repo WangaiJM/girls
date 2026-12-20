@@ -2,7 +2,7 @@
 
 This document explains **why** the school website is being extended with a backend, **what** has been decided, and **how** the work is broken into phases. Update it at the end of every phase.
 
-_Last updated: 20 December 2026 · Current status: Phase 3 complete, Phase 4 next_
+_Last updated: 20 December 2026 · Current status: Phase 4 complete, Phase 5 next_
 
 ---
 
@@ -154,10 +154,31 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 - Each new student can get a login, and each parent email becomes a parent account (or links an existing one). Sisters with the same parent email share one account. All new accounts get the temporary password entered on the page and must change it at first login.
 - Subjects are stored as plain names for now; Phase 4 adds a proper subject list.
 
-### ⏳ Phase 4: Results management (marks)
-- Subjects, and assessments (CATs, exams) per term and year.
-- Teachers enter marks by class and subject. Grades or CBC levels are worked out automatically.
-- Report cards that students and parents can view.
+### ✅ Phase 4: Results management (marks)
+**Subjects and subject teachers** (`/api/subjects`)
+- A subject list. **Core** subjects are taken by every student; **electives** are ticked on each student's record.
+- Students' electives must be on the list, in the student form and in the CSV import. Renaming a subject updates students' records. A subject with marks can't be deleted.
+- **Subject Teachers:** for each class, admins pick who teaches each subject. Only that teacher (and admins) can enter the class's marks for it.
+
+**Assessments** (`/api/results/assessments`)
+- Each CAT or exam has a name, type, year, term (1–3), the grades that sit it, "out of" and a **weight** in the term result (e.g. CATs 30%, exam 70%).
+- Marks stay hidden from students and parents until an admin **releases** the assessment. After release, teachers can no longer change marks; admins still can, to fix mistakes.
+- "Out of" can't change once marks exist, and an assessment with marks can't be deleted.
+
+**Grading scale** (`/api/results/scale`)
+- Starts as the 8-level KNEC CBC scale (EE1 90–100 … BE2 0–10, with 8 to 1 points). Admins can edit it or reset it to the default.
+- A percentage is rounded to a whole number before its level is looked up.
+
+**Mark entry** (`/api/results/marks`)
+- Pick an assessment, then a class and subject. The sheet lists the class's active students who take that subject.
+- The % and level show as you type. Each mark can carry an optional comment. An empty box clears the mark.
+
+**Report cards** (`/api/results/report/:studentId`)
+- Each subject shows its scores per assessment, the **weighted term %**, the CBC level and points.
+- An assessment with no mark is left out of the average instead of counting as zero.
+- Overall: the average of the subject results, with its level and the mean points.
+- Students see **My Results**; parents see **Results** and pick a daughter. Both see released assessments only. Staff open a report card from the student's record and also see unreleased marks, marked as such. Report cards print cleanly.
+- Last year's results stay visible after a student moves up a grade.
 
 ### ⏳ Phase 5: Year-end promotion
 - An admin action at the end of the year: Grade 10 → 11, 11 → 12, and Grade 12 → graduated.
@@ -195,6 +216,7 @@ These are known follow-ups, deliberately left simple for now:
 - **Email (before going live):** streamline mailing: connect the school mailbox, nicer email templates, send large mailings in batches or a queue, and check delivery (failed emails, bounces).
 - **Announcements:** attachments (PDF, images) and rich text formatting.
 - **Student import:** if the school's own spreadsheet uses different column names, add a column-matching step; optionally allow updating existing students from a file. Excel (.xlsx) upload if CSV proves awkward.
+- **Results:** a class broadsheet (all subjects × students) and subject analysis; class teacher and principal remarks on report cards; PDF report cards to email to parents; uploading marks from a spreadsheet.
 - **Student status and logins:** deactivate a student's login automatically when she is marked transferred or left (Phase 5 handles graduation).
 - **Roles and permissions:** user management is basic today (four roles). Later: finer access for staff by position (e.g. Teacher, Bursar, Principal) and per-feature permissions.
 

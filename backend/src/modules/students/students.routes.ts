@@ -6,6 +6,8 @@ import { z } from "zod";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { GRADES, SchoolClass } from "../classes/schoolClass.model.js";
+import { Mark } from "../results/mark.model.js";
+import { matchSubjects } from "../subjects/subject.model.js";
 import { User } from "../users/user.model.js";
 import { importStudents } from "./studentImport.js";
 import {
@@ -74,6 +76,11 @@ async function checkClass(classId: string | undefined, grade: number) {
 
 // Turn the validated form into the fields saved on the record.
 async function studentFields(data: z.infer<typeof studentSchema>) {
+  // Subjects must be on the Subjects list; saved with their proper names, core ones left out.
+  const { electives, unknown } = await matchSubjects(data.subjects ?? []);
+  if (unknown.length > 0) {
+    throw new ApiError(400, `Not on the Subjects list: ${unknown.join(", ")}. Add them on the Subjects page first.`);
+  }
   return {
     admissionNo: data.admissionNo.toUpperCase(),
     firstName: data.firstName,
@@ -83,7 +90,7 @@ async function studentFields(data: z.infer<typeof studentSchema>) {
     grade: data.grade,
     schoolClass: await checkClass(data.classId, data.grade),
     pathway: data.pathway || undefined,
-    subjects: (data.subjects ?? []).filter(Boolean),
+    subjects: electives,
     status: data.status ?? "active",
     admissionYear: data.admissionYear ?? undefined,
   };
@@ -189,6 +196,7 @@ router.patch("/:id", requireRole("admin"), async (req, res) => {
 
 router.delete("/:id", requireRole("admin"), async (req, res) => {
   const student = await findStudentOr404(req.params.id);
+  await Mark.deleteMany({ student: student._id });
   await student.deleteOne();
   res.json({
     message: student.user

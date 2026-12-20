@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { Student } from "../students/student.model.js";
+import { TeachingAssignment } from "../subjects/teachingAssignment.model.js";
 import { User } from "../users/user.model.js";
 import { GRADES, SchoolClass, className } from "./schoolClass.model.js";
 
@@ -132,6 +133,7 @@ router.delete("/:id", requireRole("admin"), async (req, res) => {
     throw new ApiError(400, "Move the students out of this class before deleting it.");
   }
 
+  await TeachingAssignment.deleteMany({ schoolClass: schoolClass._id });
   await schoolClass.deleteOne();
   res.json({ message: "Class deleted." });
 });

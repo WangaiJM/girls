@@ -11,7 +11,9 @@ import authRoutes from "./modules/auth/auth.routes.js";
 import classRoutes from "./modules/classes/classes.routes.js";
 import contactRoutes from "./modules/contact/contact.routes.js";
 import emailRoutes from "./modules/email/email.routes.js";
+import resultRoutes from "./modules/results/results.routes.js";
 import studentRoutes from "./modules/students/students.routes.js";
+import subjectRoutes from "./modules/subjects/subjects.routes.js";
 import userRoutes from "./modules/users/users.routes.js";
 
 const app = express();
@@ -36,6 +38,8 @@ app.use("/api/announcements", announcementRoutes);
 app.use("/api/email-log", emailRoutes);
 app.use("/api/classes", classRoutes);
 app.use("/api/students", studentRoutes);
+app.use("/api/subjects", subjectRoutes);
+app.use("/api/results", resultRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

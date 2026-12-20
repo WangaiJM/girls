@@ -96,3 +96,74 @@ export type ImportResult = {
   rows: ImportRow[];
   summary: { create: number; skip: number; error: number };
 };
+
+export type Subject = {
+  id: string;
+  name: string;
+  code?: string;
+  isCore: boolean; // taken by every student
+};
+
+export type TeachingAssignment = {
+  id: string;
+  classId: string;
+  className: string; // e.g. "Grade 10 Rose (2027)"
+  grade: number;
+  year: number;
+  subjectId: string;
+  subjectName: string;
+  teacherId: string;
+  teacherName: string;
+};
+
+export type Band = { code: string; label?: string; min: number; points: number };
+
+export type AssessmentType = "cat" | "exam" | "other";
+
+export type Assessment = {
+  id: string;
+  name: string;
+  type: AssessmentType;
+  year: number;
+  term: number;
+  grades: number[];
+  outOf: number;
+  weight: number;
+  released: boolean;
+  releasedAt?: string;
+  markCount?: number; // staff and admins only
+};
+
+export type MarkSheet = {
+  assessment: Assessment;
+  className: string;
+  subjectName: string;
+  canEdit: boolean;
+  bands: Band[];
+  students: { id: string; admissionNo: string; name: string; score?: number; comment?: string }[];
+};
+
+export type ReportSubject = {
+  subjectId: string;
+  name: string;
+  isCore: boolean;
+  scores: Record<string, { score: number; percent: number }>; // by assessment id
+  percent: number | null; // weighted term result
+  level?: string;
+  levelLabel?: string;
+  points?: number;
+  comments: string[];
+};
+
+export type ReportCardData = {
+  student: { id: string; admissionNo: string; name: string; grade: number; className?: string; pathway?: string };
+  terms: { year: number; term: number }[];
+  report: {
+    year: number;
+    term: number;
+    assessments: { id: string; name: string; type: AssessmentType; outOf: number; weight: number; released: boolean }[];
+    subjects: ReportSubject[];
+    overall: { percent: number | null; level?: string; levelLabel?: string; meanPoints: number | null; subjectsGraded: number };
+    bands: Band[];
+  } | null;
+};

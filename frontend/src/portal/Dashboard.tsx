@@ -48,6 +48,18 @@ const Dashboard = () => {
             <p>Find student records, classes and parent contacts.</p>
           </Link>
         )}
+        {canPost && (
+          <Link to="/portal/marks" className="portal-card portal-card--link">
+            <h3>Enter marks</h3>
+            <p>Enter CAT and exam marks for the classes and subjects you teach.</p>
+          </Link>
+        )}
+        {(user.role === "parent" || user.role === "student") && (
+          <Link to="/portal/my-results" className="portal-card portal-card--link">
+            <h3>{user.role === "parent" ? "Results" : "My results"}</h3>
+            <p>See report cards once the school releases the marks.</p>
+          </Link>
+        )}
         {(user.role === "parent" || user.role === "student") && (
           <Link to="/portal/my-students" className="portal-card portal-card--link">
             <h3>{user.role === "parent" ? "My daughters" : "My details"}</h3>

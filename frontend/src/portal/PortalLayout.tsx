@@ -33,6 +33,18 @@ const menuSections: MenuSection[] = [
     ],
   },
   {
+    title: "Academics",
+    links: [
+      { to: "/portal/marks", label: "Enter Marks", roles: ["admin", "staff"] },
+      { to: "/portal/assessments", label: "Assessments", roles: ["admin", "staff"] },
+      { to: "/portal/subjects", label: "Subjects", roles: ["admin", "staff"] },
+      { to: "/portal/subject-teachers", label: "Subject Teachers", roles: ["admin", "staff"] },
+      { to: "/portal/grading-scale", label: "Grading Scale", roles: ["admin", "staff"] },
+      { to: "/portal/my-results", label: "Results", roles: ["parent"] },
+      { to: "/portal/my-results", label: "My Results", roles: ["student"] },
+    ],
+  },
+  {
     title: "User Management",
     links: [{ to: "/portal/users", label: "Users", roles: ["admin"] }],
   },

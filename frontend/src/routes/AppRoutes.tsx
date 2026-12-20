@@ -17,6 +17,13 @@ import Messages from "../portal/admin/Messages";
 import Users from "../portal/admin/Users";
 import Announcements from "../portal/announcements/Announcements";
 import Classes from "../portal/classes/Classes";
+import Assessments from "../portal/results/Assessments";
+import EnterMarks from "../portal/results/EnterMarks";
+import GradingScale from "../portal/results/GradingScale";
+import MyResults from "../portal/results/MyResults";
+import StudentReport from "../portal/results/StudentReport";
+import SubjectTeachers from "../portal/results/SubjectTeachers";
+import Subjects from "../portal/results/Subjects";
 import ImportStudents from "../portal/students/ImportStudents";
 import MyStudents from "../portal/students/MyStudents";
 import StudentDetail from "../portal/students/StudentDetail";
@@ -117,6 +124,62 @@ const AppRoutes = () => (
         element={
           <ProtectedRoute roles={["student", "parent"]}>
             <MyStudents />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="students/:id/report"
+        element={
+          <ProtectedRoute roles={["admin", "staff"]}>
+            <StudentReport />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="marks"
+        element={
+          <ProtectedRoute roles={["admin", "staff"]}>
+            <EnterMarks />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="assessments"
+        element={
+          <ProtectedRoute roles={["admin", "staff"]}>
+            <Assessments />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="subjects"
+        element={
+          <ProtectedRoute roles={["admin", "staff"]}>
+            <Subjects />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="subject-teachers"
+        element={
+          <ProtectedRoute roles={["admin", "staff"]}>
+            <SubjectTeachers />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="grading-scale"
+        element={
+          <ProtectedRoute roles={["admin", "staff"]}>
+            <GradingScale />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="my-results"
+        element={
+          <ProtectedRoute roles={["student", "parent"]}>
+            <MyResults />
           </ProtectedRoute>
         }
       />

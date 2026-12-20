@@ -136,8 +136,12 @@ const StudentDetail = () => {
       <p><Link to="/portal/students">← All students</Link></p>
       <div className="portal-heading">
         <h2>{fullName(student)}</h2>
+        {!isAdmin && (
+          <Link to={`/portal/students/${student.id}/report`} className="portal-button portal-button--light">Report card</Link>
+        )}
         {isAdmin && !editing && (
           <div className="portal-heading__side">
+            <Link to={`/portal/students/${student.id}/report`} className="portal-button portal-button--light">Report card</Link>
             <button type="button" className="portal-button" onClick={() => setEditing(true)}>Edit</button>
             <button type="button" className="portal-button portal-button--light" onClick={deleteStudent}>Delete</button>
           </div>
@@ -167,7 +171,7 @@ const StudentDetail = () => {
             <dd>{student.className ?? `Grade ${student.grade} (no class yet)`}</dd>
             <dt>Pathway</dt>
             <dd>{student.pathway || "Not chosen yet"}</dd>
-            <dt>Subjects</dt>
+            <dt>Electives</dt>
             <dd>{student.subjects.join(", ") || "None recorded"}</dd>
             <dt>Date of birth</dt>
             <dd>{formatDate(student.dateOfBirth) || "Not recorded"}</dd>

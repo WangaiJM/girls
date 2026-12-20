@@ -1,7 +1,7 @@
 // Form for adding a student record, or editing one when `student` is passed in.
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { api, ApiRequestError } from "../../api/client";
-import type { SchoolClass, Student, StudentStatus } from "../../api/types";
+import type { SchoolClass, Student, StudentStatus, Subject } from "../../api/types";
 import { toDateInput } from "../../utils/date";
 import { grades, pathways, statusNames } from "./studentOptions";
 
@@ -22,10 +22,12 @@ const StudentForm = ({ student, classes, onSaved, onCancel }: Props) => {
     grade: String(student?.grade ?? 10),
     classId: student?.classId ?? "",
     pathway: student?.pathway ?? "",
-    subjects: student?.subjects.join(", ") ?? "",
     status: student?.status ?? ("active" as StudentStatus),
     admissionYear: student?.admissionYear ? String(student.admissionYear) : "",
   });
+  // Her electives, by name. Core subjects aren't ticked: every student takes them.
+  const [chosenSubjects, setChosenSubjects] = useState<string[]>(student?.subjects ?? []);
+  const [subjectList, setSubjectList] = useState<Subject[]>([]);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
@@ -34,6 +36,21 @@ const StudentForm = ({ student, classes, onSaved, onCancel }: Props) => {
     // A class belongs to one grade, so changing the grade clears the class.
     if (field === "grade") setValues({ ...values, grade: value, classId: "" });
     else setValues({ ...values, [field]: value });
+  };
+
+  useEffect(() => {
+    api<{ subjects: Subject[] }>("/subjects")
+      .then((data) => setSubjectList(data.subjects))
+      .catch(() => setSubjectList([]));
+  }, []);
+
+  const coreSubjects = subjectList.filter((s) => s.isCore);
+  const electives = subjectList.filter((s) => !s.isCore);
+  // Names on her record that aren't on the list any more (shown so they can be unticked).
+  const unknownSubjects = chosenSubjects.filter((name) => !electives.some((s) => s.name === name));
+
+  const toggleSubject = (name: string) => {
+    setChosenSubjects(chosenSubjects.includes(name) ? chosenSubjects.filter((n) => n !== name) : [...chosenSubjects, name]);
   };
 
   // Only classes for the chosen grade can be picked.
@@ -48,7 +65,7 @@ const StudentForm = ({ student, classes, onSaved, onCancel }: Props) => {
     const body = {
       ...values,
       grade: Number(values.grade),
-      subjects: values.subjects.split(",").map((s) => s.trim()).filter(Boolean),
+      subjects: chosenSubjects,
       admissionYear: values.admissionYear ? Number(values.admissionYear) : null,
     };
 
@@ -116,14 +133,6 @@ const StudentForm = ({ student, classes, onSaved, onCancel }: Props) => {
         </select>
       </label>
       <label className="portal-field">
-        Subjects (separate with commas)
-        <input
-          value={values.subjects}
-          onChange={(e) => update("subjects", e.target.value)}
-          placeholder="e.g. Biology, Chemistry, Physics"
-        />
-      </label>
-      <label className="portal-field">
         Year admitted
         <input
           type="number"
@@ -141,6 +150,21 @@ const StudentForm = ({ student, classes, onSaved, onCancel }: Props) => {
           </select>
         </label>
       )}
+
+      <fieldset className="portal-checkboxes portal-checkboxes--columns portal-form__note">
+        <legend>Elective subjects</legend>
+        {subjectList.length === 0 && <p className="portal-muted">No subjects yet: add them on the Subjects page.</p>}
+        {coreSubjects.length > 0 && (
+          <p className="portal-muted">Core (everyone takes these): {coreSubjects.map((s) => s.name).join(", ")}</p>
+        )}
+        {[...electives.map((s) => s.name), ...unknownSubjects].map((name) => (
+          <label key={name}>
+            <input type="checkbox" checked={chosenSubjects.includes(name)} onChange={() => toggleSubject(name)} />
+            {name}
+            {unknownSubjects.includes(name) && <small className="portal-muted"> (not on the Subjects list: untick it)</small>}
+          </label>
+        ))}
+      </fieldset>
 
       {classes.length === 0 && (
         <p className="portal-muted portal-form__note">No classes yet: add them on the Classes page to place students in streams.</p>

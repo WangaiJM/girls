@@ -46,7 +46,7 @@ const MyStudents = () => {
               <dd>{s.className ?? `Grade ${s.grade}`}</dd>
               <dt>Pathway</dt>
               <dd>{s.pathway || "Not chosen yet"}</dd>
-              <dt>Subjects</dt>
+              <dt>Electives</dt>
               <dd>{s.subjects.join(", ") || "None recorded"}</dd>
               {s.dateOfBirth && (
                 <>

@@ -1,14 +1,19 @@
-// Adds demo classes, students and parents for trying out the portal locally.
+// Adds demo data for trying out the portal locally: classes, subjects, teachers, students,
+// parents, assessments and marks.
 //   npm run seed:demo             add the demo data (safe to run again: existing items are skipped)
 //   npm run seed:demo -- --remove delete the demo data again
 //
-// Demo data is easy to spot: admission numbers start with DEMO- and parent emails end
-// with @demo.example.com. Never run this against the live database.
+// Demo data is easy to spot: admission numbers start with DEMO-, and teacher and parent
+// emails end with @demo.example.com. Never run this against the live database.
 import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 import { connectDatabase } from "../src/config/db.js";
 import { SchoolClass } from "../src/modules/classes/schoolClass.model.js";
+import { Assessment } from "../src/modules/results/assessment.model.js";
+import { Mark } from "../src/modules/results/mark.model.js";
 import { PATHWAYS, STUDENT_STATUSES, Student } from "../src/modules/students/student.model.js";
+import { Subject, takesSubject } from "../src/modules/subjects/subject.model.js";
+import { TeachingAssignment } from "../src/modules/subjects/teachingAssignment.model.js";
 import { User } from "../src/modules/users/user.model.js";
 
 const YEAR = new Date().getFullYear();
@@ -16,10 +21,38 @@ const DEMO_PASSWORD = "DemoPass123";
 const EMAIL_DOMAIN = "@demo.example.com";
 
 const classes = [
-  { grade: 10, stream: "Rose" },
-  { grade: 10, stream: "Lily" },
-  { grade: 11, stream: "Rose" },
-  { grade: 12, stream: "Rose" },
+  { grade: 10, stream: "Rose", teacher: "nduta" },
+  { grade: 10, stream: "Lily", teacher: "achieng" },
+  { grade: 11, stream: "Rose", teacher: "kiptoo" },
+  { grade: 12, stream: "Rose", teacher: "omondi" },
+];
+
+// Demo teachers, and the subjects each one teaches in every class.
+const teachers: Record<string, { first: string; last: string; position: string; subjects: string[] }> = {
+  achieng: { first: "Mary", last: "Achieng", position: "Teacher", subjects: ["Biology", "Chemistry", "Agriculture"] },
+  kiptoo: { first: "John", last: "Kiptoo", position: "Teacher", subjects: ["Mathematics", "Physics", "Computer Studies"] },
+  nduta: { first: "Ruth", last: "Nduta", position: "Teacher", subjects: ["History", "Geography", "Business Studies", "CRE", "Community Service Learning"] },
+  omondi: {
+    first: "Paul",
+    last: "Omondi",
+    position: "Teacher",
+    subjects: ["English", "Kiswahili", "Literature in English", "Music", "Fine Art", "Sports Science", "Theatre and Film", "Physical Education"],
+  },
+};
+
+const coreSubjects = ["English", "Kiswahili", "Mathematics", "Community Service Learning", "Physical Education"];
+const electiveSubjects = [
+  "Biology", "Chemistry", "Physics", "Agriculture", "Computer Studies",
+  "History", "Geography", "Business Studies", "CRE", "Literature in English",
+  "Music", "Fine Art", "Sports Science", "Theatre and Film",
+];
+
+// Released ones show on student and parent report cards; the Term 3 exam is left unreleased
+// so you can see the difference between the staff and parent views.
+const assessments = [
+  { name: "Demo Term 2 Exam", type: "exam" as const, term: 2, weight: 100, released: true },
+  { name: "Demo Term 3 CAT", type: "cat" as const, term: 3, weight: 30, released: true },
+  { name: "Demo Term 3 Exam", type: "exam" as const, term: 3, weight: 70, released: false },
 ];
 
 // parent: key into `parents` below. Sisters share a parent. login: give her a portal login.
@@ -32,7 +65,7 @@ type DemoStudent = {
   grade: number;
   stream?: string; // left out = not placed in a class yet
   pathway?: (typeof PATHWAYS)[number];
-  subjects: string[];
+  subjects: string[]; // electives
   status?: (typeof STUDENT_STATUSES)[number];
   parent?: string;
   login?: boolean;
@@ -40,19 +73,19 @@ type DemoStudent = {
 
 const students: DemoStudent[] = [
   { no: "001", first: "Amina", middle: "Achieng", last: "Otieno", dob: "2010-01-05", grade: 10, stream: "Rose", pathway: "STEM", subjects: ["Biology", "Chemistry", "Physics"], parent: "otieno", login: true },
-  { no: "002", first: "Wanjiru", middle: "Njeri", last: "Kamau", dob: "2010-03-25", grade: 10, stream: "Rose", pathway: "STEM", subjects: ["Mathematics", "Physics", "Computer Studies"], parent: "kamau", login: true },
+  { no: "002", first: "Wanjiru", middle: "Njeri", last: "Kamau", dob: "2010-03-25", grade: 10, stream: "Rose", pathway: "STEM", subjects: ["Physics", "Chemistry", "Computer Studies"], parent: "kamau", login: true },
   { no: "003", first: "Faith", last: "Mwangi", dob: "2010-07-14", grade: 10, stream: "Rose", pathway: "Social Sciences", subjects: ["History", "Geography", "Business Studies"], parent: "mwangi" },
   { no: "004", first: "Grace", middle: "Chebet", last: "Kiprop", dob: "2010-11-02", grade: 10, stream: "Rose", pathway: "Arts and Sports Science", subjects: ["Music", "Sports Science", "Fine Art"] },
   { no: "005", first: "Mercy", last: "Wambui", dob: "2010-05-30", grade: 10, stream: "Lily", pathway: "STEM", subjects: ["Biology", "Chemistry", "Agriculture"], parent: "wambui", login: true },
   { no: "006", first: "Sharon", middle: "Akinyi", last: "Ouma", dob: "2010-09-18", grade: 10, stream: "Lily", pathway: "Social Sciences", subjects: ["Literature in English", "History", "CRE"] },
-  { no: "007", first: "Esther", last: "Mutua", dob: "2010-02-11", grade: 10, stream: "Lily", pathway: "Social Sciences", subjects: ["Geography", "Business Studies", "Kiswahili Fasihi"], parent: "mutua" },
+  { no: "007", first: "Esther", last: "Mutua", dob: "2010-02-11", grade: 10, stream: "Lily", pathway: "Social Sciences", subjects: ["Geography", "Business Studies", "CRE"], parent: "mutua" },
   { no: "008", first: "Joy", last: "Nyambura", dob: "2010-12-07", grade: 10, pathway: "STEM", subjects: [] }, // new, not placed yet
   { no: "009", first: "Zawadi", middle: "Atieno", last: "Otieno", dob: "2009-04-21", grade: 11, stream: "Rose", pathway: "STEM", subjects: ["Biology", "Chemistry", "Physics"], parent: "otieno", login: true }, // Amina's sister
   { no: "010", first: "Naliaka", last: "Wekesa", dob: "2009-08-09", grade: 11, stream: "Rose", pathway: "Arts and Sports Science", subjects: ["Theatre and Film", "Music", "Sports Science"], parent: "wekesa" },
   { no: "011", first: "Purity", last: "Kariuki", dob: "2009-06-15", grade: 11, stream: "Rose", pathway: "Social Sciences", subjects: ["History", "Geography", "CRE"] },
-  { no: "012", first: "Lucy", middle: "Wairimu", last: "Kamau", dob: "2008-10-03", grade: 12, stream: "Rose", pathway: "STEM", subjects: ["Mathematics", "Chemistry", "Biology"], parent: "kamau", login: true }, // Wanjiru's sister
+  { no: "012", first: "Lucy", middle: "Wairimu", last: "Kamau", dob: "2008-10-03", grade: 12, stream: "Rose", pathway: "STEM", subjects: ["Chemistry", "Biology", "Physics"], parent: "kamau", login: true }, // Wanjiru's sister
   { no: "013", first: "Diana", last: "Cherono", dob: "2008-01-27", grade: 12, stream: "Rose", pathway: "Social Sciences", subjects: ["Business Studies", "Geography", "History"] },
-  { no: "014", first: "Brenda", last: "Moraa", dob: "2008-03-19", grade: 12, stream: "Rose", pathway: "STEM", subjects: ["Physics", "Chemistry", "Mathematics"], status: "transferred" },
+  { no: "014", first: "Brenda", last: "Moraa", dob: "2008-03-19", grade: 12, stream: "Rose", pathway: "STEM", subjects: ["Physics", "Chemistry", "Computer Studies"], status: "transferred" },
 ];
 
 const parents: Record<string, { first: string; last: string; phone: string }> = {
@@ -65,36 +98,100 @@ const parents: Record<string, { first: string; last: string; phone: string }> = 
 };
 
 const parentEmail = (key: string) => `${key}.parent${EMAIL_DOMAIN}`;
+const teacherEmail = (key: string) => `${key}.teacher${EMAIL_DOMAIN}`;
+
+// A made-up but repeatable score from 30 to 94 (same every run), or null for a missed sitting.
+function demoScore(text: string) {
+  let hash = 0;
+  for (const char of text) hash = (hash * 31 + char.charCodeAt(0)) % 100003;
+  if (hash % 23 === 0) return null;
+  return 30 + (hash % 65);
+}
 
 async function removeDemo() {
   const demoStudents = await Student.find({ admissionNo: /^DEMO-/ });
+  const marks = await Mark.deleteMany({ student: { $in: demoStudents.map((s) => s._id) } });
+  const demoUsers = await User.find({ email: { $regex: `${EMAIL_DOMAIN.replace(/\./g, "\\.")}$` } });
+  await TeachingAssignment.deleteMany({ teacher: { $in: demoUsers.map((u) => u._id) } });
   const studentLogins = await User.deleteMany({ admissionNo: /^DEMO-/ });
-  const parentAccounts = await User.deleteMany({ email: { $regex: `${EMAIL_DOMAIN.replace(/\./g, "\\.")}$` } });
+  await User.deleteMany({ _id: { $in: demoUsers.map((u) => u._id) } });
   await Student.deleteMany({ admissionNo: /^DEMO-/ });
+
+  // Demo assessments go only if no real marks were entered in them.
+  let assessmentCount = 0;
+  for (const a of assessments) {
+    const found = await Assessment.findOne({ name: a.name, year: YEAR });
+    if (found && !(await Mark.exists({ assessment: found._id }))) {
+      await found.deleteOne();
+      assessmentCount++;
+    }
+  }
 
   // Only delete a demo class if no real student has been placed in it.
   let classCount = 0;
   for (const c of classes) {
-    const found = await SchoolClass.findOne({ ...c, year: YEAR });
+    const found = await SchoolClass.findOne({ grade: c.grade, stream: c.stream, year: YEAR });
     if (found && !(await Student.exists({ schoolClass: found._id }))) {
+      await TeachingAssignment.deleteMany({ schoolClass: found._id });
       await found.deleteOne();
       classCount++;
     }
   }
   console.log(
     `Removed ${demoStudents.length} students, ${studentLogins.deletedCount} student logins, ` +
-      `${parentAccounts.deletedCount} parents and ${classCount} classes.`,
+      `${demoUsers.length} teachers and parents, ${marks.deletedCount} marks, ` +
+      `${assessmentCount} assessments and ${classCount} classes.`,
   );
+  console.log("Subjects were kept: they are the school's real subject list. Delete any you don't want on the Subjects page.");
 }
 
 async function addDemo() {
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
 
+  // Subjects: kept if the school already added them.
+  const subjectIds: Record<string, mongoose.Types.ObjectId> = {};
+  for (const [names, isCore] of [[coreSubjects, true], [electiveSubjects, false]] as const) {
+    for (const name of names) {
+      const found =
+        (await Subject.findOne({ name }).collation({ locale: "en", strength: 2 })) ??
+        (await Subject.create({ name, isCore }));
+      subjectIds[name] = found._id;
+    }
+  }
+
+  const teacherIds: Record<string, mongoose.Types.ObjectId> = {};
+  for (const [key, t] of Object.entries(teachers)) {
+    const email = teacherEmail(key);
+    const found =
+      (await User.findOne({ email })) ??
+      (await User.create({
+        firstName: t.first,
+        lastName: t.last,
+        email,
+        role: "staff",
+        position: t.position,
+        passwordHash,
+        mustChangePassword: false, // demo only: log straight in
+      }));
+    teacherIds[key] = found._id;
+  }
+
+  // Classes, each with a class teacher and a teacher for every subject.
   const classIds: Record<string, mongoose.Types.ObjectId> = {};
   for (const c of classes) {
+    const key = { grade: c.grade, stream: c.stream, year: YEAR };
     const found =
-      (await SchoolClass.findOne({ ...c, year: YEAR })) ?? (await SchoolClass.create({ ...c, year: YEAR }));
+      (await SchoolClass.findOne(key)) ?? (await SchoolClass.create({ ...key, classTeacher: teacherIds[c.teacher] }));
     classIds[`${c.grade} ${c.stream}`] = found._id;
+
+    for (const [teacherKey, t] of Object.entries(teachers)) {
+      for (const subjectName of t.subjects) {
+        const assignment = { schoolClass: found._id, subject: subjectIds[subjectName] };
+        if (!(await TeachingAssignment.exists(assignment))) {
+          await TeachingAssignment.create({ ...assignment, teacher: teacherIds[teacherKey] });
+        }
+      }
+    }
   }
 
   const parentIds: Record<string, mongoose.Types.ObjectId> = {};
@@ -109,7 +206,7 @@ async function addDemo() {
         phone: p.phone,
         role: "parent",
         passwordHash,
-        mustChangePassword: false, // demo only: log straight in
+        mustChangePassword: false,
       }));
     parentIds[key] = found._id;
   }
@@ -150,8 +247,34 @@ async function addDemo() {
     added++;
   }
 
-  console.log(`Demo data ready: ${classes.length} classes for ${YEAR}, ${added} new students, ${Object.keys(parents).length} parents.`);
+  // Assessments, and a mark for each demo student in each subject she takes.
+  const allSubjects = await Subject.find().lean();
+  let markCount = 0;
+  for (const a of assessments) {
+    const assessment =
+      (await Assessment.findOne({ name: a.name, year: YEAR })) ??
+      (await Assessment.create({ ...a, year: YEAR, grades: [10, 11, 12], outOf: 100, releasedAt: a.released ? new Date() : undefined }));
+
+    const demoStudents = await Student.find({ admissionNo: /^DEMO-/, schoolClass: { $ne: null } }).lean();
+    for (const student of demoStudents) {
+      for (const subject of allSubjects.filter((sub) => takesSubject(student.subjects ?? [], sub))) {
+        const score = demoScore(`${student.admissionNo}|${subject.name}|${a.name}`);
+        if (score === null) continue;
+        const key = { assessment: assessment._id, student: student._id, subject: subject._id };
+        if (await Mark.exists(key)) continue;
+        await Mark.create({ ...key, score });
+        markCount++;
+      }
+    }
+  }
+
+  console.log(
+    `Demo data ready for ${YEAR}: ${classes.length} classes, ${allSubjects.length} subjects, ` +
+      `${Object.keys(teachers).length} teachers, ${added} new students, ${Object.keys(parents).length} parents, ` +
+      `${assessments.length} assessments, ${markCount} new marks.`,
+  );
   console.log(`Demo logins (password ${DEMO_PASSWORD}):`);
+  console.log(`  teacher: ${teacherEmail("achieng")}  (Biology, Chemistry, Agriculture in every class)`);
   console.log(`  parent:  ${parentEmail("otieno")}  (two daughters: Amina and Zawadi)`);
   console.log(`  student: DEMO-001  (Amina Otieno)`);
   console.log("Remove it all with: npm run seed:demo -- --remove");

@@ -2,7 +2,7 @@
 
 This document explains **why** the school website is being extended with a backend, **what** has been decided, and **how** the work is broken into phases. Update it at the end of every phase.
 
-_Last updated: 20 December 2026 · Current status: Phase 6 complete, Phase 7 next_
+_Last updated: 21 December 2026 · Current status: Phase 7 complete, Phase 8 next_
 
 ---
 
@@ -211,10 +211,19 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 - **Reports:** per class over a date range (present, late, absent, excused, and % in school, where late counts as in school). Click a student, or open Attendance from her record, for the days she missed. Students see **My Attendance** and parents see **Attendance** for the year.
 - A class with attendance records can't be deleted. Deleting a student deletes her attendance.
 
-### ⏳ Phase 7: Calendar, planner and to-do list
-- A school events calendar (term dates, exams, meetings, sports), with an audience for each event.
-- Public events are shown on the website.
-- A personal to-do list for each user.
+### ✅ Phase 7: Calendar, planner and to-do list
+**School calendar** (`/api/events`)
+- A month view (Monday first) with the month's events listed below; click a day to see only that day. On phones each day shows a dot instead of event names.
+- Each event has a title, type (term dates, exams, meeting, sports, holiday, other), a date or date range, optional times and place, details, and an **audience** like announcements: website, staff, students, parents.
+- Admins and staff add events. Staff change only their own; admins change any.
+- Staff and admins see every event, so they can plan around them. Students and parents see events for their role and public ones.
+- **Website:** the next 4 public events show as **Upcoming Events** on the Home page, below News & Announcements. The section is hidden when there are none.
+
+**To-do list** (`/api/todos`)
+- Every user has a private list: a task, an optional due date and note, ticked when done. Overdue and due-today tasks are highlighted; tasks are sorted by due date.
+- Finished tasks can be shown, un-ticked, or cleared. Deleting a user deletes their tasks (their calendar events stay).
+
+**Dashboard:** shows the user's open tasks (with how many are due) and the events coming up in the next 30 days.
 
 ### ⏳ Phase 8: Fees management + M-Pesa
 - Fee structures per grade and term, an invoice per student per term, and balances and statements.
@@ -240,6 +249,7 @@ These are known follow-ups, deliberately left simple for now:
 - **Student import:** if the school's own spreadsheet uses different column names, add a column-matching step; optionally allow updating existing students from a file. Excel (.xlsx) upload if CSV proves awkward.
 - **Results:** a class broadsheet (all subjects × students) and subject analysis; class teacher and principal remarks on report cards; PDF report cards to email to parents; uploading marks from a spreadsheet.
 - **Student status and logins:** deactivate a student's login automatically when she is marked transferred or left by hand (promotion already does this for graduates).
+- **Calendar and to-do:** repeating events, exporting to Google Calendar (iCal), email reminders for tasks due (needs a scheduled job on the server), and turning an event into a to-do.
 - **Timetable:** Saturday lessons (only Monday to Friday today), printing a timetable, and a whole-school view to spot clashes.
 - **Attendance:** taking it per lesson instead of once a day; an email or SMS when an absence is corrected; SMS to parents instead of only email.
 - **Promotion:** report cards for a past year show the student's current class in the header; they could use the class she was in that year (it is in the promotion log).

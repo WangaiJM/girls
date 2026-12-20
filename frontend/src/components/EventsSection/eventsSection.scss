@@ -1,0 +1,53 @@
+// Matches the News & Announcements section above it.
+.events-section {
+  padding: 0 0 4rem;
+
+  h2 {
+    margin-bottom: 2rem;
+    color: var(--primary-color);
+    font-size: clamp(2.4rem, 3vw, 3.2rem);
+    line-height: 1.2;
+  }
+}
+
+.events-section__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr));
+  gap: 2rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.event-card {
+  background: var(--surface-color);
+  border: 1px solid var(--line-color);
+  border-left: 4px solid var(--primary-color);
+  border-radius: 8px;
+  padding: 1.6rem 2rem;
+  text-align: left;
+
+  h3 {
+    margin: 0.4rem 0;
+    color: var(--accent-color);
+    font-size: 1.8rem;
+  }
+}
+
+.event-card__when {
+  color: var(--primary-color);
+  font-weight: bold;
+  font-size: 1.4rem;
+}
+
+.event-card__meta {
+  color: #777;
+  font-size: 1.3rem;
+}
+
+// Keep the line breaks the author typed.
+.event-card__body {
+  margin-top: 0.8rem;
+  white-space: pre-line;
+  line-height: 1.6;
+}

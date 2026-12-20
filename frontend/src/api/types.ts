@@ -259,3 +259,31 @@ export type StudentAttendanceReport = {
   rate: number | null;
   days: { date: string; status: AttendanceStatus; note?: string; className?: string }[];
 };
+
+// ---------- Calendar and to-do ----------
+export type EventCategory = "term" | "exam" | "meeting" | "sports" | "holiday" | "other";
+
+export type SchoolEvent = {
+  id: string;
+  title: string;
+  description?: string;
+  category: EventCategory;
+  startDate: string; // "YYYY-MM-DD"
+  endDate: string; // same as startDate for a one-day event
+  startTime?: string; // "14:00"; none = all day
+  endTime?: string;
+  location?: string;
+  audience: Audience[];
+  authorId?: string;
+  authorName?: string;
+};
+
+export type Todo = {
+  id: string;
+  title: string;
+  notes?: string;
+  dueDate?: string; // "YYYY-MM-DD"
+  done: boolean;
+  doneAt?: string;
+  createdAt: string;
+};

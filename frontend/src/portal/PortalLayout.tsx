@@ -23,6 +23,13 @@ const menuSections: MenuSection[] = [
     ],
   },
   {
+    title: "Planner",
+    links: [
+      { to: "/portal/calendar", label: "School Calendar", roles: everyone },
+      { to: "/portal/todos", label: "My To-Do List", roles: everyone },
+    ],
+  },
+  {
     title: "Students",
     links: [
       { to: "/portal/students", label: "Students", roles: ["admin", "staff"] },

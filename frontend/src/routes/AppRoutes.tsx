@@ -17,6 +17,8 @@ import Messages from "../portal/admin/Messages";
 import Users from "../portal/admin/Users";
 import Announcements from "../portal/announcements/Announcements";
 import Classes from "../portal/classes/Classes";
+import Calendar from "../portal/calendar/Calendar";
+import Todos from "../portal/todos/Todos";
 import TakeAttendance from "../portal/attendance/TakeAttendance";
 import AttendanceReport from "../portal/attendance/AttendanceReport";
 import StudentAttendancePage from "../portal/attendance/StudentAttendancePage";
@@ -188,6 +190,22 @@ const AppRoutes = () => (
         element={
           <ProtectedRoute roles={["admin", "staff"]}>
             <BellTimes />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="calendar"
+        element={
+          <ProtectedRoute roles={["admin", "staff", "student", "parent"]}>
+            <Calendar />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="todos"
+        element={
+          <ProtectedRoute roles={["admin", "staff", "student", "parent"]}>
+            <Todos />
           </ProtectedRoute>
         }
       />

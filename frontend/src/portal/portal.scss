@@ -855,3 +855,229 @@
     border-color: #546e7a;
   }
 }
+
+// ---------- Calendar ----------
+.calendar__nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0 1rem;
+
+  h3 {
+    min-width: 18rem;
+    text-align: center;
+    margin: 0;
+  }
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1px solid #ddd;
+  border-left: 1px solid #ddd;
+  margin-bottom: 2rem;
+}
+
+.calendar__weekday {
+  padding: 0.5rem;
+  background: var(--surface-hover);
+  font-weight: bold;
+  font-size: 1.3rem;
+  text-align: center;
+  border-right: 1px solid #ddd;
+  border-bottom: 1px solid #ddd;
+}
+
+.calendar__day {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.2rem;
+  min-height: 9rem;
+  padding: 0.4rem;
+  background: #fff;
+  border: 0;
+  border-right: 1px solid #ddd;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  overflow: hidden;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+}
+
+.calendar__day--other {
+  background: #fafafa;
+  color: #aaa;
+}
+
+.calendar__day--today .calendar__date {
+  background: var(--primary-color);
+  color: #fff;
+  border-radius: 999px;
+  padding: 0 0.6rem;
+}
+
+.calendar__day--selected {
+  outline: 2px solid var(--primary-color);
+  outline-offset: -2px;
+}
+
+.calendar__date {
+  align-self: flex-start;
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+
+.calendar__chip {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 3px;
+  padding: 0.1rem 0.4rem;
+  font-size: 1.15rem;
+  background: #eceff1;
+  color: #37474f;
+}
+
+.calendar__chip--term { background: #e3f2fd; color: #0d47a1; }
+.calendar__chip--exam { background: #fde7ea; color: #b00020; }
+.calendar__chip--meeting { background: #fff4dc; color: #8a5a00; }
+.calendar__chip--sports { background: #e3f4e5; color: #1b5e20; }
+.calendar__chip--holiday { background: #f3e5f5; color: #6a1b9a; }
+
+.calendar__more {
+  font-size: 1.1rem;
+  color: #666;
+}
+
+// Shown instead of the chips on phones.
+.calendar__dot {
+  display: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--primary-color);
+}
+
+@media (max-width: 768px) {
+  .calendar__day {
+    min-height: 4.5rem;
+    align-items: center;
+  }
+
+  .calendar__chip,
+  .calendar__more {
+    display: none;
+  }
+
+  .calendar__dot {
+    display: block;
+  }
+}
+
+.event-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.event-item {
+  border: 1px solid #e0e0e0;
+  border-left: 4px solid #90a4ae;
+  border-radius: 6px;
+  padding: 1rem 1.4rem;
+  background: #fff;
+  text-align: left;
+
+  h4 {
+    margin: 0.4rem 0;
+  }
+}
+
+.event-item--term { border-left-color: #1565c0; }
+.event-item--exam { border-left-color: #b00020; }
+.event-item--meeting { border-left-color: #b26a00; }
+.event-item--sports { border-left-color: #2e7d32; }
+.event-item--holiday { border-left-color: #6a1b9a; }
+
+.event-item__meta {
+  font-size: 1.3rem;
+  color: #555;
+}
+
+.event-item__body {
+  white-space: pre-line;
+}
+
+.event-item__footer {
+  font-size: 1.25rem;
+  margin-top: 0.6rem;
+}
+
+.upcoming-list {
+  margin: 0 0 1.5rem;
+  padding-left: 1.8rem;
+
+  li {
+    margin-bottom: 0.4rem;
+  }
+}
+
+// ---------- To-do list ----------
+.todo-form {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 0 1.5rem;
+  align-items: end;
+}
+
+.todo-form__notes {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 768px) {
+  .todo-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+.todo-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 2rem;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+
+    &.is-selected {
+      background: var(--surface-hover);
+    }
+  }
+
+  input[type="checkbox"] {
+    margin-top: 0.4rem;
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+
+  p {
+    margin: 0.3rem 0 0;
+  }
+}
+
+.todo-list__text {
+  flex: 1;
+}
+
+.todo-list--done {
+  color: #888;
+}

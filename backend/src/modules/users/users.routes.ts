@@ -7,6 +7,7 @@ import { ApiError } from "../../utils/ApiError.js";
 import { SchoolClass } from "../classes/schoolClass.model.js";
 import { Student } from "../students/student.model.js";
 import { TeachingAssignment } from "../subjects/teachingAssignment.model.js";
+import { Todo } from "../todos/todo.model.js";
 import { ROLES, User, publicUser } from "./user.model.js";
 
 const router = Router();
@@ -162,6 +163,8 @@ router.delete("/:id", async (req, res) => {
   await Student.updateMany({ parents: user._id }, { $pull: { parents: user._id } });
   await SchoolClass.updateMany({ classTeacher: user._id }, { $unset: { classTeacher: 1 } });
   await TeachingAssignment.deleteMany({ teacher: user._id });
+  await Todo.deleteMany({ user: user._id }); // private, so no one else needs them
+  // Their calendar events stay, since others rely on them; admins can still edit them.
 
   res.json({ message: "User deleted." });
 });

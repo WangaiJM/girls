@@ -629,3 +629,76 @@
 .portal-badge--grey {
   background: #888;
 }
+
+// ---------- Students ----------
+// Label/value pairs on a student record, e.g. "Class   Grade 10 Rose".
+.details-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.6rem 2rem;
+  margin: 0;
+
+  dt {
+    font-weight: bold;
+    color: var(--accent-color);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+// Linked parents and search results on a student record.
+.details-people {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+
+  li {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--line-color);
+  }
+}
+
+// A button that looks like a small text link, e.g. "Unlink".
+.link-button {
+  font: inherit;
+  margin-left: 1rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--primary-color);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+// A checkbox with its text on one line inside a form grid.
+.portal-field--inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.8rem;
+  grid-column: 1 / -1;
+
+  input {
+    width: 1.8rem;
+    height: 1.8rem;
+    padding: 0;
+    accent-color: var(--primary-color);
+  }
+}
+
+// Import preview: rows that will not be added.
+.portal-table tr.is-error td {
+  background: #fdecea;
+}
+
+@media (max-width: 768px) {
+  .details-list {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+
+    dd {
+      margin-bottom: 0.8rem;
+    }
+  }
+}

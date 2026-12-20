@@ -4,6 +4,8 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
+import { SchoolClass } from "../classes/schoolClass.model.js";
+import { Student } from "../students/student.model.js";
 import { ROLES, User, publicUser } from "./user.model.js";
 
 const router = Router();
@@ -153,6 +155,12 @@ router.delete("/:id", async (req, res) => {
   if (user.id === req.user!.id) throw new ApiError(400, "You cannot delete your own account.");
 
   await user.deleteOne();
+
+  // Remove links to the deleted account, so no record points at a missing user.
+  await Student.updateMany({ user: user._id }, { $unset: { user: 1 } });
+  await Student.updateMany({ parents: user._id }, { $pull: { parents: user._id } });
+  await SchoolClass.updateMany({ classTeacher: user._id }, { $unset: { classTeacher: 1 } });
+
   res.json({ message: "User deleted." });
 });
 

@@ -43,6 +43,18 @@ const Dashboard = () => {
           <p>Read the latest news and notices from the school.</p>
         </Link>
         {canPost && (
+          <Link to="/portal/students" className="portal-card portal-card--link">
+            <h3>Students</h3>
+            <p>Find student records, classes and parent contacts.</p>
+          </Link>
+        )}
+        {(user.role === "parent" || user.role === "student") && (
+          <Link to="/portal/my-students" className="portal-card portal-card--link">
+            <h3>{user.role === "parent" ? "My daughters" : "My details"}</h3>
+            <p>{user.role === "parent" ? "See your daughters' class and subjects." : "See your class, pathway and subjects."}</p>
+          </Link>
+        )}
+        {canPost && (
           <Link to="/portal/announcements/manage" className="portal-card portal-card--link">
             <h3>Post an announcement</h3>
             <p>Share news with staff, students, parents or the public website.</p>

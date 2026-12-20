@@ -2,7 +2,7 @@
 
 This document explains **why** the school website is being extended with a backend, **what** has been decided, and **how** the work is broken into phases. Update it at the end of every phase.
 
-_Last updated: 20 December 2026 · Current status: Phase 2 complete, Phase 3 next_
+_Last updated: 20 December 2026 · Current status: Phase 3 complete, Phase 4 next_
 
 ---
 
@@ -130,11 +130,29 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 - Admins and staff post from **Manage Announcements**, with status Scheduled / Live / Expired. Staff can change only their own; admins can change any.
 - Optional "email it to the audience" when posting.
 
-### ⏳ Phase 3: Student management
-- Student records: admission number, names, date of birth, grade (10–12), stream, CBC pathway and subjects, status, admission year.
-- Classes: grade, stream, academic year and class teacher.
-- Parent accounts linked to their daughters. Students linked to their login accounts.
-- Search, filter and bulk import from a spreadsheet.
+### ✅ Phase 3: Student management
+**Classes** (`/api/classes`)
+- A class is one stream of a grade for one school year (e.g. Grade 10 Rose, 2027), with an optional class teacher.
+- Stream names are typed in by the admin, so the school can use any names. No duplicates per grade and year (capitals ignored).
+- A class with students can't be deleted, and its grade can't change.
+
+**Student records** (`/api/students`)
+- Admission number, first/middle/last name, date of birth, grade (10–12), class, CBC pathway (STEM, Social Sciences, Arts and Sports Science), subjects, status (active, transferred, graduated, left), year admitted.
+- A student's class must be for her grade.
+- **Login account:** an admin can create one from her record (she logs in with her admission number). An existing student account with the same admission number is linked instead of duplicated. Editing the record keeps the login's name and admission number in step.
+- **Parents:** link existing parent accounts, or create a new parent account from her record. One parent can be linked to several daughters.
+- Deleting a user account removes it from any student record and class.
+
+**Who sees what**
+- Admins manage everything. Staff can view students and classes.
+- Students see **My Details**; parents see **My Daughters**.
+
+**Bulk import** (`POST /api/students/import`, admin)
+- The Import Students page offers a CSV template to download. Only admission number, first name, last name and grade are required.
+- The file is checked first and a preview shows each row as Add, Skip or Problem. Nothing is saved until the admin confirms.
+- The stream column is matched to that year's classes. Students already in the system are skipped, never overwritten.
+- Each new student can get a login, and each parent email becomes a parent account (or links an existing one). Sisters with the same parent email share one account. All new accounts get the temporary password entered on the page and must change it at first login.
+- Subjects are stored as plain names for now; Phase 4 adds a proper subject list.
 
 ### ⏳ Phase 4: Results management (marks)
 - Subjects, and assessments (CATs, exams) per term and year.
@@ -176,6 +194,8 @@ These are known follow-ups, deliberately left simple for now:
 - **Portal dashboard design:** update the dashboard template for a nicer, more polished look (cards, icons, summary figures, better layout on phones).
 - **Email (before going live):** streamline mailing: connect the school mailbox, nicer email templates, send large mailings in batches or a queue, and check delivery (failed emails, bounces).
 - **Announcements:** attachments (PDF, images) and rich text formatting.
+- **Student import:** if the school's own spreadsheet uses different column names, add a column-matching step; optionally allow updating existing students from a file. Excel (.xlsx) upload if CSV proves awkward.
+- **Student status and logins:** deactivate a student's login automatically when she is marked transferred or left (Phase 5 handles graduation).
 - **Roles and permissions:** user management is basic today (four roles). Later: finer access for staff by position (e.g. Teacher, Bursar, Principal) and per-feature permissions.
 
 ---

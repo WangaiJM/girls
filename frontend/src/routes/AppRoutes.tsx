@@ -16,6 +16,11 @@ import EmailLog from "../portal/admin/EmailLog";
 import Messages from "../portal/admin/Messages";
 import Users from "../portal/admin/Users";
 import Announcements from "../portal/announcements/Announcements";
+import Classes from "../portal/classes/Classes";
+import ImportStudents from "../portal/students/ImportStudents";
+import MyStudents from "../portal/students/MyStudents";
+import StudentDetail from "../portal/students/StudentDetail";
+import Students from "../portal/students/Students";
 import ManageAnnouncements from "../portal/announcements/ManageAnnouncements";
 
 const AppRoutes = () => (
@@ -72,6 +77,46 @@ const AppRoutes = () => (
         element={
           <ProtectedRoute roles={["admin"]}>
             <Users />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="students"
+        element={
+          <ProtectedRoute roles={["admin", "staff"]}>
+            <Students />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="students/import"
+        element={
+          <ProtectedRoute roles={["admin"]}>
+            <ImportStudents />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="students/:id"
+        element={
+          <ProtectedRoute roles={["admin", "staff"]}>
+            <StudentDetail />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="classes"
+        element={
+          <ProtectedRoute roles={["admin", "staff"]}>
+            <Classes />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="my-students"
+        element={
+          <ProtectedRoute roles={["student", "parent"]}>
+            <MyStudents />
           </ProtectedRoute>
         }
       />

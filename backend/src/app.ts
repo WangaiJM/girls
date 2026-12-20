@@ -8,8 +8,10 @@ import { env, isProduction } from "./config/env.js";
 import { errorHandler, notFound } from "./middleware/error.js";
 import announcementRoutes from "./modules/announcements/announcements.routes.js";
 import authRoutes from "./modules/auth/auth.routes.js";
+import classRoutes from "./modules/classes/classes.routes.js";
 import contactRoutes from "./modules/contact/contact.routes.js";
 import emailRoutes from "./modules/email/email.routes.js";
+import studentRoutes from "./modules/students/students.routes.js";
 import userRoutes from "./modules/users/users.routes.js";
 
 const app = express();
@@ -19,7 +21,7 @@ if (isProduction) app.set("trust proxy", 1);
 
 app.use(helmet());
 app.use(cors({ origin: env.FRONTEND_URL, credentials: true }));
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "2mb" }));
 app.use(cookieParser());
 app.use(morgan(isProduction ? "combined" : "dev"));
 
@@ -32,6 +34,8 @@ app.use("/api/users", userRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/announcements", announcementRoutes);
 app.use("/api/email-log", emailRoutes);
+app.use("/api/classes", classRoutes);
+app.use("/api/students", studentRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

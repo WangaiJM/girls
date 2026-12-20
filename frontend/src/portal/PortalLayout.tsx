@@ -23,6 +23,16 @@ const menuSections: MenuSection[] = [
     ],
   },
   {
+    title: "Students",
+    links: [
+      { to: "/portal/students", label: "Students", roles: ["admin", "staff"] },
+      { to: "/portal/classes", label: "Classes", roles: ["admin", "staff"] },
+      { to: "/portal/students/import", label: "Import Students", roles: ["admin"] },
+      { to: "/portal/my-students", label: "My Daughters", roles: ["parent"] },
+      { to: "/portal/my-students", label: "My Details", roles: ["student"] },
+    ],
+  },
+  {
     title: "User Management",
     links: [{ to: "/portal/users", label: "Users", roles: ["admin"] }],
   },
@@ -122,7 +132,7 @@ const PortalLayout = () => {
                   {open && (
                     <ul id={listId}>
                       {section.links.map((link) => (
-                        <li key={link.to}>
+                        <li key={link.label}>
                           <NavLink to={link.to} end onClick={closeMobileMenu}>
                             {link.label}
                           </NavLink>

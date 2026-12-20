@@ -170,9 +170,24 @@
   gap: 0 2rem;
 
   h3,
-  .portal-error {
+  .portal-form__note,
+  .portal-form__actions {
     grid-column: 1 / -1;
   }
+}
+
+.portal-form__note {
+  margin-bottom: 1.5rem;
+
+  ul {
+    margin: 0.5rem 0 0 2rem;
+    list-style: disc;
+  }
+}
+
+.portal-form__actions {
+  display: flex;
+  gap: 1rem;
 }
 
 .portal-field {
@@ -276,6 +291,10 @@
 
   tr:last-child td {
     border-bottom: none;
+  }
+
+  tr.is-selected td {
+    background: var(--surface-hover);
   }
 }
 

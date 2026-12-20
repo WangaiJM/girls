@@ -1,0 +1,198 @@
+# Petal Girls School – Management System: Project Plan
+
+This document explains **why** the school website is being extended with a backend, **what** has been decided, and **how** the work is broken into phases. Update it at the end of every phase.
+
+_Last updated: 20 December 2026 · Current status: Phase 1 complete, Phase 2 next_
+
+---
+
+## 1. Context summary
+
+### The school
+Petal Girls School (Naivasha) is a girls' senior school following the Competency-Based Curriculum (CBC), serving **Grades 10, 11 and 12**. The first Grade 10 intake is in 2026.
+
+### Where we started
+- A public website built with **React + TypeScript + Vite + SCSS**: Home, About, Admission, Programmes, Facilities, Gallery, Donate and Contact pages.
+- All content is written directly in the code (static pages).
+- The contact form sends messages through **Formspree** (a third-party form service).
+- The site is live on **HostAfrica shared hosting**. You build it, then upload the `dist` folder.
+
+### The goal
+Grow the static website into a **school management system** that staff, students and parents log in to. Each role sees what is relevant to them. At the same time, make the public website **dynamic**, so admins can update content without editing code.
+
+### Required features
+1. Student management
+2. Classroom timetable and attendance
+3. Email functionality
+4. Announcements dashboard
+5. User accounts for staff, students and parents, each with different access
+6. Results management (marks)
+7. Promoting students from one grade to the next as years progress
+8. Fees management, integrated with the **M-Pesa** (Safaricom Daraja) API
+9. Calendar with a planner for school events, plus a to-do list
+10. Site management, so admins can update the public website
+
+### Approach
+Build **one feature at a time**, starting with the parts that are easiest to connect to the existing site. Each phase ends with working, tested code and a commit.
+
+---
+
+## 2. Key decisions
+
+| Topic | Decision | Why |
+|---|---|---|
+| Repository | One git repo with two folders: `frontend/` and `backend/` | Keeps the site and API together, simple to manage |
+| Backend | **Node.js + Express 5 + TypeScript** | Same language as the website; type checking catches mistakes early |
+| Database | **MongoDB** with Mongoose | Flexible records (students, marks, fees, page content) |
+| Portal location | Same React app, under `/portal/...` | Shares styles and one deployment; public site stays as it is |
+| Login | Email **or** student admission number + password. Session kept in a secure httpOnly cookie for 7 days | Students may not have email; the cookie can't be stolen by page scripts |
+| Roles | `admin`, `staff` (with a position such as Teacher or Bursar), `student`, `parent` | Matches the school's users; staff positions allow finer access later |
+| New accounts | Admin sets a temporary password; the user must change it at first login | No passwords are emailed, and only the user knows their final password |
+| Code style | Simple, straightforward code; one folder per feature; descriptive commit messages | Easy for the school's developer to read and maintain |
+
+### Hosting notes
+- **Shared hosting cannot run MongoDB.** Development currently uses a **local MongoDB 9** install, running as a Windows service. The school's MongoDB Atlas cluster was blocked or paused, and its region could not be resumed.
+- The API can run on HostAfrica **only if** the plan includes cPanel **"Setup Node.js App"**. If not, a small VPS or a service like Render or Railway will be needed.
+- The code takes all settings from environment variables (`backend/.env`), so moving between hosts needs no code changes.
+
+---
+
+## 3. Project structure
+
+```
+girls/
+├── frontend/                 React website + portal
+│   └── src/
+│       ├── pages/            public pages (Home, About, …)
+│       ├── components/       Header, Nav, Footer, …
+│       ├── api/client.ts     one helper for calling the backend
+│       ├── auth/             logged-in user state (AuthProvider, useAuth)
+│       └── portal/           login, portal layout, dashboard, admin pages
+├── backend/                  Express API
+│   ├── src/
+│   │   ├── config/           .env settings, database connection
+│   │   ├── middleware/       requireAuth, requireRole, error handling
+│   │   ├── modules/<feature>/  model + routes for each feature
+│   │   └── utils/
+│   └── scripts/              one-off tasks (e.g. create first admin)
+└── docs/README.md            this file
+```
+
+**Adding a new feature** usually means:
+- **Backend:** a new folder `backend/src/modules/<feature>/` with a `*.model.ts` and a `*.routes.ts`, mounted in `backend/src/app.ts`.
+- **Frontend:** a portal page in `frontend/src/portal/`, a route in `frontend/src/routes/AppRoutes.tsx`, and a menu link in `frontend/src/portal/PortalLayout.tsx`.
+
+---
+
+## 4. Phases breakdown
+
+Status key: ✅ done · 🔜 next · ⏳ planned
+
+### ✅ Phase 0: Repository restructure
+- The existing website moved into `frontend/`, with git history kept.
+- `.gitignore` updated for the new paths (school photos and documents stay out of git).
+- The Vite dev server forwards `/api` requests to the backend at `localhost:5000`.
+- Commit: `2d4b246`
+
+### ✅ Phase 1: Backend foundation, login and user management
+**Backend**
+- Express API with security headers, CORS, request logging and one consistent JSON error format.
+- `User` accounts: name, email or admission number, phone, role, staff position, active flag.
+- Auth routes: login, logout, "who am I", change password. Login is limited to 10 attempts per 15 minutes.
+- Admin-only user management: list, filter, search, create, edit, activate/deactivate, reset password, delete.
+- Edit rules: staff, parents and admins must keep an email; students must keep an admission number or email; clearing a field removes it; a staff position is dropped when the role changes away from staff.
+- Safety rules: deactivated users are locked out immediately, and admins can't lock out or delete themselves.
+- `npm run seed:admin` creates the first admin account.
+
+**Frontend**
+- `/login` page, and a **Portal** link in the site menu.
+- `/portal` with a role-based side menu, a dashboard and a change-password page.
+- An admin **Users** page: add users, and **Edit** any user's name, role, position, email, admission number or phone (admins can edit their own details but not their own role).
+- New or reset accounts must set their own password first.
+
+- Commit: `7632d80`
+
+### 🔜 Phase 2: Announcements + email
+**Email**
+- The backend sends email through the school's mailbox (SMTP from HostAfrica cPanel, e.g. `noreply@petalgirlsschool.ac.ke`). A free test inbox is used during development.
+- Every email sent is logged.
+- The **Contact form** moves from Formspree to the school's own backend:
+  - each message is saved
+  - the office gets an email
+  - the sender gets an automatic reply
+  - spam protection and rate limiting are included
+
+**Announcements**
+- Fields: title, message, audience (public / staff / students / parents), pinned, publish date and expiry date.
+- Public announcements appear in a new **News & Announcements** section on the Home page.
+- The portal shows each user the announcements meant for their role.
+- Admins and staff can create announcements, optionally emailing them to the audience.
+
+### ⏳ Phase 3: Student management
+- Student records: admission number, names, date of birth, grade (10–12), stream, CBC pathway and subjects, status, admission year.
+- Classes: grade, stream, academic year and class teacher.
+- Parent accounts linked to their daughters. Students linked to their login accounts.
+- Search, filter and bulk import from a spreadsheet.
+
+### ⏳ Phase 4: Results management (marks)
+- Subjects, and assessments (CATs, exams) per term and year.
+- Teachers enter marks by class and subject. Grades or CBC levels are worked out automatically.
+- Report cards that students and parents can view.
+
+### ⏳ Phase 5: Year-end promotion
+- An admin action at the end of the year: Grade 10 → 11, 11 → 12, and Grade 12 → graduated.
+- Shows a preview before applying, has an exception list for students repeating a grade, and keeps a full log with an undo option.
+
+### ⏳ Phase 6: Timetable and attendance
+- A class timetable: day, period, subject and teacher.
+- Teachers take attendance per class each day.
+- Parents get an email when their daughter is marked absent. Attendance reports by student and by class.
+
+### ⏳ Phase 7: Calendar, planner and to-do list
+- A school events calendar (term dates, exams, meetings, sports), with an audience for each event.
+- Public events are shown on the website.
+- A personal to-do list for each user.
+
+### ⏳ Phase 8: Fees management + M-Pesa
+- Fee structures per grade and term, an invoice per student per term, and balances and statements.
+- **M-Pesa STK Push**: a parent pays from the portal and gets the payment prompt on their phone.
+- **Paybill (C2B)**: payments made with the admission number as the account number are matched automatically.
+- Each M-Pesa receipt is recorded only once (no double counting).
+- Needs a Safaricom Daraja sandbox account for testing, then the school's paybill for going live. Must run on HTTPS.
+
+### ⏳ Phase 9: Site management (CMS)
+- Admins edit page text, images and the gallery from the portal.
+- Public pages gradually switch from hard-coded content to content from the database, starting with Home, About and Gallery.
+- This opens the way to a more dynamic site design.
+
+---
+
+## 5. Open questions / needed from the school
+
+| Needed for | Item |
+|---|---|
+| Phase 2 | SMTP details of a school mailbox (host, port, username, password) from HostAfrica cPanel |
+| Going live | Where the production database will live: Atlas once restored, or a VPS |
+| Going live | Whether the HostAfrica plan supports Node.js apps; if not, pick an API host |
+| Phase 3 | Student list format (spreadsheet columns) for bulk import; stream names |
+| Phase 4 | Grading scale / CBC performance levels used by the school |
+| Phase 8 | Daraja developer account, and later the school paybill and production keys |
+
+---
+
+## 6. Running the project locally
+
+See the main [README](../README.md) for full steps. In short:
+
+```sh
+# Terminal 1: backend (needs MongoDB running)
+cd backend
+npm install
+npm run seed:admin   # first time only
+npm run dev
+
+# Terminal 2: website + portal
+cd frontend
+npm install
+npm run dev          # http://localhost:5173, portal login at /login
+```

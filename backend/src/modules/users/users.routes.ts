@@ -32,9 +32,10 @@ const createUserSchema = z
   });
 
 const updateUserSchema = z.object({
-  firstName: z.string().trim().min(2).optional(),
-  lastName: z.string().trim().min(2).optional(),
-  email: z.email("Enter a valid email address").optional(),
+  firstName: z.string().trim().min(2, "First name must be at least 2 characters").optional(),
+  lastName: z.string().trim().min(2, "Last name must be at least 2 characters").optional(),
+  // "" means "remove it"
+  email: z.email("Enter a valid email address").optional().or(z.literal("")),
   admissionNo: z.string().trim().optional(),
   phone: z.string().trim().optional(),
   role: z.enum(ROLES).optional(),
@@ -110,10 +111,28 @@ router.patch("/:id", async (req, res) => {
     throw new ApiError(400, "You cannot deactivate your own account or remove your own admin role.");
   }
 
-  // An empty email or admission number means "remove it" (they must be unique, so no blanks).
-  if (data.admissionNo === "") data.admissionNo = undefined;
+  // Copy over only the fields that were sent. An empty email, admission number,
+  // phone or position removes it (email and admission number must be unique, so no blanks).
+  if (data.firstName !== undefined) user.firstName = data.firstName;
+  if (data.lastName !== undefined) user.lastName = data.lastName;
+  if (data.role !== undefined) user.role = data.role;
+  if (data.isActive !== undefined) user.isActive = data.isActive;
+  if (data.email !== undefined) user.email = data.email || undefined;
+  if (data.admissionNo !== undefined) user.admissionNo = data.admissionNo || undefined;
+  if (data.phone !== undefined) user.phone = data.phone || undefined;
+  if (data.position !== undefined) user.position = data.position || undefined;
 
-  user.set(data);
+  // Only staff have a position.
+  if (user.role !== "staff") user.position = undefined;
+
+  // Check the account can still log in after the change.
+  if (user.role !== "student" && !user.email) {
+    throw new ApiError(400, "Email is required for staff, parents and admins.");
+  }
+  if (user.role === "student" && !user.email && !user.admissionNo) {
+    throw new ApiError(400, "Students need an admission number or an email.");
+  }
+
   await user.save();
   res.json({ user: publicUser(user) });
 });

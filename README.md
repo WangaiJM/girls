@@ -28,6 +28,8 @@ Donor support helps the school provide learning opportunities and assistance to 
 
 This responsive school website is built with React, TypeScript, Vite, and SCSS. It includes information about the school, admissions, programmes, facilities, donations, contacts, and a photo gallery.
 
+> **Project plan:** the background, decisions and phase-by-phase roadmap for the school management system are in [docs/README.md](docs/README.md).
+
 ### Project structure
 
 ```

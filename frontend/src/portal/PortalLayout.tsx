@@ -8,7 +8,10 @@ type MenuLink = { to: string; label: string; roles: Role[] };
 // Add new portal pages here as modules are built.
 const menuLinks: MenuLink[] = [
   { to: "/portal", label: "Dashboard", roles: ["admin", "staff", "student", "parent"] },
+  { to: "/portal/announcements", label: "Announcements", roles: ["admin", "staff", "student", "parent"] },
+  { to: "/portal/messages", label: "Website Messages", roles: ["admin"] },
   { to: "/portal/users", label: "Users", roles: ["admin"] },
+  { to: "/portal/email-log", label: "Email Log", roles: ["admin"] },
   { to: "/portal/change-password", label: "Change Password", roles: ["admin", "staff", "student", "parent"] },
 ];
 

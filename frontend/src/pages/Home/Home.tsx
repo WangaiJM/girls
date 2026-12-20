@@ -1,6 +1,7 @@
 import "./home.scss";
 import { Link } from "react-router-dom";
 import Carousel from "../../components/Carousel/Carousel";
+import NewsSection from "../../components/NewsSection/NewsSection";
 import girlsImage from "../../assets/images/girls1.jpg";
 import principalImage from "../../assets/images/principal.jpg";
 
@@ -59,6 +60,8 @@ const Home = () => (
           alt="Students at Petal Girls Senior School"
         />
       </section>
+
+      <NewsSection />
 
       <div className="parallax parallax--one" role="presentation" />
 

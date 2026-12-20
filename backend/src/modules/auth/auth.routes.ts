@@ -1,7 +1,7 @@
 // Login, logout, "who am I" and change password.
 import { Router, type Response } from "express";
 import bcrypt from "bcryptjs";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { isProduction } from "../../config/env.js";
 import { AUTH_COOKIE, createToken, requireAuth } from "../../middleware/auth.js";

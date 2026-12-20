@@ -15,6 +15,9 @@ dist-ssr
 # Backend secrets and uploads
 .env
 backend/uploads/
+
+# Private admin notes (password recovery etc.), kept on this computer only
+docs/private/
 frontend/src/assets/images/
 frontend/public/documents/
 

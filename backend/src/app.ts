@@ -6,7 +6,10 @@ import helmet from "helmet";
 import morgan from "morgan";
 import { env, isProduction } from "./config/env.js";
 import { errorHandler, notFound } from "./middleware/error.js";
+import announcementRoutes from "./modules/announcements/announcements.routes.js";
 import authRoutes from "./modules/auth/auth.routes.js";
+import contactRoutes from "./modules/contact/contact.routes.js";
+import emailRoutes from "./modules/email/email.routes.js";
 import userRoutes from "./modules/users/users.routes.js";
 
 const app = express();
@@ -26,6 +29,9 @@ app.get("/api/health", (_req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/contact", contactRoutes);
+app.use("/api/announcements", announcementRoutes);
+app.use("/api/email-log", emailRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

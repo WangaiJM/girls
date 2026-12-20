@@ -35,6 +35,14 @@ export async function api<T = unknown>(path: string, options: ApiOptions = {}): 
 
   const data = await response.json().catch(() => ({}));
 
+  // 502/503/504 come from the proxy or host when the backend itself is down.
+  if ([502, 503, 504].includes(response.status) && !data.error) {
+    throw new ApiRequestError(
+      response.status,
+      "The school server is not responding right now. Please try again in a few minutes.",
+    );
+  }
+
   if (!response.ok) {
     throw new ApiRequestError(
       response.status,

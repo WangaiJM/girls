@@ -74,10 +74,12 @@ Useful backend commands: `npm run typecheck`, `npm run build` (compiles to `dist
 
 ### Contact form
 
-The Contact page validates entries in the browser and sends valid submissions to Formspree. Its endpoint is configured locally using the `VITE_FORMSPREE_ENDPOINT` environment variable. Keep local configuration out of Git, enable Formspree’s spam protection, and never add passwords, private credentials, student records, or other confidential information to this public repository.
+The Contact page checks entries in the browser and sends them to the school's backend (`/api/contact`). Each message is saved, emailed to the school office, and the sender gets an automatic reply. Admins read and answer messages in the portal under **Website Messages**. Never add passwords, private credentials, student records or other confidential information to this public repository.
 
 ### Deploy to Host Africa shared hosting
 
-Run `npm run build` inside `frontend/`, then upload the contents of the generated `frontend/dist` directory to the hosting account’s website document root. Vite reads `VITE_FORMSPREE_ENDPOINT` at build time, so configure the deployment environment before creating the production build. Note that client-side form endpoints are visible in the published site and must not contain private credentials.
+Run `npm run build` inside `frontend/`, then upload the contents of the generated `frontend/dist` directory to the hosting account’s website document root.
+
+The website now needs the backend for the contact form, login and announcements. Host the backend before uploading a new website build; otherwise the contact form shows "The school server is not responding".
 
 > **Image assets:** Large school photos under `frontend/src/assets/images/` are excluded by `.gitignore` to keep Git pushes small. Keep the local assets available when building, or arrange separate image hosting before building from a fresh clone.

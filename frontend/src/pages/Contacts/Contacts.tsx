@@ -1,4 +1,5 @@
 import "./contacts.scss";
+import { api, ApiRequestError } from "../../api/client";
 import {
   useState,
   type ChangeEvent,
@@ -6,7 +7,6 @@ import {
   type FormEvent,
 } from "react";
 
-const formspreeEndpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT;
 
 type ContactField =
   | "firstname"
@@ -148,22 +148,16 @@ const Contacts = () => {
       );
       return;
     }
-    if (!formspreeEndpoint) {
-      setSubmissionStatus(
-        "The contact form is not connected yet. Please contact the school by phone or email.",
-      );
-      return;
-    }
 
     setIsSubmitting(true);
     setSubmissionStatus("");
     try {
-      const response = await fetch(formspreeEndpoint, {
+      // Messages go to the school's backend; admins read them in the portal (Website Messages).
+      const honeypot = new FormData(event.currentTarget).get("_gotcha");
+      await api("/contact", {
         method: "POST",
-        body: new FormData(event.currentTarget),
-        headers: { Accept: "application/json" },
+        body: { ...values, _gotcha: honeypot ?? "" },
       });
-      if (!response.ok) throw new Error("Form submission failed");
 
       setValues(initialValues);
       setErrors({});
@@ -171,10 +165,20 @@ const Contacts = () => {
       setSubmissionStatus(
         "Thank you. Your message has been sent successfully.",
       );
-    } catch {
-      setSubmissionStatus(
-        "We couldn’t send your message. Please try again or contact the school directly.",
-      );
+    } catch (err) {
+      // The server checks the form too; show its messages next to the fields.
+      if (err instanceof ApiRequestError && err.details.length > 0) {
+        setErrors(
+          Object.fromEntries(err.details.map((detail) => [detail.field, detail.message])) as ContactErrors,
+        );
+        setSubmissionStatus("Please correct the highlighted fields and try again.");
+      } else if (err instanceof ApiRequestError && err.status === 429) {
+        setSubmissionStatus(err.message);
+      } else {
+        setSubmissionStatus(
+          "We couldn’t send your message. Please try again or contact the school directly.",
+        );
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -218,12 +222,6 @@ const Contacts = () => {
                 tabIndex={-1}
                 autoComplete="off"
                 aria-hidden="true"
-              />
-              <input type="hidden" name="_replyto" value={values.email} />
-              <input
-                type="hidden"
-                name="_subject"
-                value={`Website enquiry: ${values.subject}`}
               />
               <div className="contact-form__fields">
                 <div className="contact-form__group">

@@ -2,7 +2,7 @@
 
 This document explains **why** the school website is being extended with a backend, **what** has been decided, and **how** the work is broken into phases. Update it at the end of every phase.
 
-_Last updated: 20 December 2026 · Current status: Phase 1 complete, Phase 2 next_
+_Last updated: 20 December 2026 · Current status: Phase 2 complete, Phase 3 next_
 
 ---
 
@@ -50,10 +50,9 @@ Build **one feature at a time**, starting with the parts that are easiest to con
 | New accounts | Admin sets a temporary password; the user must change it at first login | No passwords are emailed, and only the user knows their final password |
 | Code style | Simple, straightforward code; one folder per feature; descriptive commit messages | Easy for the school's developer to read and maintain |
 
-### Hosting notes
-- **Shared hosting cannot run MongoDB.** Development currently uses a **local MongoDB 9** install, running as a Windows service. The school's MongoDB Atlas cluster was blocked or paused, and its region could not be resumed.
-- The API can run on HostAfrica **only if** the plan includes cPanel **"Setup Node.js App"**. If not, a small VPS or a service like Render or Railway will be needed.
-- The code takes all settings from environment variables (`backend/.env`), so moving between hosts needs no code changes.
+### Hosting
+- All settings come from environment variables (`backend/.env`), so the system can move between hosts without code changes.
+- Current hosting arrangements are kept in the admins' private notes.
 
 ---
 
@@ -112,21 +111,24 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 
 - Commit: `7632d80`
 
-### 🔜 Phase 2: Announcements + email
+### ✅ Phase 2: Announcements + email
 **Email**
-- The backend sends email through the school's mailbox (SMTP from HostAfrica cPanel, e.g. `noreply@petalgirlsschool.ac.ke`). A free test inbox is used during development.
-- Every email sent is logged.
-- The **Contact form** moves from Formspree to the school's own backend:
-  - each message is saved
-  - the office gets an email
-  - the sender gets an automatic reply
-  - spam protection and rate limiting are included
+- `backend/src/services/mailer.ts` sends through the school's SMTP mailbox (settings `SMTP_*` in `backend/.env`).
+- With `SMTP_HOST` empty (development), emails are printed in the backend terminal instead of being sent.
+- Every email is recorded in the **Email Log** (admin page): sent, failed (with the error), or not sent (development).
+
+**Contact form**
+- `POST /api/contact` saves each message, emails the office (`SCHOOL_OFFICE_EMAIL`, "Reply" goes to the sender) and sends the visitor an automatic confirmation.
+- Same validation as the website form, a hidden spam trap, and at most 5 messages per hour per visitor.
+- Admins read messages under **Website Messages**: opening one marks it read, with reply-by-email, mark unread and delete.
+- Formspree has been removed: the website's contact form always uses the school's backend.
 
 **Announcements**
-- Fields: title, message, audience (public / staff / students / parents), pinned, publish date and expiry date.
-- Public announcements appear in a new **News & Announcements** section on the Home page.
-- The portal shows each user the announcements meant for their role.
-- Admins and staff can create announcements, optionally emailing them to the audience.
+- Fields: title, message, audience (public website / staff / students / parents), important (pinned), publish date, hide-after date.
+- Public announcements appear in **News & Announcements** on the Home page. The section stays hidden if there are none or the backend can't be reached.
+- Each portal user sees their role's announcements plus public ones; admins see all. The dashboard shows the latest three.
+- Admins and staff post from **Manage Announcements**, with status Scheduled / Live / Expired. Staff can change only their own; admins can change any.
+- Optional "email it to the audience" when posting.
 
 ### ⏳ Phase 3: Student management
 - Student records: admission number, names, date of birth, grade (10–12), stream, CBC pathway and subjects, status, admission year.
@@ -167,16 +169,14 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 
 ---
 
-## 5. Open questions / needed from the school
+## 5. Planned improvements (to revisit)
 
-| Needed for | Item |
-|---|---|
-| Phase 2 | SMTP details of a school mailbox (host, port, username, password) from HostAfrica cPanel |
-| Going live | Where the production database will live: Atlas once restored, or a VPS |
-| Going live | Whether the HostAfrica plan supports Node.js apps; if not, pick an API host |
-| Phase 3 | Student list format (spreadsheet columns) for bulk import; stream names |
-| Phase 4 | Grading scale / CBC performance levels used by the school |
-| Phase 8 | Daraja developer account, and later the school paybill and production keys |
+These are known follow-ups, deliberately left simple for now:
+
+- **Portal dashboard design:** update the dashboard template for a nicer, more polished look (cards, icons, summary figures, better layout on phones).
+- **Email (before going live):** streamline mailing: connect the school mailbox, nicer email templates, send large mailings in batches or a queue, and check delivery (failed emails, bounces).
+- **Announcements:** attachments (PDF, images) and rich text formatting.
+- **Roles and permissions:** user management is basic today (four roles). Later: finer access for staff by position (e.g. Teacher, Bursar, Principal) and per-feature permissions.
 
 ---
 

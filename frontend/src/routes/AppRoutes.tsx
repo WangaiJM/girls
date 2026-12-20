@@ -39,6 +39,9 @@ import MyStudents from "../portal/students/MyStudents";
 import StudentDetail from "../portal/students/StudentDetail";
 import Students from "../portal/students/Students";
 import ManageAnnouncements from "../portal/announcements/ManageAnnouncements";
+import EditSitePage from "../portal/site/EditSitePage";
+import MediaLibrary from "../portal/site/MediaLibrary";
+import SitePages from "../portal/site/SitePages";
 
 const AppRoutes = () => (
   <Routes>
@@ -70,6 +73,30 @@ const AppRoutes = () => (
         element={
           <ProtectedRoute roles={["admin", "staff"]}>
             <ManageAnnouncements />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="site"
+        element={
+          <ProtectedRoute roles={["admin"]}>
+            <SitePages />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="site/:page"
+        element={
+          <ProtectedRoute roles={["admin"]}>
+            <EditSitePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="media"
+        element={
+          <ProtectedRoute roles={["admin"]}>
+            <MediaLibrary />
           </ProtectedRoute>
         }
       />

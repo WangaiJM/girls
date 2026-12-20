@@ -1,117 +1,68 @@
 import "./programs.scss";
-import graduationImage from "../../assets/images/graduate_4.jpg";
+import { mediaUrl, splitLines } from "../../siteContent/contentHelpers";
+import PageLoading from "../../siteContent/PageLoading";
+import { programmesPage } from "../../siteContent/pages/programmesPage";
+import { Inline, Paragraphs } from "../../siteContent/RichText";
+import { usePageContent } from "../../siteContent/usePageContent";
 
-const programAreas = [
-  {
-    title: "Core Learning Areas",
-    icon: "📖",
-    subjects: [
-      "Literacy and Numeracy",
-      "Science and Technology",
-      "Social Studies and Life Skills",
-      "Creative Arts and Physical Education",
-    ],
-  },
-  {
-    title: "STEM Education",
-    icon: "🔬",
-    subjects: ["Hands-on Science Experiments", "Basic Coding and ICT Skills"],
-  },
-  {
-    title: "Talent Development",
-    icon: "🎨",
-    subjects: [
-      "Music, Dance, and Drama",
-      "Visual Arts and Crafts",
-      "Sports and Athletics",
-    ],
-  },
-  {
-    title: "Life Skills and Values",
-    icon: "🌱",
-    subjects: [
-      "Leadership and Entrepreneurship",
-      "Environmental Conservation",
-      "Community Service and Citizenship",
-    ],
-  },
-];
+// The text and programme cards can be changed in the portal (Website Pages → Programmes).
+const Programs = () => {
+  const c = usePageContent(programmesPage);
+  if (!c) return <PageLoading />;
 
-const Programs = () => (
-  <div className="programs-page">
-    <div
-      className="programs-page__banner"
-      style={{ backgroundImage: `url("${graduationImage}")` }}
-      role="img"
-      aria-label="A Petal Girls School graduation celebration"
-    />
+  return (
+    <div className="programs-page">
+      <div
+        className="programs-page__banner"
+        style={{ backgroundImage: `url("${mediaUrl(c.bannerImage)}")` }}
+        role="img"
+        aria-label={c.bannerAlt}
+      />
 
-    <div className="container programs-page__content">
-      <header className="programs-page__heading">
-        <p className="programs-page__eyebrow">Learn, grow, thrive</p>
-        <h2>Academic Programs</h2>
-        <p>
-          Petal Girls Senior School has adopted the Competency-Based Curriculum
-          (CBC) and caters for Senior School (Grades 10, 11, and 12). The first
-          Grade 10 intake is in 2026.
-        </p>
-        <p className="programs-page__transition-notice">
-          <strong>
-            A limited number of places will be available at PGSS to students
-            completing their senior school education under the previous
-            curriculum in 2026 and 2027.
-          </strong>
-        </p>
-        <p>
-          Our CBC approach ensures that every learner is actively engaged,
-          assessed through practical tasks, and empowered with 21st-century
-          skills. We believe in learning by doing, fostering creativity, and
-          instilling confidence in our students.
-        </p>
-        <p>
-          With well-equipped facilities and a passionate team of educators, we
-          strive to inspire excellence, build confidence, and unlock each
-          student’s potential. Our approach blends contemporary teaching methods
-          with strong values to help students thrive academically and develop
-          into confident, capable leaders.
-        </p>
-      </header>
+      <div className="container programs-page__content">
+        <header className="programs-page__heading">
+          <p className="programs-page__eyebrow">{c.eyebrow}</p>
+          <h2>{c.heading}</h2>
+          <Paragraphs text={c.introText} />
+          {c.notice.trim() && (
+            <p className="programs-page__transition-notice">
+              <strong>
+                <Inline text={c.notice} />
+              </strong>
+            </p>
+          )}
+          <Paragraphs text={c.moreText} />
+        </header>
 
-      <section aria-labelledby="cbc-programs-title">
-        <h3 className="programs-page__subheading" id="cbc-programs-title">
-          Our CBC Programs
-        </h3>
-        <div className="program-area-grid">
-          {programAreas.map(({ title, icon, subjects }) => (
-            <article className="program-area-card" key={title}>
-              <span className="program-area-card__icon" aria-hidden="true">
-                {icon}
-              </span>
-              <h4>{title}</h4>
-              <ul>
-                {subjects.map((subject) => (
-                  <li key={subject}>{subject}</li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-      </section>
+        <section aria-labelledby="cbc-programs-title">
+          <h3 className="programs-page__subheading" id="cbc-programs-title">
+            {c.areasHeading}
+          </h3>
+          <div className="program-area-grid">
+            {c.areas.map(({ title, icon, subjects }, i) => (
+              <article className="program-area-card" key={i}>
+                <span className="program-area-card__icon" aria-hidden="true">
+                  {icon}
+                </span>
+                <h4>{title}</h4>
+                <ul>
+                  {splitLines(subjects).map((subject, j) => (
+                    <li key={j}>{subject}</li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </section>
 
-      <section className="programs-page__approach">
-        <h3>Learning by doing</h3>
-        <p>
-          Through engaging learning experiences, practical assessment, and
-          opportunities to explore their interests, students build the skills
-          and confidence to take on real-world challenges.
-        </p>
-        <p className="programs-page__closing">
-          Join us in shaping a future-ready generation at Petal Girls Senior
-          School!
-        </p>
-      </section>
+        <section className="programs-page__approach">
+          <h3>{c.approachHeading}</h3>
+          <Paragraphs text={c.approachText} />
+          <p className="programs-page__closing">{c.closing}</p>
+        </section>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default Programs;

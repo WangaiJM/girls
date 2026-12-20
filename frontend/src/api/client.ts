@@ -2,7 +2,7 @@
 // Usage: const data = await api<{ users: User[] }>("/users");
 //        await api("/auth/login", { method: "POST", body: { login, password } });
 
-const API_BASE = import.meta.env.VITE_API_URL ?? "/api";
+export const API_BASE = import.meta.env.VITE_API_URL ?? "/api";
 
 export class ApiRequestError extends Error {
   status: number;
@@ -21,14 +21,23 @@ type ApiOptions = {
 };
 
 export async function api<T = unknown>(path: string, options: ApiOptions = {}): Promise<T> {
+  return send<T>(path, {
+    method: options.method ?? "GET",
+    headers: options.body ? { "Content-Type": "application/json" } : undefined,
+    body: options.body ? JSON.stringify(options.body) : undefined,
+  });
+}
+
+// Sends a file as the request body (e.g. a picture for the website), with its own type.
+// Usage: await uploadFile<{ media: Media }>(`/media?name=${encodeURIComponent(file.name)}`, file);
+export async function uploadFile<T = unknown>(path: string, file: Blob): Promise<T> {
+  return send<T>(path, { method: "POST", headers: { "Content-Type": file.type }, body: file });
+}
+
+async function send<T>(path: string, init: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${API_BASE}${path}`, {
-      method: options.method ?? "GET",
-      credentials: "include", // send the login cookie
-      headers: options.body ? { "Content-Type": "application/json" } : undefined,
-      body: options.body ? JSON.stringify(options.body) : undefined,
-    });
+    response = await fetch(`${API_BASE}${path}`, { ...init, credentials: "include" }); // send the login cookie
   } catch {
     throw new ApiRequestError(0, "Cannot reach the server. Check your connection and try again.");
   }

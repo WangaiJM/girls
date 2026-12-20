@@ -6,7 +6,13 @@ import {
   type FocusEvent,
   type FormEvent,
 } from "react";
+import { contactHref } from "../../siteContent/contentHelpers";
+import { contactPage, MAP_EMBED_PREFIX } from "../../siteContent/pages/contactPage";
+import PageLoading from "../../siteContent/PageLoading";
+import { usePageContent } from "../../siteContent/usePageContent";
 
+// The map, headings and contact details can be changed in the portal (Website Pages → Contact Us).
+// The form stays the same; messages arrive in the portal's Website Messages.
 
 type ContactField =
   | "firstname"
@@ -61,33 +67,6 @@ const validateField = (field: ContactField, value: string) => {
 
   return "";
 };
-
-const mapEmbedUrl =
-  "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3527.1142323527056!2d36.43433177435821!3d-0.798117335286151!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182925d70a2afc71%3A0xa189939d7b8b4ed8!2sPETAL%20GIRLS%20HIGH%20SCHOOL!5e1!3m2!1sen!2ske!4v1742299290072!5m2!1sen!2ske";
-
-const contactDetails = [
-  { label: "Postal address", value: "P.O. Box 659 - 20117 Naivasha" },
-  {
-    label: "School office",
-    value: "+254 768 455 739",
-    href: "tel:+254768455739",
-  },
-  {
-    label: "Additional contact",
-    value: "+254 723 819 205",
-    href: "tel:+254723819205",
-  },
-  {
-    label: "Principal",
-    value: "principal@petalgirlsschool.ac.ke",
-    href: "mailto:principal@petalgirlsschool.ac.ke",
-  },
-  {
-    label: "Additional email",
-    value: "pnnkariuki@yahoo.com",
-    href: "mailto:pnnkariuki@yahoo.com",
-  },
-];
 
 const Contacts = () => {
   const [values, setValues] = useState<ContactValues>(initialValues);
@@ -186,11 +165,16 @@ const Contacts = () => {
 
   const fieldError = (field: ContactField) => errors[field];
 
+  const c = usePageContent(contactPage);
+  if (!c) return <PageLoading />;
+  // Only a Google Maps embed may go in the map frame.
+  const mapUrl = c.mapUrl.startsWith(MAP_EMBED_PREFIX) ? c.mapUrl : contactPage.defaults.mapUrl;
+
   return (
     <div className="contacts-page">
       <div className="contacts-page__map">
         <iframe
-          src={mapEmbedUrl}
+          src={mapUrl}
           title="Map showing Petal Girls Senior School in Naivasha"
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
@@ -200,9 +184,9 @@ const Contacts = () => {
 
       <div className="container contacts-page__content">
         <header className="contacts-page__heading">
-          <p className="contacts-page__eyebrow">We’re here to help</p>
-          <h2>Contact Us</h2>
-          <p>Send us a message or use the details below to get in touch.</p>
+          <p className="contacts-page__eyebrow">{c.eyebrow}</p>
+          <h2>{c.heading}</h2>
+          <p>{c.intro}</p>
         </header>
 
         <div className="contact-layout">
@@ -210,10 +194,8 @@ const Contacts = () => {
             className="contact-card contact-form"
             aria-labelledby="contact-form-title"
           >
-            <h3 id="contact-form-title">Send a Message</h3>
-            <p className="contact-form__note">
-              Complete the form and we’ll get back to you as soon as possible.
-            </p>
+            <h3 id="contact-form-title">{c.formHeading}</h3>
+            <p className="contact-form__note">{c.formNote}</p>
             <form onSubmit={handleSubmit} noValidate>
               <input
                 className="contact-form__honeypot"
@@ -376,14 +358,17 @@ const Contacts = () => {
             className="contact-card contact-details"
             aria-labelledby="contact-details-title"
           >
-            <h3 id="contact-details-title">Our Contact Details</h3>
+            <h3 id="contact-details-title">{c.detailsHeading}</h3>
             <address>
-              {contactDetails.map(({ label, value, href }) => (
-                <div className="contact-details__item" key={label}>
-                  <h4>{label}</h4>
-                  {href ? <a href={href}>{value}</a> : <p>{value}</p>}
-                </div>
-              ))}
+              {c.details.map(({ label, value }, i) => {
+                const href = contactHref(value);
+                return (
+                  <div className="contact-details__item" key={i}>
+                    <h4>{label}</h4>
+                    {href ? <a href={href}>{value}</a> : <p>{value}</p>}
+                  </div>
+                );
+              })}
             </address>
           </section>
         </div>

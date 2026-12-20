@@ -287,3 +287,21 @@ export type Todo = {
   doneAt?: string;
   createdAt: string;
 };
+
+export type MediaFile = {
+  id: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  createdAt: string;
+  uploadedByName?: string;
+  usedOn: string[]; // website page ids, e.g. ["home"]
+};
+
+export type SitePageStatus = {
+  page: string;
+  changedFields: number;
+  canUndo: boolean;
+  updatedAt?: string;
+  updatedByName?: string;
+};

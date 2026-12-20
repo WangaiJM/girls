@@ -2,7 +2,7 @@
 
 This document explains **why** the school website is being extended with a backend, **what** has been decided, and **how** the work is broken into phases. Update it at the end of every phase.
 
-_Last updated: 21 December 2026 · Current status: Phase 7 complete, Phase 8 next_
+_Last updated: 21 December 2026 · Current status: Phase 9 complete. Next: a UI pass, then Phase 8 (fees)_
 
 ---
 
@@ -66,6 +66,7 @@ girls/
 │       ├── components/       Header, Nav, Footer, …
 │       ├── api/client.ts     one helper for calling the backend
 │       ├── auth/             logged-in user state (AuthProvider, useAuth)
+│       ├── siteContent/      editable page content: each page's fields and original text
 │       └── portal/           login, portal layout, dashboard, admin pages
 ├── backend/                  Express API
 │   ├── src/
@@ -226,16 +227,28 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 **Dashboard:** shows the user's open tasks (with how many are due) and the events coming up in the next 30 days.
 
 ### ⏳ Phase 8: Fees management + M-Pesa
+_Built after Phase 9 and a UI pass._
 - Fee structures per grade and term, an invoice per student per term, and balances and statements.
 - **M-Pesa STK Push**: a parent pays from the portal and gets the payment prompt on their phone.
 - **Paybill (C2B)**: payments made with the admission number as the account number are matched automatically.
 - Each M-Pesa receipt is recorded only once (no double counting).
 - Needs a Safaricom Daraja sandbox account for testing, then the school's paybill for going live. Must run on HTTPS.
 
-### ⏳ Phase 9: Site management (CMS)
-- Admins edit page text, images and the gallery from the portal.
-- Public pages gradually switch from hard-coded content to content from the database, starting with Home, About and Gallery.
-- This opens the way to a more dynamic site design.
+### ✅ Phase 9: Site management (CMS)
+_Built before Phase 8, by choice: the website comes first, then a UI pass, then fees._
+
+**Website pages** (`/api/site`)
+- Admins edit the public pages from the portal (**Website → Website Pages**): Home, About Us, Admission, Programmes, Facilities, Donate, Contact Us, and the header and footer shown on every page. The **Gallery** is not editable yet; that is still to be decided.
+- Each page's editor follows the page from top to bottom: headings, paragraphs, bullet lists, pictures, links, and repeating items such as carousel slides, fee table rows, downloadable forms, programme cards and partners (add, remove and reorder them).
+- The original text stays in the website's code. Only the parts an admin changes are saved, so the site still shows its full content if the server can't be reached, and **Restore original page** puts the original back.
+- **A save goes live straight away.** The version before the last save is kept: **Undo last save** brings it back (pressing it again redoes the save). Changed fields are marked, each with a **Use the original** link.
+- Text is never treated as HTML. The only formatting is a blank line between paragraphs and `**bold**`. Links must start with `https://`, `mailto:`, `tel:` or `/`; others are not shown. Phone numbers and email addresses on the Contact and Donate pages become links automatically. Only a Google Maps embed address is shown in the map.
+
+**Media library** (`/api/media`)
+- Pictures (JPG, PNG, WebP, GIF, up to 5 MB) and PDFs (up to 10 MB), uploaded from the **Media Library** or straight from a page's editor.
+- Files are stored **in the database**, so they move and are backed up with the rest of the data, whichever host the API ends up on. The file's first bytes are checked against its type, and SVG and HTML are refused.
+- Large JPG and WebP photos are shrunk in the browser to at most 2000 pixels wide before upload (a 5 MB phone photo becomes under 1 MB).
+- The library shows which pages use each file. A file in use, or kept for undo, can't be deleted.
 
 ---
 
@@ -253,6 +266,7 @@ These are known follow-ups, deliberately left simple for now:
 - **Timetable:** Saturday lessons (only Monday to Friday today), printing a timetable, and a whole-school view to spot clashes.
 - **Attendance:** taking it per lesson instead of once a day; an email or SMS when an absence is corrected; SMS to parents instead of only email.
 - **Promotion:** report cards for a past year show the student's current class in the header; they could use the class she was in that year (it is in the promotion log).
+- **Website pages:** making the Gallery editable (to be decided); more than one undo step (a version history); a preview before publishing; new page sections or whole new pages (today each page's layout is fixed and only its content changes).
 - **Roles and permissions:** user management is basic today (four roles). Later: finer access for staff by position (e.g. Teacher, Bursar, Principal) and per-feature permissions.
 
 ---

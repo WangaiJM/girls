@@ -53,23 +53,7 @@
   background-attachment: fixed;
 }
 
-.parallax--one {
-  background-image:
-    linear-gradient(rgb(26 35 126 / 15%), rgb(26 35 126 / 15%)),
-    url("../../assets/images/agri_3.jpg");
-}
-
-.parallax--two {
-  background-image:
-    linear-gradient(rgb(26 35 126 / 15%), rgb(26 35 126 / 15%)),
-    url("../../assets/images/games_3.jpg");
-}
-
-.parallax--three {
-  background-image:
-    linear-gradient(rgb(26 35 126 / 15%), rgb(26 35 126 / 15%)),
-    url("../../assets/images/class_4.jpg");
-}
+// The pictures are chosen in the portal and set on each element (see Home.tsx).
 
 .donation-section {
   padding: 2rem 0 4rem;

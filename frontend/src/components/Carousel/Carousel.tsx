@@ -1,20 +1,15 @@
 import "./carousel.scss";
 import { useEffect, useState } from "react";
-import agriImage from "../../assets/images/agri_5.jpg";
-import gamesImage from "../../assets/images/games_6.jpg";
-import labImage from "../../assets/images/lab_5.jpg";
-import labSecondImage from "../../assets/images/lab_2.jpg";
-import staffImage from "../../assets/images/staff_3.jpg";
+import { mediaUrl, safeHref } from "../../siteContent/contentHelpers";
 
-const slides = [
-  { src: staffImage, alt: "Petal Girls Senior School staff" },
-  { src: agriImage, alt: "Students learning through agriculture" },
-  { src: labImage, alt: "Students working in the science laboratory" },
-  { src: gamesImage, alt: "Students taking part in school games" },
-  { src: labSecondImage, alt: "Science learning at Petal Girls Senior School" },
-];
+// The slides and the college button are set in the portal (Website Pages → Home).
+type CarouselProps = {
+  slides: { image: string; alt: string }[];
+  linkLabel: string;
+  linkUrl: string;
+};
 
-const Carousel = () => {
+const Carousel = ({ slides, linkLabel, linkUrl }: CarouselProps) => {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -25,7 +20,11 @@ const Carousel = () => {
     }, 5000);
 
     return () => window.clearInterval(timerId);
-  }, []);
+  }, [slides.length]);
+
+  // If slides were removed while showing a later one, start again from the first.
+  const current = index < slides.length ? index : 0;
+  const href = safeHref(linkUrl);
 
   const showPrevious = () => {
     setIndex(
@@ -41,38 +40,45 @@ const Carousel = () => {
     <section className="carousel" aria-label="School highlights">
       <div
         className="carousel__images"
-        style={{ transform: `translateX(-${index * 100}%)` }}
+        style={{ transform: `translateX(-${current * 100}%)` }}
       >
-        {slides.map((slide) => (
-          <img key={slide.src} src={slide.src} alt={slide.alt} />
+        {slides.map((slide, i) => (
+          <img key={i} src={mediaUrl(slide.image)} alt={slide.alt} />
         ))}
       </div>
-      <button
-        className="carousel__control carousel__control--previous"
-        type="button"
-        onClick={showPrevious}
-        aria-label="Show previous image"
-      >
-        &#10094;
-      </button>
-      <button
-        className="carousel__control carousel__control--next"
-        type="button"
-        onClick={showNext}
-        aria-label="Show next image"
-      >
-        &#10095;
-      </button>
-      <a
-        className="carousel__college-link"
-        href="https://petalladiesvtc.ac.ke/"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Visit Petal Ladies Vocational Training Centre website (opens in a new tab)"
-      >
-        Visit Petal Ladies VTC
-        <span aria-hidden="true"> ↗</span>
-      </a>
+      {/* Arrows only make sense with two or more slides. */}
+      {slides.length > 1 && (
+        <>
+          <button
+            className="carousel__control carousel__control--previous"
+            type="button"
+            onClick={showPrevious}
+            aria-label="Show previous image"
+          >
+            &#10094;
+          </button>
+          <button
+            className="carousel__control carousel__control--next"
+            type="button"
+            onClick={showNext}
+            aria-label="Show next image"
+          >
+            &#10095;
+          </button>
+        </>
+      )}
+      {href && linkLabel && (
+        <a
+          className="carousel__college-link"
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${linkLabel} (opens in a new tab)`}
+        >
+          {linkLabel}
+          <span aria-hidden="true"> ↗</span>
+        </a>
+      )}
     </section>
   );
 };

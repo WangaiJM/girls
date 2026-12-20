@@ -32,6 +32,12 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     return;
   }
 
+  // A request body over the size limit, e.g. an upload bigger than 10 MB
+  if (typeof err === "object" && err !== null && "type" in err && err.type === "entity.too.large") {
+    res.status(413).json({ error: "The file is too large. Files can be at most 10 MB, pictures 5 MB." });
+    return;
+  }
+
   // Anything else is a bug: log it, but don't leak details to the user
   console.error(err);
   res.status(500).json({ error: "Something went wrong on the server." });

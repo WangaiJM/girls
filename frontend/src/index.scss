@@ -86,3 +86,8 @@ p:last-child {
     width: 100%;
   }
 }
+
+// Space kept for a public page while its content loads from the server.
+.page-loading {
+  min-height: 70vh;
+}

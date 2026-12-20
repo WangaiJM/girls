@@ -3,164 +3,91 @@ import { Link } from "react-router-dom";
 import Carousel from "../../components/Carousel/Carousel";
 import EventsSection from "../../components/EventsSection/EventsSection";
 import NewsSection from "../../components/NewsSection/NewsSection";
-import girlsImage from "../../assets/images/girls1.jpg";
-import principalImage from "../../assets/images/principal.jpg";
+import { mediaUrl, splitLines } from "../../siteContent/contentHelpers";
+import PageLoading from "../../siteContent/PageLoading";
+import { homePage } from "../../siteContent/pages/homePage";
+import { Inline, Paragraphs } from "../../siteContent/RichText";
+import { usePageContent } from "../../siteContent/usePageContent";
 
-const donationItems = [
-  <>
-    <strong>Scholarships</strong> for girls who can’t afford school fees
-  </>,
-  <>
-    <strong>Textbooks, uniforms, and school supplies</strong>
-  </>,
-  <>
-    <strong>Nutritious meals</strong> to keep students focused in class
-  </>,
-  <>
-    <strong>Better learning facilities</strong> to enhance education
-  </>,
-];
+// The text and pictures can be changed in the portal (Website Pages → Home).
 
-const schoolNumbers = [
-  { value: "18", label: "Staff Members" },
-  { value: "220", label: "Students" },
-  { value: "12", label: "Departments" },
-];
+// The same light blue tint as before, over the chosen picture.
+const parallaxStyle = (image: string) => ({
+  backgroundImage: `linear-gradient(rgb(26 35 126 / 15%), rgb(26 35 126 / 15%)), url("${mediaUrl(image)}")`,
+});
 
-const Home = () => (
-  <>
-    <Carousel />
-    <div className="container home-page">
-      <section className="welcome-section" aria-labelledby="welcome-heading">
-        <div className="welcome-section__content">
-          <h2 id="welcome-heading">Welcome to Petal Girls Senior School</h2>
-          <p>
-            At Petal Girls Senior School, we are dedicated to providing a
-            nurturing and empowering learning environment for young girls from
-            disadvantaged backgrounds. As a community-based school, we believe
-            that every girl deserves access to quality education, regardless of
-            her circumstances.
-          </p>
-          <p>
-            With well-equipped facilities and a passionate team of educators, we
-            strive to inspire excellence, build confidence, and unlock the full
-            potential of each student. Our approach blends contemporary teaching
-            methods with strong values to ensure our students thrive
-            academically and develop into confident, capable leaders of
-            tomorrow.
-          </p>
-          <p>
-            At Petal Girls Senior School, we don’t just educate—we uplift,
-            empower, and transform lives. Welcome to a place where dreams take
-            flight!
-          </p>
-        </div>
-        <img
-          className="welcome-section__image"
-          src={girlsImage}
-          alt="Students at Petal Girls Senior School"
-        />
-      </section>
+const Home = () => {
+  const c = usePageContent(homePage);
+  if (!c) return <PageLoading />;
 
-      <NewsSection />
-      <EventsSection />
+  return (
+    <>
+      <Carousel slides={c.slides} linkLabel={c.collegeLinkLabel} linkUrl={c.collegeLinkUrl} />
+      <div className="container home-page">
+        <section className="welcome-section" aria-labelledby="welcome-heading">
+          <div className="welcome-section__content">
+            <h2 id="welcome-heading">{c.welcomeHeading}</h2>
+            <Paragraphs text={c.welcomeText} />
+          </div>
+          <img className="welcome-section__image" src={mediaUrl(c.welcomeImage)} alt={c.welcomeImageAlt} />
+        </section>
 
-      <div className="parallax parallax--one" role="presentation" />
+        <NewsSection />
+        <EventsSection />
 
-      <section className="donation-section" aria-labelledby="donation-heading">
-        <h2 id="donation-heading">
-          Help Us Empower Every Girl – Your Support Matters!
-        </h2>
-        <p>
-          At Petal Girls Senior School, we believe that every girl deserves a
-          chance to learn, grow, and succeed—regardless of her background. As a
-          community-based school, we are dedicated to providing quality
-          education, mentorship, and a safe learning environment for girls from
-          disadvantaged families.
-        </p>
-        <p>
-          But we can’t do it alone. Many of our students lack basic learning
-          materials, meals, and essential resources to support their education.
-          With your generosity, we can provide:
-        </p>
-        <ul className="donation-section__list">
-          {donationItems.map((item, itemIndex) => (
-            <li key={itemIndex}>✅ {item}</li>
-          ))}
-        </ul>
-        <p>
-          Every donation, big or small, makes a difference. Together, we can
-          break barriers, uplift communities, and give every girl the
-          opportunity she deserves.
-        </p>
-        <div className="donation-section__callout">
-          <p>🌱 Donate today and be part of their journey to success! 🌱</p>
-          <p>For contributions and partnership opportunities</p>
-          <Link className="button" to="/donation">
-            More on Donations
-          </Link>
-          <p>Thank you for making a difference! ❤️</p>
-        </div>
-      </section>
+        <div className="parallax" style={parallaxStyle(c.parallaxOne)} role="presentation" />
 
-      <div className="parallax parallax--two" role="presentation" />
+        <section className="donation-section" aria-labelledby="donation-heading">
+          <h2 id="donation-heading">{c.donationHeading}</h2>
+          <Paragraphs text={c.donationIntro} />
+          <ul className="donation-section__list">
+            {splitLines(c.donationItems).map((item, itemIndex) => (
+              <li key={itemIndex}>
+                ✅ <Inline text={item} />
+              </li>
+            ))}
+          </ul>
+          <Paragraphs text={c.donationOutro} />
+          <div className="donation-section__callout">
+            <p>{c.donationCallout}</p>
+            <p>{c.donationCalloutNote}</p>
+            <Link className="button" to="/donation">
+              {c.donationButtonLabel}
+            </Link>
+            <p>{c.donationThanks}</p>
+          </div>
+        </section>
 
-      <section
-        className="principal-section"
-        aria-labelledby="principal-heading"
-      >
-        <div className="principal-section__portrait">
-          <img src={principalImage} alt="Peter Ngugi, Principal" />
-          <p className="center">Principal - Peter Ngugi</p>
-        </div>
-        <div className="principal-section__message">
-          <h2 id="principal-heading">
-            Dear Parents, Guardians, and the Esteemed Public
-          </h2>
-          <h3>Greetings from Petal Girls!</h3>
-          <p>
-            At Petal Girls, we are committed to nurturing young minds, fostering
-            excellence, and empowering our students to reach their full
-            potential. Our dedication to academic achievement, character
-            development, and holistic growth remains unwavering.
-          </p>
-          <p>
-            We take pride in providing a safe, supportive, and inspiring
-            learning environment where every girl is encouraged to dream big,
-            work hard, and achieve greatness. Through a strong partnership with
-            parents and the community, we continue to shape future leaders who
-            will make a positive impact on society.
-          </p>
-          <p>
-            We welcome your continued support as we strive to uphold our values
-            of integrity, discipline, and excellence. For inquiries,
-            collaborations, or any support, feel free to reach out to us.
-            Together, we can create a brighter future for our students.
-          </p>
-          <p>Warm regards,</p>
-        </div>
-      </section>
+        <div className="parallax" style={parallaxStyle(c.parallaxTwo)} role="presentation" />
 
-      <div className="parallax parallax--three" role="presentation" />
+        <section className="principal-section" aria-labelledby="principal-heading">
+          <div className="principal-section__portrait">
+            <img src={mediaUrl(c.principalImage)} alt={c.principalImageAlt} />
+            <p className="center">{c.principalCaption}</p>
+          </div>
+          <div className="principal-section__message">
+            <h2 id="principal-heading">{c.principalHeading}</h2>
+            <h3>{c.principalGreeting}</h3>
+            <Paragraphs text={c.principalMessage} />
+          </div>
+        </section>
 
-      <section
-        className="school-numbers"
-        aria-labelledby="school-numbers-heading"
-      >
-        <h2 id="school-numbers-heading">
-          Petal Girls Senior School in Numbers
-        </h2>
-        <div className="school-numbers__grid">
-          {schoolNumbers.map(({ value, label }) => (
-            <article className="school-numbers__card" key={label}>
-              <p className="school-numbers__value">{value}</p>
-              <p>{label}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-    </div>
-  </>
-);
+        <div className="parallax" style={parallaxStyle(c.parallaxThree)} role="presentation" />
+
+        <section className="school-numbers" aria-labelledby="school-numbers-heading">
+          <h2 id="school-numbers-heading">{c.numbersHeading}</h2>
+          <div className="school-numbers__grid">
+            {c.numbers.map(({ value, label }, i) => (
+              <article className="school-numbers__card" key={i}>
+                <p className="school-numbers__value">{value}</p>
+                <p>{label}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      </div>
+    </>
+  );
+};
 
 export default Home;

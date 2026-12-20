@@ -65,6 +65,13 @@ const menuSections: MenuSection[] = [
     ],
   },
   {
+    title: "Website",
+    links: [
+      { to: "/portal/site", label: "Website Pages", roles: ["admin"] },
+      { to: "/portal/media", label: "Media Library", roles: ["admin"] },
+    ],
+  },
+  {
     title: "User Management",
     links: [{ to: "/portal/users", label: "Users", roles: ["admin"] }],
   },

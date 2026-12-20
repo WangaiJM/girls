@@ -45,18 +45,24 @@
   display: flex;
 }
 
+// ---------- Side menu (sections that open and close) ----------
 .portal__menu {
-  width: 22rem;
+  width: 24rem;
   flex-shrink: 0;
   background: var(--surface-color);
   border-right: 1px solid var(--line-color);
-  padding: 2rem 0;
+  padding: 1.5rem 0;
+
+  ul {
+    padding-bottom: 0.6rem;
+  }
 
   a {
     display: block;
-    padding: 1rem 2rem;
+    padding: 0.9rem 2rem 0.9rem 3.2rem;
     color: var(--text-color);
     border-left: 4px solid transparent;
+    font-size: 1.5rem;
 
     &:hover {
       background: var(--surface-hover);
@@ -68,6 +74,46 @@
       color: var(--primary-color);
       font-weight: bold;
     }
+  }
+
+  // Dashboard sits on its own, level with the section headings.
+  .portal__menu-home {
+    padding-left: 2rem;
+    font-weight: bold;
+    color: var(--accent-color);
+    margin-bottom: 0.6rem;
+  }
+}
+
+// "Menu" button: only shown on phones.
+.portal__menu-toggle {
+  display: none;
+}
+
+.portal__menu-section {
+  border-top: 1px solid var(--line-color);
+}
+
+.portal__menu-heading {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.1rem 2rem;
+  background: none;
+  border: none;
+  font: inherit;
+  font-weight: bold;
+  color: var(--accent-color);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  span {
+    color: var(--primary-color);
   }
 }
 
@@ -82,7 +128,7 @@
   }
 }
 
-// On phones the side menu becomes a row of links above the content.
+// On phones the side menu sits above the content, folded behind a "Menu" button.
 @media (max-width: 768px) {
   .portal__body {
     flex-direction: column;
@@ -93,21 +139,27 @@
     padding: 0;
     border-right: none;
     border-bottom: 1px solid var(--line-color);
+  }
 
-    ul {
-      display: flex;
-      overflow-x: auto;
-    }
+  .portal__menu-toggle {
+    display: block;
+    width: 100%;
+    padding: 1.2rem 1.5rem;
+    background: none;
+    border: none;
+    font: inherit;
+    font-weight: bold;
+    color: var(--accent-color);
+    text-align: left;
+    cursor: pointer;
+  }
 
-    a {
-      border-left: none;
-      border-bottom: 3px solid transparent;
-      white-space: nowrap;
+  .portal__menu-items {
+    display: none;
+  }
 
-      &.active {
-        border-bottom-color: var(--primary-color);
-      }
-    }
+  .portal__menu.is-open .portal__menu-items {
+    display: block;
   }
 
   .portal__content {

@@ -18,6 +18,9 @@ backend/uploads/
 
 # Private admin notes (password recovery etc.), kept on this computer only
 docs/private/
+
+# Working context for Claude Code sessions, kept on this computer only
+CLAUDE.md
 frontend/src/assets/images/
 frontend/public/documents/
 

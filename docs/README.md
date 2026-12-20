@@ -79,7 +79,7 @@ girls/
 
 **Adding a new feature** usually means:
 - **Backend:** a new folder `backend/src/modules/<feature>/` with a `*.model.ts` and a `*.routes.ts`, mounted in `backend/src/app.ts`.
-- **Frontend:** a portal page in `frontend/src/portal/`, a route in `frontend/src/routes/AppRoutes.tsx`, and a menu link in `frontend/src/portal/PortalLayout.tsx`.
+- **Frontend:** a portal page in `frontend/src/portal/`, a route in `frontend/src/routes/AppRoutes.tsx`, and a menu link in the right section of `menuSections` in `frontend/src/portal/PortalLayout.tsx` (or a new section).
 
 ---
 

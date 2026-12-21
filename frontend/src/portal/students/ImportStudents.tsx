@@ -8,9 +8,9 @@ import { currentYear } from "./studentOptions";
 
 // The template's header row and one example row. Keep in step with backend studentImport.ts.
 const templateCsv = [
-  "admission_no,first_name,middle_name,last_name,date_of_birth,grade,stream,pathway,subjects,admission_year," +
+  "admission_no,first_name,middle_name,last_name,date_of_birth,grade,stream,pathway,subjects,admission_year,residence," +
     "parent_first_name,parent_last_name,parent_email,parent_phone",
-  `PGS0001,Jane,Wanjiru,Kamau,25/03/2010,10,Rose,STEM,Biology; Chemistry; Physics,${currentYear},` +
+  `PGS0001,Jane,Wanjiru,Kamau,25/03/2010,10,Rose,STEM,Biology; Chemistry; Physics,${currentYear},Boarding,` +
     "Mary,Kamau,mary.kamau@example.com,0712345678",
 ].join("\r\n");
 
@@ -90,6 +90,7 @@ const ImportStudents = () => {
             chosen school year. Add the classes first.
           </li>
           <li>Pathway: STEM, Social Sciences, or Arts and Sports Science.</li>
+          <li>Residence: Day or Boarding (Day if left empty). It decides which fees she is billed.</li>
           <li>
             A parent with an email gets a parent account (or is linked to her existing one). Sisters with the same
             parent email share one parent account.

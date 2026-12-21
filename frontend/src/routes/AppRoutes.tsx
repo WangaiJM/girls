@@ -39,6 +39,12 @@ import MyStudents from "../portal/students/MyStudents";
 import StudentDetail from "../portal/students/StudentDetail";
 import Students from "../portal/students/Students";
 import ManageAnnouncements from "../portal/announcements/ManageAnnouncements";
+import BillStudents from "../portal/fees/BillStudents";
+import FeeBalances from "../portal/fees/FeeBalances";
+import FeeStructures from "../portal/fees/FeeStructures";
+import MyFees from "../portal/fees/MyFees";
+import Payments from "../portal/fees/Payments";
+import StudentFees from "../portal/fees/StudentFees";
 import EditSitePage from "../portal/site/EditSitePage";
 import MediaLibrary from "../portal/site/MediaLibrary";
 import SitePages from "../portal/site/SitePages";
@@ -297,6 +303,54 @@ const AppRoutes = () => (
         element={
           <ProtectedRoute roles={["student", "parent"]}>
             <MyResults />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="fees"
+        element={
+          <ProtectedRoute finance>
+            <FeeBalances />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="fees/payments"
+        element={
+          <ProtectedRoute finance>
+            <Payments />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="fees/billing"
+        element={
+          <ProtectedRoute finance>
+            <BillStudents />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="fees/structures"
+        element={
+          <ProtectedRoute finance>
+            <FeeStructures />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="fees/students/:id"
+        element={
+          <ProtectedRoute finance>
+            <StudentFees />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="my-fees"
+        element={
+          <ProtectedRoute roles={["student", "parent"]}>
+            <MyFees />
           </ProtectedRoute>
         }
       />

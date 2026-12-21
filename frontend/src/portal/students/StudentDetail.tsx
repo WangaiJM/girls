@@ -6,6 +6,7 @@ import { api } from "../../api/client";
 import type { SchoolClass, Student } from "../../api/types";
 import { useAuth, type User } from "../../auth/authContext";
 import { formatDate } from "../../utils/date";
+import { canManageFees, residenceNames } from "../fees/feeOptions";
 import StudentForm from "./StudentForm";
 import { fullName, statusNames } from "./studentOptions";
 
@@ -15,6 +16,7 @@ const StudentDetail = () => {
   const { id } = useParams();
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
+  const showFees = canManageFees(user);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -140,12 +142,14 @@ const StudentDetail = () => {
           <div className="portal-heading__side">
             <Link to={`/portal/students/${student.id}/report`} className="portal-button portal-button--light">Report card</Link>
             <Link to={`/portal/students/${student.id}/attendance`} className="portal-button portal-button--light">Attendance</Link>
+            {showFees && <Link to={`/portal/fees/students/${student.id}`} className="portal-button portal-button--light">Fees</Link>}
           </div>
         )}
         {isAdmin && !editing && (
           <div className="portal-heading__side">
             <Link to={`/portal/students/${student.id}/report`} className="portal-button portal-button--light">Report card</Link>
             <Link to={`/portal/students/${student.id}/attendance`} className="portal-button portal-button--light">Attendance</Link>
+            <Link to={`/portal/fees/students/${student.id}`} className="portal-button portal-button--light">Fees</Link>
             <button type="button" className="portal-button" onClick={() => setEditing(true)}>Edit</button>
             <button type="button" className="portal-button portal-button--light" onClick={deleteStudent}>Delete</button>
           </div>
@@ -173,6 +177,8 @@ const StudentDetail = () => {
             <dd>{student.admissionNo}</dd>
             <dt>Class</dt>
             <dd>{student.className ?? `Grade ${student.grade} (no class yet)`}</dd>
+            <dt>Day or boarding</dt>
+            <dd>{residenceNames[student.residence]}</dd>
             <dt>Pathway</dt>
             <dd>{student.pathway || "Not chosen yet"}</dd>
             <dt>Electives</dt>

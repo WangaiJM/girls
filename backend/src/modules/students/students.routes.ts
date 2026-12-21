@@ -11,8 +11,11 @@ import { Mark } from "../results/mark.model.js";
 import { matchSubjects } from "../subjects/subject.model.js";
 import { User } from "../users/user.model.js";
 import { importStudents } from "./studentImport.js";
+import { Invoice } from "../fees/invoice.model.js";
+import { Payment } from "../fees/payment.model.js";
 import {
   PATHWAYS,
+  RESIDENCES,
   STUDENT_STATUSES,
   Student,
   studentPopulate,
@@ -35,6 +38,7 @@ const studentSchema = z.object({
   subjects: z.array(z.string().trim()).optional(),
   status: z.enum(STUDENT_STATUSES).optional(),
   admissionYear: z.number().int().min(2000, "Enter a valid admission year").max(2100).nullable().optional(),
+  residence: z.enum(RESIDENCES).optional(),
 });
 
 const passwordSchema = z.object({
@@ -94,6 +98,7 @@ async function studentFields(data: z.infer<typeof studentSchema>) {
     subjects: electives,
     status: data.status ?? "active",
     admissionYear: data.admissionYear ?? undefined,
+    residence: data.residence ?? "day",
   };
 }
 
@@ -197,6 +202,10 @@ router.patch("/:id", requireRole("admin"), async (req, res) => {
 
 router.delete("/:id", requireRole("admin"), async (req, res) => {
   const student = await findStudentOr404(req.params.id);
+  // Fee records are money owed and received, so they are never deleted with the student.
+  if ((await Invoice.exists({ student: student._id })) || (await Payment.exists({ student: student._id }))) {
+    throw new ApiError(400, "She has fee records, so her record can't be deleted. Set her status to Left instead.");
+  }
   await Mark.deleteMany({ student: student._id });
   await Attendance.deleteMany({ student: student._id });
   await student.deleteOne();

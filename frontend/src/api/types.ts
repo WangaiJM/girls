@@ -75,6 +75,7 @@ export type Student = {
   subjects: string[];
   status: StudentStatus;
   admissionYear?: number;
+  residence: Residence;
   login?: { id: string; login?: string; isActive: boolean }; // her portal account, if she has one
   parents: StudentParent[];
   createdAt: string;
@@ -342,3 +343,97 @@ export type DashboardStats =
       recentMarks: DashboardMark[];
     }
   | { kind: "family"; year: number; children: DashboardChild[]; recentMarks: DashboardMark[] };
+
+// ---- Fees ----
+
+export type Residence = "day" | "boarding";
+export type PaymentMethod = "cash" | "bank" | "mpesa" | "cheque" | "other";
+
+export type FeeItem = { name: string; amount: number };
+
+export type FeeStructure = {
+  id: string;
+  year: number;
+  term: number;
+  grade: number;
+  residence: Residence;
+  items: FeeItem[];
+  total: number;
+};
+
+export type Invoice = {
+  id: string;
+  year: number;
+  term: number;
+  grade: number;
+  residence: Residence;
+  items: FeeItem[];
+  bursaryPercent: number;
+  bursaryAmount: number;
+  total: number;
+  note?: string;
+  date: string; // "YYYY-MM-DD", when it was made
+};
+
+export type Payment = {
+  id: string;
+  receiptNo: string;
+  amount: number;
+  method: PaymentMethod;
+  reference?: string;
+  date: string; // "YYYY-MM-DD", when it was paid
+  note?: string;
+  recordedByName?: string;
+  isVoid: boolean;
+  voidedAt?: string;
+  voidedByName?: string;
+  voidReason?: string;
+  student?: { id: string; admissionNo: string; name: string }; // on the payments list
+};
+
+export type FeeStatement = {
+  student: {
+    id: string;
+    admissionNo: string;
+    name: string;
+    className?: string;
+    grade: number;
+    residence: Residence;
+    bursaryPercent: number;
+    status: StudentStatus;
+  };
+  invoices: Invoice[];
+  payments: Payment[];
+  lines: { date: string; description: string; charge: number; payment: number; balance: number }[];
+  totals: { invoiced: number; paid: number; balance: number };
+};
+
+export type FeeBalanceRow = {
+  studentId: string;
+  admissionNo: string;
+  name: string;
+  className?: string;
+  residence: Residence;
+  bursaryPercent: number;
+  status: StudentStatus;
+  invoiced: number;
+  paid: number;
+  balance: number;
+};
+
+export type BillingRow = {
+  studentId: string;
+  admissionNo: string;
+  name: string;
+  className: string;
+  residence: Residence;
+  action: "create" | "skip" | "missing";
+  total?: number;
+  message?: string;
+};
+
+export type BillingResult = {
+  dryRun: boolean;
+  rows: BillingRow[];
+  summary: { create: number; skip: number; missing: number; unplaced: number; totalAmount: number };
+};

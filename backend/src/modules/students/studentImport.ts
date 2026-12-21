@@ -6,7 +6,7 @@
 //
 // Columns (only the first four are required):
 //   admission_no, first_name, last_name, grade, middle_name, date_of_birth, stream, pathway,
-//   subjects, admission_year, parent_first_name, parent_last_name, parent_email, parent_phone
+//   subjects, admission_year, residence, parent_first_name, parent_last_name, parent_email, parent_phone
 import bcrypt from "bcryptjs";
 import type { Types } from "mongoose";
 import { z } from "zod";
@@ -50,6 +50,7 @@ type StudentData = {
   pathway?: (typeof PATHWAYS)[number];
   subjects: string[];
   admissionYear?: number;
+  residence: "day" | "boarding";
   status: "active";
 };
 
@@ -90,6 +91,14 @@ function parsePathway(value: string) {
   const typed = simple(value);
   if (typed.length < 3) return null;
   return PATHWAYS.find((p) => simple(p).startsWith(typed) || typed.startsWith(simple(p))) ?? null;
+}
+
+// "Day", "day scholar", "D" mean day; "Boarding", "boarder", "B" mean boarding.
+function parseResidence(value: string) {
+  const typed = value.trim().toLowerCase();
+  if (typed.startsWith("d")) return "day";
+  if (typed.startsWith("b")) return "boarding";
+  return null;
 }
 
 const isEmail = (value: string) => z.email().safeParse(value).success;
@@ -193,6 +202,13 @@ export async function importStudents(csv: string, options: ImportOptions) {
       }
     }
 
+    let residence: "day" | "boarding" = "day";
+    if (r.residence) {
+      const parsed = parseResidence(r.residence);
+      if (parsed) residence = parsed;
+      else error(`Residence "${r.residence}" should be Day or Boarding.`);
+    }
+
     // Her login account: link one that already exists, or create one if asked to.
     const existingLogin = loginsByNo.get(admissionNo);
     if (existingLogin) {
@@ -254,6 +270,7 @@ export async function importStudents(csv: string, options: ImportOptions) {
       pathway: pathway || undefined,
       subjects: electives,
       admissionYear,
+      residence,
       status: "active",
     };
   });

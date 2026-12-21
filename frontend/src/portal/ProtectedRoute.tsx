@@ -2,13 +2,15 @@
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth, type Role } from "../auth/authContext";
+import { canManageFees } from "./fees/feeOptions";
 
 type Props = {
   children: ReactNode;
   roles?: Role[]; // leave out to allow any logged-in user
+  finance?: boolean; // only admins and finance staff (bursar, principal)
 };
 
-const ProtectedRoute = ({ children, roles }: Props) => {
+const ProtectedRoute = ({ children, roles, finance }: Props) => {
   const { user, loading } = useAuth();
   const location = useLocation();
 
@@ -23,7 +25,7 @@ const ProtectedRoute = ({ children, roles }: Props) => {
     return <Navigate to="/portal/change-password" replace />;
   }
 
-  if (roles && !roles.includes(user.role)) {
+  if ((roles && !roles.includes(user.role)) || (finance && !canManageFees(user))) {
     return (
       <div className="portal-card">
         <h2>Not allowed</h2>

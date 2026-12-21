@@ -2354,3 +2354,175 @@
     display: none;
   }
 }
+
+// ---------- Fees ----------
+// Totals at the top of the fee pages (reuses the dashboard tiles).
+.fee-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1.6rem;
+  margin-bottom: 2rem;
+
+  .dash-tile__value {
+    font-size: 2.2rem;
+  }
+}
+
+// Amounts line up on the right.
+.portal-table .money,
+.money {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.fee-owing {
+  color: #c62828;
+  font-weight: 600;
+}
+
+// A voided payment stays listed, greyed out, with its amount struck through.
+.portal-table tr.is-void td {
+  color: var(--portal-grey);
+
+  &.money {
+    text-decoration: line-through;
+  }
+}
+
+.fee-void-note {
+  display: block;
+  color: #c62828;
+}
+
+.fee-invoice {
+  padding: 1.4rem 0;
+  border-top: 1px solid var(--border-color);
+
+  &:first-of-type {
+    border-top: none;
+    padding-top: 0;
+  }
+}
+
+.fee-invoice__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1.2rem;
+  margin-bottom: 0.8rem;
+}
+
+.fee-invoice__actions {
+  margin-left: auto;
+}
+
+.fee-invoice__items {
+  max-width: 52rem;
+}
+
+.fee-invoice__total td {
+  font-weight: 700;
+}
+
+// Fee item rows: name, amount, remove.
+.fee-items__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 13rem auto;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 0.6rem;
+
+  input {
+    font: inherit;
+    min-width: 0;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+  }
+
+  .link-button {
+    margin-left: 0;
+  }
+}
+
+.fee-items__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0.8rem 0 1.2rem;
+
+  .link-button {
+    margin-left: 0;
+  }
+}
+
+.fee-structures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(34rem, 1fr));
+  gap: 1.5rem;
+
+  .portal-card {
+    margin: 0;
+  }
+}
+
+// Toolbar inputs normally stretch (flex: 1, at least 20rem); these keep their own size.
+.portal-toolbar .fee-year-input {
+  flex: none;
+  width: 9rem;
+  min-width: 0;
+}
+
+.portal-toolbar .fee-date-label input {
+  flex: none;
+  min-width: 0;
+}
+
+.portal-toolbar .dash-tabs {
+  margin: 0;
+}
+
+// One-line forms on a student's fee page: "Bill her for a term", "Bursary".
+.fee-inline-form {
+  align-items: center;
+
+  strong {
+    min-width: 16rem;
+  }
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+// "From [date]" labels and checkboxes inside a toolbar.
+.fee-date-label,
+.fee-check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.portal-toolbar .fee-check input {
+  flex: none;
+  min-width: 0;
+  width: 1.8rem;
+  height: 1.8rem;
+  padding: 0;
+  accent-color: var(--primary-color);
+}
+
+@media (max-width: 600px) {
+  .fee-items__row {
+    grid-template-columns: minmax(0, 1fr) 10rem;
+
+    .link-button {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+  }
+
+  .fee-structures {
+    grid-template-columns: 1fr;
+  }
+}

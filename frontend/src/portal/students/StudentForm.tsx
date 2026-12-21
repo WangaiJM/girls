@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { api, ApiRequestError } from "../../api/client";
 import type { SchoolClass, Student, StudentStatus, Subject } from "../../api/types";
 import { toDateInput } from "../../utils/date";
+import { residenceNames } from "../fees/feeOptions";
 import { grades, pathways, statusNames } from "./studentOptions";
 
 type Props = {
@@ -24,6 +25,7 @@ const StudentForm = ({ student, classes, onSaved, onCancel }: Props) => {
     pathway: student?.pathway ?? "",
     status: student?.status ?? ("active" as StudentStatus),
     admissionYear: student?.admissionYear ? String(student.admissionYear) : "",
+    residence: student?.residence ?? "day",
   });
   // Her electives, by name. Core subjects aren't ticked: every student takes them.
   const [chosenSubjects, setChosenSubjects] = useState<string[]>(student?.subjects ?? []);
@@ -129,6 +131,14 @@ const StudentForm = ({ student, classes, onSaved, onCancel }: Props) => {
           <option value="">Not chosen yet</option>
           {pathways.map((p) => (
             <option key={p} value={p}>{p}</option>
+          ))}
+        </select>
+      </label>
+      <label className="portal-field">
+        Day or boarding
+        <select value={values.residence} onChange={(e) => update("residence", e.target.value)}>
+          {Object.entries(residenceNames).map(([value, label]) => (
+            <option key={value} value={value}>{label}</option>
           ))}
         </select>
       </label>

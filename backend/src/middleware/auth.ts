@@ -42,6 +42,22 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
   next();
 }
 
+// Staff positions (set on the Users page) that may manage fees, besides admins.
+// Matched ignoring capitals; keep in step with the frontend's feeOptions.ts.
+export const FINANCE_POSITIONS = ["bursar", "principal"];
+
+export function isFinanceUser(user: UserDoc) {
+  if (user.role === "admin") return true;
+  return user.role === "staff" && FINANCE_POSITIONS.includes((user.position ?? "").trim().toLowerCase());
+}
+
+// Only admins and finance staff (bursar, principal) may continue.
+export function requireFinance(req: Request, _res: Response, next: NextFunction) {
+  if (!req.user) throw new ApiError(401, "Please log in.");
+  if (!isFinanceUser(req.user)) throw new ApiError(403, "Only the bursar, the principal and admins can manage fees.");
+  next();
+}
+
 export function requireRole(...roles: Role[]) {
   return (req: Request, _res: Response, next: NextFunction) => {
     if (!req.user) throw new ApiError(401, "Please log in.");

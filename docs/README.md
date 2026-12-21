@@ -2,7 +2,7 @@
 
 This document explains **why** the school website is being extended with a backend, **what** has been decided, and **how** the work is broken into phases. Update it at the end of every phase.
 
-_Last updated: 21 December 2026 · Current status: Phase 9 complete. Next: a UI pass, then Phase 8 (fees)_
+_Last updated: 21 December 2026 · Current status: UI pass and Phase 8 fees (without M-Pesa) built. Next: M-Pesa, when the Daraja account is ready_
 
 ---
 
@@ -226,12 +226,39 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 
 **Dashboard:** shows the user's open tasks (with how many are due) and the events coming up in the next 30 days.
 
-### ⏳ Phase 8: Fees management + M-Pesa
-_Built after Phase 9 and a UI pass._
-- Fee structures per grade and term, an invoice per student per term, and balances and statements.
-- **M-Pesa STK Push**: a parent pays from the portal and gets the payment prompt on their phone.
-- **Paybill (C2B)**: payments made with the admission number as the account number are matched automatically.
-- Each M-Pesa receipt is recorded only once (no double counting).
+### ✅ Phase 8: Fees management (M-Pesa to follow)
+_Built after Phase 9 and the UI pass. M-Pesa comes later, once the Daraja account is ready._
+
+**Who:** admins, and staff whose position on the Users page is **Bursar** or **Principal**, manage fees (the **Fees** menu). Other staff don't see fees. Students see **My Fees** and parents **Fees** (picking a daughter).
+
+**Day or boarding** is now part of each student record (on the student form, and a `residence` column in the CSV import, Day if empty), because the two pay different fees.
+
+**Fee structures** (`/api/fees/structures`)
+- What a student pays per term, for each year, term (1–3), grade and day/boarding, made of named items (e.g. Tuition, Boarding, Activity), in whole shillings.
+- A new year can start as a copy of last year's structures.
+
+**Billing** (`/api/fees/invoices`)
+- **Bill Students** makes one invoice per student per term for every current student placed in a class for that year, from the structure for her grade and day/boarding. A **preview** shows each student and amount first, and lists students with no matching structure and students not placed in a class.
+- Students already billed for the term are skipped, so billing can be run again after new students join. One student can also be billed from her fee page.
+- The items are copied onto the invoice, so later changes to a structure don't change invoices already made. The bursar can edit an invoice (add a trip, remove boarding, change the bursary, add a note) or delete one made by mistake.
+- **Bursary:** a percentage set on the student's fee page and taken off each new invoice (rounded to whole shillings). It isn't shown on the student record, which teachers can see.
+
+**Payments** (`/api/fees/payments`)
+- The bursar records money received: amount, cash, bank deposit, M-Pesa, cheque or other, a reference, the date paid and a note. Each payment gets a receipt number (RCT-00001, …) that is never reused.
+- An M-Pesa code can only be recorded once, so the same payment isn't counted twice.
+- The receipt can be emailed to the parents, with the new balance.
+- A payment entered by mistake is **voided** with a reason, never deleted: it stays listed (struck through) with who voided it, and stops counting.
+- **Payments Received** lists the payments in a period (this month by default) with the total, per payment method.
+
+**Balances and statements**
+- A student's balance is everything invoiced minus everything paid, over all years, so arrears and overpayments carry forward on their own.
+- **Fee Balances** lists students with what they were billed, paid and owe, by class or name, with totals; "Only those who owe" narrows it down.
+- Each student's **statement** lists charges and payments by date with a running balance, each term's invoice in detail, and her payments. Parents and students see the same statement, without voided payments.
+- A student with fee records can't be deleted (set her status to Left instead).
+
+**Still to come: M-Pesa**
+- **STK Push:** a parent pays from the portal and gets the payment prompt on their phone.
+- **Paybill (C2B):** payments made with the admission number as the account number are matched automatically.
 - Needs a Safaricom Daraja sandbox account for testing, then the school's paybill for going live. Must run on HTTPS.
 
 ### ✅ Phase 9: Site management (CMS)
@@ -252,8 +279,8 @@ _Built before Phase 8, by choice: the website comes first, then a UI pass, then 
 
 ---
 
-### 🔜 UI pass: portal look and dashboard
-_In progress on the `ui-pass-dashboard` branch._
+### ✅ UI pass: portal look and dashboard
+_Built on the `ui-pass-dashboard` branch._
 - New portal frame: a white rounded panel on a tinted page, a side menu with the school logo, icons and the current page as a pink pill, and a top row with search (pages, and students for staff), a notification bell (unread website messages for admins) and the user.
 - On phones and tablets the menu slides in from the left.
 - New dashboard (`GET /api/dashboard/stats`, read-only): four summary tiles, a bar chart (students per class, or a daughter's latest results by subject), an attendance ring (today's registers, or her attendance this year), the latest marks, quick links, and a side column with a month calendar, upcoming events and the notice board.
@@ -273,6 +300,7 @@ These are known follow-ups, deliberately left simple for now:
 - **Attendance:** taking it per lesson instead of once a day; an email or SMS when an absence is corrected; SMS to parents instead of only email.
 - **Promotion:** report cards for a past year show the student's current class in the header; they could use the class she was in that year (it is in the promotion log).
 - **Website pages:** making the Gallery editable (to be decided); more than one undo step (a version history); a preview before publishing; new page sections or whole new pages (today each page's layout is fixed and only its content changes).
+- **Fees:** M-Pesa (above); printable receipts and statements; fee reminders to parents with a balance; payment plans; a fees summary on the dashboard; exporting balances to a spreadsheet.
 - **Roles and permissions:** user management is basic today (four roles). Later: finer access for staff by position (e.g. Teacher, Bursar, Principal) and per-feature permissions.
 
 ---

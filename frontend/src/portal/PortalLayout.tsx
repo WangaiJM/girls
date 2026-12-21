@@ -24,9 +24,12 @@ import {
   MenuIcon,
   SearchIcon,
   UsersIcon,
+  WalletIcon,
 } from "./icons";
+import { canManageFees } from "./fees/feeOptions";
 
-type MenuLink = { to: string; label: string; roles: Role[] };
+// finance: shown to admins and to staff whose position is Bursar or Principal (see feeOptions.ts).
+type MenuLink = { to: string; label: string; roles: Role[]; finance?: boolean };
 type MenuSection = { title: string; icon: ComponentType<SVGProps<SVGSVGElement>>; links: MenuLink[] };
 
 const everyone: Role[] = ["admin", "staff", "student", "parent"];
@@ -91,6 +94,18 @@ const menuSections: MenuSection[] = [
     ],
   },
   {
+    title: "Fees",
+    icon: WalletIcon,
+    links: [
+      { to: "/portal/fees", label: "Fee Balances", roles: [], finance: true },
+      { to: "/portal/fees/payments", label: "Payments Received", roles: [], finance: true },
+      { to: "/portal/fees/billing", label: "Bill Students", roles: [], finance: true },
+      { to: "/portal/fees/structures", label: "Fee Structures", roles: [], finance: true },
+      { to: "/portal/my-fees", label: "Fees", roles: ["parent"] },
+      { to: "/portal/my-fees", label: "My Fees", roles: ["student"] },
+    ],
+  },
+  {
     title: "Website",
     icon: GlobeIcon,
     links: [
@@ -150,7 +165,10 @@ const PortalLayout = () => {
 
   // Only the links this user's role may see; drop sections that end up empty.
   const sections = menuSections
-    .map((section) => ({ ...section, links: section.links.filter((link) => link.roles.includes(user.role)) }))
+    .map((section) => ({
+      ...section,
+      links: section.links.filter((link) => (link.finance ? canManageFees(user) : link.roles.includes(user.role))),
+    }))
     .filter((section) => section.links.length > 0);
 
   const isSectionOpen = (section: MenuSection) => {

@@ -1,4 +1,4 @@
-// A list of announcements as cards. Used on the Announcements page and the Dashboard.
+// A list of announcements as cards. Used on the Announcements page.
 import type { Announcement } from "../../api/types";
 import { formatDate } from "../../utils/date";
 

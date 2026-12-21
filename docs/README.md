@@ -252,11 +252,17 @@ _Built before Phase 8, by choice: the website comes first, then a UI pass, then 
 
 ---
 
+### 🔜 UI pass: portal look and dashboard
+_In progress on the `ui-pass-dashboard` branch._
+- New portal frame: a white rounded panel on a tinted page, a side menu with the school logo, icons and the current page as a pink pill, and a top row with search (pages, and students for staff), a notification bell (unread website messages for admins) and the user.
+- On phones and tablets the menu slides in from the left.
+- New dashboard (`GET /api/dashboard/stats`, read-only): four summary tiles, a bar chart (students per class, or a daughter's latest results by subject), an attendance ring (today's registers, or her attendance this year), the latest marks, quick links, and a side column with a month calendar, upcoming events and the notice board.
+- Admins and staff see school-wide figures; students and parents see her / their daughters' (released results only).
+
 ## 5. Planned improvements (to revisit)
 
 These are known follow-ups, deliberately left simple for now:
 
-- **Portal dashboard design:** update the dashboard template for a nicer, more polished look (cards, icons, summary figures, better layout on phones).
 - **Email (before going live):** streamline mailing: connect the school mailbox, nicer email templates, send large mailings in batches or a queue, and check delivery (failed emails, bounces).
 - **Announcements:** attachments (PDF, images) and rich text formatting.
 - **Student import:** if the school's own spreadsheet uses different column names, add a column-matching step; optionally allow updating existing students from a file. Excel (.xlsx) upload if CSV proves awkward.

@@ -11,6 +11,7 @@ import announcementRoutes from "./modules/announcements/announcements.routes.js"
 import authRoutes from "./modules/auth/auth.routes.js";
 import classRoutes from "./modules/classes/classes.routes.js";
 import contactRoutes from "./modules/contact/contact.routes.js";
+import dashboardRoutes from "./modules/dashboard/dashboard.routes.js";
 import eventRoutes from "./modules/events/events.routes.js";
 import emailRoutes from "./modules/email/email.routes.js";
 import promotionRoutes from "./modules/promotion/promotion.routes.js";
@@ -52,6 +53,7 @@ app.use("/api/timetable", timetableRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/events", eventRoutes);
 app.use("/api/todos", todoRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/site", siteRoutes);
 app.use("/api/media", mediaRoutes);
 

@@ -1,12 +1,33 @@
-// The frame around every portal page: top bar, side menu (by role) and the page itself.
+// The frame around every portal page: a white panel with the side menu (by role) on the left,
+// and a top row (search, notifications, user) above the page itself.
 // The side menu is grouped into sections that open and close like dropdowns.
+// On phones and tablets the menu slides in from the left behind a menu button.
 import "./portal.scss";
-import { useState } from "react";
+import { useEffect, useState, type ComponentType, type FormEvent, type SVGProps } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { api } from "../api/client";
+import logoImage from "../assets/images/logo.jpg";
 import { useAuth, type Role } from "../auth/authContext";
+import {
+  BellIcon,
+  BookIcon,
+  CalendarIcon,
+  CapIcon,
+  ChevronDownIcon,
+  ClockIcon,
+  CloseIcon,
+  DashboardIcon,
+  GlobeIcon,
+  KeyIcon,
+  LogoutIcon,
+  MegaphoneIcon,
+  MenuIcon,
+  SearchIcon,
+  UsersIcon,
+} from "./icons";
 
 type MenuLink = { to: string; label: string; roles: Role[] };
-type MenuSection = { title: string; links: MenuLink[] };
+type MenuSection = { title: string; icon: ComponentType<SVGProps<SVGSVGElement>>; links: MenuLink[] };
 
 const everyone: Role[] = ["admin", "staff", "student", "parent"];
 
@@ -15,6 +36,7 @@ const everyone: Role[] = ["admin", "staff", "student", "parent"];
 const menuSections: MenuSection[] = [
   {
     title: "Communication",
+    icon: MegaphoneIcon,
     links: [
       { to: "/portal/announcements", label: "Announcements", roles: everyone },
       { to: "/portal/announcements/manage", label: "Manage Announcements", roles: ["admin", "staff"] },
@@ -24,6 +46,7 @@ const menuSections: MenuSection[] = [
   },
   {
     title: "Planner",
+    icon: CalendarIcon,
     links: [
       { to: "/portal/calendar", label: "School Calendar", roles: everyone },
       { to: "/portal/todos", label: "My To-Do List", roles: everyone },
@@ -31,6 +54,7 @@ const menuSections: MenuSection[] = [
   },
   {
     title: "Students",
+    icon: CapIcon,
     links: [
       { to: "/portal/students", label: "Students", roles: ["admin", "staff"] },
       { to: "/portal/classes", label: "Classes", roles: ["admin", "staff"] },
@@ -42,6 +66,7 @@ const menuSections: MenuSection[] = [
   },
   {
     title: "Academics",
+    icon: BookIcon,
     links: [
       { to: "/portal/marks", label: "Enter Marks", roles: ["admin", "staff"] },
       { to: "/portal/assessments", label: "Assessments", roles: ["admin", "staff"] },
@@ -54,6 +79,7 @@ const menuSections: MenuSection[] = [
   },
   {
     title: "Timetable & Attendance",
+    icon: ClockIcon,
     links: [
       { to: "/portal/attendance", label: "Take Attendance", roles: ["admin", "staff"] },
       { to: "/portal/attendance/reports", label: "Attendance Reports", roles: ["admin", "staff"] },
@@ -66,6 +92,7 @@ const menuSections: MenuSection[] = [
   },
   {
     title: "Website",
+    icon: GlobeIcon,
     links: [
       { to: "/portal/site", label: "Website Pages", roles: ["admin"] },
       { to: "/portal/media", label: "Media Library", roles: ["admin"] },
@@ -73,13 +100,16 @@ const menuSections: MenuSection[] = [
   },
   {
     title: "User Management",
+    icon: UsersIcon,
     links: [{ to: "/portal/users", label: "Users", roles: ["admin"] }],
   },
   {
     title: "My Account",
+    icon: KeyIcon,
     links: [{ to: "/portal/change-password", label: "Change Password", roles: everyone }],
   },
 ];
+
 
 const roleNames: Record<Role, string> = {
   admin: "Administrator",
@@ -96,8 +126,20 @@ const PortalLayout = () => {
   // Sections the user has opened or closed by clicking. Sections they haven't touched
   // are open only if they contain the page being viewed.
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
-  // On phones the whole menu hides behind a "Menu" button.
+  // On phones and tablets the menu is a drawer that slides in.
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // The search box in the top row finds portal pages (and, for staff, students).
+  const [query, setQuery] = useState("");
+  // Unread website messages, shown on the bell. Only admins can read them.
+  const [unreadMessages, setUnreadMessages] = useState(0);
+
+  // Checked again on each page change, so the count drops after reading messages.
+  useEffect(() => {
+    if (user?.role !== "admin") return;
+    api<{ unreadCount: number }>("/contact?unread=true")
+      .then((data) => setUnreadMessages(data.unreadCount))
+      .catch(() => setUnreadMessages(0));
+  }, [user?.role, pathname]);
 
   if (!user) return null;
 
@@ -122,51 +164,76 @@ const PortalLayout = () => {
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
+  // Search: menu pages whose name contains what was typed. Staff can also search students.
+  const canSearchStudents = user.role === "admin" || user.role === "staff";
+  const typed = query.trim().toLowerCase();
+  const pageMatches = typed
+    ? sections.flatMap((s) => s.links).filter((link) => link.label.toLowerCase().includes(typed)).slice(0, 6)
+    : [];
+  const searchResults = [
+    ...pageMatches.map((link) => ({ to: link.to, label: link.label })),
+    ...(canSearchStudents && typed
+      ? [{ to: `/portal/students?search=${encodeURIComponent(query.trim())}`, label: `Search students for “${query.trim()}”` }]
+      : []),
+  ];
+
+  const goTo = (to: string) => {
+    setQuery("");
+    navigate(to);
+  };
+
+  const handleSearch = (event: FormEvent) => {
+    event.preventDefault();
+    if (searchResults.length > 0) goTo(searchResults[0].to);
+  };
+
+  const initials = `${user.firstName[0] ?? ""}${user.lastName[0] ?? ""}`.toUpperCase();
+  const roleLabel = user.role === "staff" && user.position ? user.position : roleNames[user.role];
+
   return (
     <div className="portal">
-      <header className="portal__topbar">
-        <Link to="/" className="portal__brand">Petal Girls School · Portal</Link>
-        <div className="portal__user">
-          <span>
-            {user.firstName} {user.lastName}
-            <small>{user.role === "staff" && user.position ? user.position : roleNames[user.role]}</small>
-          </span>
-          <button type="button" className="portal-button portal-button--light" onClick={handleLogout}>
-            Log out
-          </button>
-        </div>
-      </header>
+      <div className="portal__panel">
+        {mobileMenuOpen && (
+          <button type="button" className="portal__overlay" aria-label="Close menu" onClick={closeMobileMenu} />
+        )}
 
-      <div className="portal__body">
         <nav className={`portal__menu${mobileMenuOpen ? " is-open" : ""}`} aria-label="Portal menu">
-          <button
-            type="button"
-            className="portal__menu-toggle"
-            aria-expanded={mobileMenuOpen}
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          >
-            ☰ Menu
-          </button>
+          <div className="portal__brand">
+            <Link to="/" title="Go to the school website">
+              <img src={logoImage} alt="" />
+              <span>
+                Petal Girls
+                <small>School Portal</small>
+              </span>
+            </Link>
+            <button type="button" className="portal__menu-close" aria-label="Close menu" onClick={closeMobileMenu}>
+              <CloseIcon />
+            </button>
+          </div>
 
           <div className="portal__menu-items">
             <NavLink to="/portal" end className="portal__menu-home" onClick={closeMobileMenu}>
+              <DashboardIcon className="portal__menu-icon" />
               Dashboard
             </NavLink>
 
             {sections.map((section) => {
               const open = isSectionOpen(section);
-              const listId = `menu-${section.title.toLowerCase().replace(/\s+/g, "-")}`;
+              const current = section.links.some((link) => link.to === pathname);
+              const listId = `menu-${section.title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+              const Icon = section.icon;
               return (
                 <div key={section.title} className="portal__menu-section">
                   <button
                     type="button"
-                    className="portal__menu-heading"
+                    className={`portal__menu-heading${current ? " is-current" : ""}`}
                     aria-expanded={open}
                     aria-controls={listId}
                     onClick={() => toggleSection(section)}
                   >
-                    {section.title}
-                    <span aria-hidden="true">{open ? "▾" : "▸"}</span>
+                    <Icon className="portal__menu-icon" />
+                    <span className="portal__menu-title">{section.title}</span>
+                    <ChevronDownIcon className={`portal__menu-chevron${open ? " is-open" : ""}`} />
                   </button>
                   {open && (
                     <ul id={listId}>
@@ -183,11 +250,79 @@ const PortalLayout = () => {
               );
             })}
           </div>
+
+          <button type="button" className="portal__logout" onClick={handleLogout}>
+            <LogoutIcon className="portal__menu-icon" />
+            Log out
+          </button>
         </nav>
 
-        <main className="portal__content">
-          <Outlet />
-        </main>
+        <div className="portal__main">
+          <header className="portal__topbar">
+            <button
+              type="button"
+              className="portal__icon-button portal__menu-toggle"
+              aria-label="Open menu"
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen(true)}
+            >
+              <MenuIcon />
+            </button>
+
+            <form className="portal__search" role="search" onSubmit={handleSearch}>
+              <input
+                type="search"
+                placeholder={canSearchStudents ? "Search pages or students" : "Search pages"}
+                aria-label="Search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => e.key === "Escape" && setQuery("")}
+              />
+              <button type="submit" aria-label="Search">
+                <SearchIcon />
+              </button>
+              {typed && (
+                <ul className="portal__search-results">
+                  {searchResults.length === 0 && <li className="portal-muted">No pages match.</li>}
+                  {searchResults.map((result) => (
+                    <li key={result.to + result.label}>
+                      <button type="button" onClick={() => goTo(result.to)}>
+                        {result.label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </form>
+
+            <div className="portal__topbar-right">
+              <Link
+                to={user.role === "admin" ? "/portal/messages" : "/portal/announcements"}
+                className="portal__icon-button portal__bell"
+                aria-label={
+                  user.role === "admin"
+                    ? `Website messages${unreadMessages > 0 ? `, ${unreadMessages} unread` : ""}`
+                    : "Announcements"
+                }
+              >
+                <BellIcon />
+                {unreadMessages > 0 && <span className="portal__bell-dot">{unreadMessages > 9 ? "9+" : unreadMessages}</span>}
+              </Link>
+
+              <div className="portal__user">
+                <span className="portal__avatar" aria-hidden="true">{initials}</span>
+                <span className="portal__user-name">
+                  {user.firstName} {user.lastName}
+                  <small>{roleLabel}</small>
+                </span>
+              </div>
+            </div>
+          </header>
+
+          <main className="portal__content">
+            <Outlet />
+          </main>
+        </div>
       </div>
     </div>
   );

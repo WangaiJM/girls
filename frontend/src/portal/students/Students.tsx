@@ -18,7 +18,7 @@ function studentsUrl(filters: Filters) {
   return `/students?${params.toString()}`;
 }
 
-const Students = () => {
+const StudentsPage = () => {
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
   const [searchParams] = useSearchParams();
@@ -31,7 +31,7 @@ const Students = () => {
     grade: searchParams.get("grade") ?? "",
     classId: searchParams.get("classId") ?? "",
     status: searchParams.get("status") ?? "active",
-    search: "",
+    search: searchParams.get("search") ?? "", // e.g. from the search box at the top of the portal
   });
   const [students, setStudents] = useState<Student[]>([]);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
@@ -176,6 +176,13 @@ const Students = () => {
       )}
     </div>
   );
+};
+
+// Keyed by the address's ?search=, so searching again from the portal's top search box
+// (while already on this page) starts the page afresh with the new search.
+const Students = () => {
+  const [searchParams] = useSearchParams();
+  return <StudentsPage key={searchParams.get("search") ?? ""} />;
 };
 
 export default Students;

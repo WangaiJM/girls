@@ -305,3 +305,40 @@ export type SitePageStatus = {
   updatedAt?: string;
   updatedByName?: string;
 };
+
+// GET /api/dashboard/stats: school-wide figures for admins and staff,
+// or figures for her / their daughters for students and parents.
+export type DashboardMark = {
+  id: string;
+  studentId: string;
+  studentName: string;
+  grade: number;
+  subject: string;
+  assessment: string;
+  score: number;
+  outOf: number;
+  percent: number;
+  level: string; // grading band code, e.g. "ME1"
+  released: boolean;
+  date: string;
+};
+
+export type DashboardChild = {
+  id: string;
+  name: string;
+  className: string;
+  attendance: AttendanceCounts; // this school year
+  latest: { year: number; term: number; percent: number; level?: string; subjects: { name: string; percent: number }[] } | null;
+};
+
+export type DashboardStats =
+  | {
+      kind: "school";
+      year: number;
+      today: string;
+      counts: { students: number; staff: number; parents: number; classes: number };
+      enrolment: { label: string; name: string; count: number }[];
+      attendance: AttendanceCounts; // today's registers
+      recentMarks: DashboardMark[];
+    }
+  | { kind: "family"; year: number; children: DashboardChild[]; recentMarks: DashboardMark[] };

@@ -42,6 +42,7 @@ import ManageAnnouncements from "../portal/announcements/ManageAnnouncements";
 import BillStudents from "../portal/fees/BillStudents";
 import FeeBalances from "../portal/fees/FeeBalances";
 import FeeStructures from "../portal/fees/FeeStructures";
+import MpesaPayments from "../portal/fees/MpesaPayments";
 import MyFees from "../portal/fees/MyFees";
 import Payments from "../portal/fees/Payments";
 import StudentFees from "../portal/fees/StudentFees";
@@ -335,6 +336,14 @@ const AppRoutes = () => (
         element={
           <ProtectedRoute finance>
             <FeeStructures />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="fees/mpesa"
+        element={
+          <ProtectedRoute finance>
+            <MpesaPayments />
           </ProtectedRoute>
         }
       />

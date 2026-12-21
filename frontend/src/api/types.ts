@@ -437,3 +437,46 @@ export type BillingResult = {
   rows: BillingRow[];
   summary: { create: number; skip: number; missing: number; unplaced: number; totalAmount: number };
 };
+
+// M-Pesa (/api/mpesa). "off": hidden; "simulate": test mode, no real money moves.
+export type MpesaMode = "off" | "simulate" | "sandbox" | "production";
+
+export type MpesaStatus = {
+  mode: MpesaMode;
+  paybill?: string; // shown to parents: pay to this paybill with her admission number as the account
+  testCancelPhone?: string; // test mode: prompts to this number are cancelled
+};
+
+type StudentRef = { id: string; admissionNo: string; name: string };
+
+// A PIN prompt (STK Push) sent to a phone.
+export type MpesaPrompt = {
+  id: string;
+  student?: StudentRef;
+  phone: string; // "0712 345 678"
+  amount: number;
+  status: "pending" | "paid" | "failed" | "cancelled";
+  resultDesc?: string;
+  mpesaCode?: string;
+  receiptNo?: string; // once paid
+  requestedByName?: string;
+  simulated: boolean;
+  createdAt: string;
+};
+
+// A payment made straight to the paybill, as M-Pesa reported it.
+export type PaybillPayment = {
+  id: string;
+  mpesaCode: string;
+  amount: number;
+  account: string; // what the payer typed as the account number
+  payerName?: string;
+  date: string; // "YYYY-MM-DD"
+  status: "matched" | "unmatched" | "set-aside";
+  student?: StudentRef;
+  receiptNo?: string;
+  resolvedByName?: string;
+  note?: string;
+  simulated: boolean;
+  createdAt: string;
+};

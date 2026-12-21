@@ -19,6 +19,22 @@ const envSchema = z.object({
   MAIL_FROM: z.string().default("Petal Girls School <noreply@petalgirlsschool.ac.ke>"),
   // Where contact form messages are sent
   SCHOOL_OFFICE_EMAIL: z.string().default("principal@petalgirlsschool.ac.ke"),
+
+  // M-Pesa (Safaricom Daraja). MPESA_ENV is one of:
+  //   off        M-Pesa payments are hidden (the default in production)
+  //   simulate   no Safaricom calls: prompts "succeed" after a few seconds (the default in development)
+  //   sandbox    Daraja's test system, with the keys from developer.safaricom.co.ke
+  //   production the school's real paybill
+  MPESA_ENV: z.enum(["off", "simulate", "sandbox", "production"]).optional(),
+  MPESA_CONSUMER_KEY: z.string().default(""),
+  MPESA_CONSUMER_SECRET: z.string().default(""),
+  MPESA_PASSKEY: z.string().default(""), // the Lipa Na M-Pesa Online passkey, for STK prompts
+  MPESA_SHORTCODE: z.string().default("174379"), // the paybill number (174379 is Daraja's sandbox paybill)
+  // Public HTTPS address of this API, e.g. https://api.petalgirlsschool.ac.ke. Safaricom sends
+  // payment results there.
+  MPESA_CALLBACK_URL: z.string().default(""),
+  // Long random string put in the callback addresses, so only Safaricom (who is given them) can post there.
+  MPESA_CALLBACK_SECRET: z.string().default(""),
 });
 
 const result = envSchema.safeParse(process.env);
@@ -33,3 +49,30 @@ if (!result.success) {
 
 export const env = result.data;
 export const isProduction = env.NODE_ENV === "production";
+
+export const mpesaMode = env.MPESA_ENV ?? (isProduction ? "off" : "simulate");
+
+// Stop early on M-Pesa settings that would lose or fake payments.
+const mpesaProblems: string[] = [];
+if (mpesaMode === "simulate" && isProduction) {
+  mpesaProblems.push("MPESA_ENV=simulate is not allowed in production (it would record payments nobody made)");
+}
+if (mpesaMode === "sandbox" || mpesaMode === "production") {
+  for (const key of ["MPESA_CONSUMER_KEY", "MPESA_CONSUMER_SECRET", "MPESA_PASSKEY", "MPESA_SHORTCODE"] as const) {
+    if (!env[key]) mpesaProblems.push(`${key} is required when MPESA_ENV=${mpesaMode}`);
+  }
+  if (!env.MPESA_CALLBACK_URL.startsWith("https://")) {
+    mpesaProblems.push("MPESA_CALLBACK_URL must be the API's https:// address");
+  }
+  if (env.MPESA_CALLBACK_SECRET.length < 24) {
+    mpesaProblems.push("MPESA_CALLBACK_SECRET must be at least 24 characters (letters and numbers)");
+  }
+  if (!/^[A-Za-z0-9]*$/.test(env.MPESA_CALLBACK_SECRET)) {
+    mpesaProblems.push("MPESA_CALLBACK_SECRET may contain only letters and numbers");
+  }
+}
+if (mpesaProblems.length > 0) {
+  console.error("Invalid M-Pesa settings in .env:");
+  for (const problem of mpesaProblems) console.error(`  ${problem}`);
+  process.exit(1);
+}

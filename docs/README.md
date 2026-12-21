@@ -2,7 +2,7 @@
 
 This document explains **why** the school website is being extended with a backend, **what** has been decided, and **how** the work is broken into phases. Update it at the end of every phase.
 
-_Last updated: 21 December 2026 · Current status: UI pass and Phase 8 fees (without M-Pesa) built. Next: M-Pesa, when the Daraja account is ready_
+_Last updated: 21 December 2026 · Current status: Phase 8 fees built, with M-Pesa in test mode. Next: try M-Pesa on the Daraja sandbox, then the school's paybill_
 
 ---
 
@@ -226,8 +226,8 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 
 **Dashboard:** shows the user's open tasks (with how many are due) and the events coming up in the next 30 days.
 
-### ✅ Phase 8: Fees management (M-Pesa to follow)
-_Built after Phase 9 and the UI pass. M-Pesa comes later, once the Daraja account is ready._
+### ✅ Phase 8: Fees management, with M-Pesa
+_Built after Phase 9 and the UI pass. M-Pesa was added next (8b) and runs in test mode until the Daraja keys are set._
 
 **Who:** admins, and staff whose position on the Users page is **Bursar** or **Principal**, manage fees (the **Fees** menu). Other staff don't see fees. Students see **My Fees** and parents **Fees** (picking a daughter).
 
@@ -256,10 +256,15 @@ _Built after Phase 9 and the UI pass. M-Pesa comes later, once the Daraja accoun
 - Each student's **statement** lists charges and payments by date with a running balance, each term's invoice in detail, and her payments. Parents and students see the same statement, without voided payments.
 - A student with fee records can't be deleted (set her status to Left instead).
 
-**Still to come: M-Pesa**
-- **STK Push:** a parent pays from the portal and gets the payment prompt on their phone.
-- **Paybill (C2B):** payments made with the admission number as the account number are matched automatically.
-- Needs a Safaricom Daraja sandbox account for testing, then the school's paybill for going live. Must run on HTTPS.
+**M-Pesa** (`/api/mpesa`, Safaricom Daraja)
+- **Pay with M-Pesa:** on My Fees, a parent (or the student) enters a phone number and an amount (her balance by default). The M-Pesa PIN prompt (STK Push) appears on that phone, the page waits for the answer, and once paid the payment is recorded with a receipt number and the statement updates.
+- **The bursar can send a prompt** from a student's fee page, e.g. to a parent who is on the phone or at the office. Her parents' numbers are suggested.
+- **Paybill:** a payment made from the M-Pesa menu to the school's paybill, with the admission number as the account number, is recorded for that student automatically (capitals and spaces in the account number don't matter).
+- Every M-Pesa payment emails the receipt to the parents, like a payment recorded by hand.
+- **Unmatched paybill payments** (an account number that is no student's admission number) wait on the **M-Pesa** page, where the bursar picks the student, or sets the payment aside with a reason (e.g. sent to the wrong paybill). The page also lists the prompts sent and how each ended (paid, cancelled, not paid, waiting), with a **Check now** button for one still waiting.
+- **Nothing counted twice:** an M-Pesa code is recorded once. Safaricom posts each result to the server, and the page waiting for a prompt also asks Safaricom, so a lost message doesn't lose a payment; whichever arrives first records it. If the same money still ends up recorded twice, the extra receipt is voided automatically with the reason.
+- **Modes** (`MPESA_ENV` in the backend settings): *off* (hidden); *simulate*, a test mode with no Safaricom calls, where prompts succeed after a few seconds and the bursar can fake a paybill payment; *sandbox*, Safaricom's test system; *production*, the school's paybill. Simulate is the default in development and can't be used in production; production defaults to off.
+- Safaricom posts results to the API, so the API must be on HTTPS for M-Pesa to work. The addresses include a secret so no one else can post fake payments.
 
 ### ✅ Phase 9: Site management (CMS)
 _Built before Phase 8, by choice: the website comes first, then a UI pass, then fees._
@@ -300,7 +305,7 @@ These are known follow-ups, deliberately left simple for now:
 - **Attendance:** taking it per lesson instead of once a day; an email or SMS when an absence is corrected; SMS to parents instead of only email.
 - **Promotion:** report cards for a past year show the student's current class in the header; they could use the class she was in that year (it is in the promotion log).
 - **Website pages:** making the Gallery editable (to be decided); more than one undo step (a version history); a preview before publishing; new page sections or whole new pages (today each page's layout is fixed and only its content changes).
-- **Fees:** M-Pesa (above); printable receipts and statements; fee reminders to parents with a balance; payment plans; a fees summary on the dashboard; exporting balances to a spreadsheet.
+- **Fees:** M-Pesa extras (a Till / Buy Goods number, Safaricom's transaction status check for disputed payments, refunds); printable receipts and statements; fee reminders to parents with a balance; payment plans; a fees summary on the dashboard; exporting balances to a spreadsheet.
 - **Roles and permissions:** user management is basic today (four roles). Later: finer access for staff by position (e.g. Teacher, Bursar, Principal) and per-feature permissions.
 
 ---

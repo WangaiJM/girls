@@ -99,6 +99,7 @@ const menuSections: MenuSection[] = [
     links: [
       { to: "/portal/fees", label: "Fee Balances", roles: [], finance: true },
       { to: "/portal/fees/payments", label: "Payments Received", roles: [], finance: true },
+      { to: "/portal/fees/mpesa", label: "M-Pesa", roles: [], finance: true },
       { to: "/portal/fees/billing", label: "Bill Students", roles: [], finance: true },
       { to: "/portal/fees/structures", label: "Fee Structures", roles: [], finance: true },
       { to: "/portal/my-fees", label: "Fees", roles: ["parent"] },

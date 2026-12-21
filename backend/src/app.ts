@@ -13,6 +13,8 @@ import classRoutes from "./modules/classes/classes.routes.js";
 import contactRoutes from "./modules/contact/contact.routes.js";
 import dashboardRoutes from "./modules/dashboard/dashboard.routes.js";
 import feeRoutes from "./modules/fees/fees.routes.js";
+import mpesaRoutes from "./modules/mpesa/mpesa.routes.js";
+import payhookRoutes from "./modules/mpesa/payhooks.routes.js";
 import eventRoutes from "./modules/events/events.routes.js";
 import emailRoutes from "./modules/email/email.routes.js";
 import promotionRoutes from "./modules/promotion/promotion.routes.js";
@@ -55,6 +57,8 @@ app.use("/api/attendance", attendanceRoutes);
 app.use("/api/events", eventRoutes);
 app.use("/api/todos", todoRoutes);
 app.use("/api/fees", feeRoutes);
+app.use("/api/mpesa", mpesaRoutes);
+app.use("/api/payhooks", payhookRoutes); // Safaricom posts payment results here (no login)
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/site", siteRoutes);
 app.use("/api/media", mediaRoutes);

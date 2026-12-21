@@ -1,8 +1,9 @@
 import { Schema, model } from "mongoose";
 
-// "mpesa" covers payments made by the parent to the paybill and recorded by hand,
-// until the M-Pesa integration records them itself.
+// "mpesa" covers M-Pesa payments recorded by hand (from the code on the parent's message) and
+// those recorded automatically from Safaricom (prompts sent from the portal, and paybill payments).
 export const PAYMENT_METHODS = ["cash", "bank", "mpesa", "cheque", "other"] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 // Money received for a student. Payments aren't tied to an invoice: her balance is
 // everything invoiced minus everything paid, so overpayments carry forward on their own.

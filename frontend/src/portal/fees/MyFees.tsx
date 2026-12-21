@@ -4,6 +4,7 @@ import { api } from "../../api/client";
 import type { FeeStatement } from "../../api/types";
 import { useAuth } from "../../auth/authContext";
 import { balanceText } from "./feeOptions";
+import MpesaPayForm from "./MpesaPayForm";
 import StudentStatement from "./StudentStatement";
 
 type MineStudent = { id: string; name: string; admissionNo: string; balance: number };
@@ -16,6 +17,7 @@ const MyFees = () => {
   const [chosenId, setChosenId] = useState("");
   const [statement, setStatement] = useState<FeeStatement | null>(null);
   const [loading, setLoading] = useState(true);
+  const [version, setVersion] = useState(0); // bump to reload after a payment
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -23,7 +25,7 @@ const MyFees = () => {
       .then((data) => setStudents(data.students))
       .catch((err) => setError(err instanceof Error ? err.message : "Could not load fees."))
       .finally(() => setLoading(false));
-  }, []);
+  }, [version]);
 
   const studentId = chosenId || students[0]?.id;
 
@@ -32,7 +34,9 @@ const MyFees = () => {
     api<FeeStatement>(`/fees/students/${studentId}/statement`)
       .then(setStatement)
       .catch((err) => setError(err instanceof Error ? err.message : "Could not load the statement."));
-  }, [studentId]);
+  }, [studentId, version]);
+
+  const chosen = students.find((s) => s.id === studentId);
 
   return (
     <div>
@@ -63,12 +67,22 @@ const MyFees = () => {
               ))}
             </div>
           )}
+          {chosen && (
+            <MpesaPayForm
+              key={chosen.id}
+              studentId={chosen.id}
+              admissionNo={chosen.admissionNo}
+              defaultAmount={chosen.balance}
+              phones={user?.phone ? [user.phone] : []}
+              onPaid={() => setVersion((v) => v + 1)}
+            />
+          )}
           {statement && statement.student.id === studentId && (
             <StudentStatement statement={statement} showName={isParent} />
           )}
           <p className="portal-muted">
-            Questions about fees? Please contact the school bursar. Payments can take a day or two to show here after the
-            school receives them.
+            Questions about fees? Please contact the school bursar. M-Pesa payments show here straight away; other
+            payments can take a day or two after the school receives them.
           </p>
         </>
       )}

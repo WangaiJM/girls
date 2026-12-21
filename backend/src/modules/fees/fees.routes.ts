@@ -5,18 +5,30 @@
 // A student's balance is everything invoiced minus everything paid (voided payments left out),
 // over all years, so arrears and overpayments carry forward on their own.
 import { Router } from "express";
-import type { Types } from "mongoose";
 import { z } from "zod";
 import { isFinanceUser, requireAuth, requireFinance, requireRole } from "../../middleware/auth.js";
-import { emailFooter, sendEmail } from "../../services/mailer.js";
 import { ApiError } from "../../utils/ApiError.js";
-import { formatSchoolDate, todayInKenya } from "../attendance/attendance.model.js";
+import { todayInKenya } from "../attendance/attendance.model.js";
 import { SchoolClass, className } from "../classes/schoolClass.model.js";
 import { RESIDENCES, Student } from "../students/student.model.js";
-import type { UserDoc } from "../users/user.model.js";
 import { FeeStructure, sumItems } from "./feeStructure.model.js";
 import { Invoice, invoiceTotals } from "./invoice.model.js";
-import { PAYMENT_METHODS, Payment, nextReceiptNo } from "./payment.model.js";
+import {
+  type NamedStudent,
+  balanceOf,
+  checkCanSee,
+  emailReceipt,
+  escapeRegex,
+  findStudentOr404,
+  fullName,
+  isDuplicateKey,
+  ksh,
+  methodNames,
+  paymentView,
+  recordPayment,
+  totalsByStudent,
+} from "./feeHelpers.js";
+import { PAYMENT_METHODS, Payment } from "./payment.model.js";
 
 const router = Router();
 router.use(requireAuth);
@@ -73,67 +85,8 @@ const paymentSchema = z.object({
 
 // ---- Helpers ----
 
-type NamedStudent = { firstName: string; middleName?: string | null; lastName: string };
-const fullName = (s: NamedStudent) => [s.firstName, s.middleName, s.lastName].filter(Boolean).join(" ");
-
-// "Ksh 12,500"
-const ksh = (amount: number) => `Ksh ${amount.toLocaleString("en-KE")}`;
-
 // The Kenyan date ("YYYY-MM-DD") a moment falls on, e.g. when an invoice was made.
 const kenyaDate = (date: Date) => date.toLocaleDateString("en-CA", { timeZone: "Africa/Nairobi" });
-
-const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-const methodNames: Record<string, string> = {
-  cash: "Cash",
-  bank: "Bank deposit",
-  mpesa: "M-Pesa",
-  cheque: "Cheque",
-  other: "Other",
-};
-
-async function findStudentOr404(id: unknown) {
-  const student = await Student.findById(id).catch(() => null);
-  if (!student) throw new ApiError(404, "Student not found.");
-  return student;
-}
-
-// Finance users see every student; a student sees herself and a parent their daughters.
-function checkCanSee(user: UserDoc, student: { user?: unknown; parents: unknown[] }) {
-  if (isFinanceUser(user)) return;
-  const isOwn =
-    (user.role === "student" && String(student.user) === String(user._id)) ||
-    (user.role === "parent" && student.parents.some((p) => String(p) === String(user._id)));
-  if (!isOwn) throw new ApiError(403, "You can only see your own fees.");
-}
-
-// Total invoiced and paid per student (by student id). Leave out ids for every student.
-async function totalsByStudent(studentIds?: Types.ObjectId[]) {
-  const match = studentIds ? { student: { $in: studentIds } } : {};
-  const invoiced = await Invoice.aggregate<{ _id: Types.ObjectId; sum: number }>([
-    { $match: match },
-    { $group: { _id: "$student", sum: { $sum: "$total" } } },
-  ]);
-  const paid = await Payment.aggregate<{ _id: Types.ObjectId; sum: number }>([
-    { $match: { ...match, isVoid: false } },
-    { $group: { _id: "$student", sum: { $sum: "$amount" } } },
-  ]);
-
-  const totals = new Map<string, { invoiced: number; paid: number }>();
-  const entry = (id: Types.ObjectId) => {
-    const key = String(id);
-    if (!totals.has(key)) totals.set(key, { invoiced: 0, paid: 0 });
-    return totals.get(key)!;
-  };
-  for (const row of invoiced) entry(row._id).invoiced = row.sum;
-  for (const row of paid) entry(row._id).paid = row.sum;
-  return totals;
-}
-
-async function balanceOf(studentId: Types.ObjectId) {
-  const totals = (await totalsByStudent([studentId])).get(String(studentId)) ?? { invoiced: 0, paid: 0 };
-  return totals.invoiced - totals.paid;
-}
 
 function structureView(s: { _id: unknown; year: number; term: number; grade: number; residence: string; items: { name: string; amount: number }[] }) {
   const items = s.items.map((i) => ({ name: i.name, amount: i.amount }));
@@ -168,70 +121,6 @@ function invoiceView(i: InvoiceLike) {
     note: i.note ?? undefined,
     date: kenyaDate(i.createdAt),
   };
-}
-
-type PaymentLike = {
-  _id: unknown;
-  receiptNo: string;
-  amount: number;
-  method: string;
-  reference?: string | null;
-  date: string;
-  note?: string | null;
-  recordedByName?: string | null;
-  isVoid: boolean;
-  voidedAt?: Date | null;
-  voidedByName?: string | null;
-  voidReason?: string | null;
-};
-
-function paymentView(p: PaymentLike) {
-  return {
-    id: String(p._id),
-    receiptNo: p.receiptNo,
-    amount: p.amount,
-    method: p.method,
-    reference: p.reference ?? undefined,
-    date: p.date,
-    note: p.note ?? undefined,
-    recordedByName: p.recordedByName ?? undefined,
-    isVoid: p.isVoid,
-    voidedAt: p.voidedAt ?? undefined,
-    voidedByName: p.voidedByName ?? undefined,
-    voidReason: p.voidReason ?? undefined,
-  };
-}
-
-// Emails each parent with an email address a receipt for a payment. Returns how many were sent to.
-async function emailReceipt(
-  student: { firstName: string; middleName?: string | null; lastName: string; admissionNo: string; parents: unknown[] },
-  payment: PaymentLike,
-  balance: number,
-) {
-  const parents = await Student.populate(student, { path: "parents", select: "firstName email" });
-  const list = (parents.parents as unknown as { firstName: string; email?: string }[]).filter((p) => p.email);
-  const name = fullName(student);
-  const balanceLine =
-    balance > 0 ? `Balance still due: ${ksh(balance)}` : balance < 0 ? `Credit carried forward: ${ksh(-balance)}` : "Fees fully paid. Thank you.";
-
-  for (const parent of list) {
-    await sendEmail({
-      to: parent.email!,
-      subject: `Fee receipt ${payment.receiptNo}: ${name}`,
-      category: "fees",
-      text:
-        `Dear ${parent.firstName},\n\n` +
-        `We have received a fee payment for ${name} (${student.admissionNo}).\n\n` +
-        `Receipt number: ${payment.receiptNo}\n` +
-        `Amount: ${ksh(payment.amount)}\n` +
-        `Paid by: ${methodNames[payment.method] ?? payment.method}${payment.reference ? ` (${payment.reference})` : ""}\n` +
-        `Date: ${formatSchoolDate(payment.date)}\n\n` +
-        `${balanceLine}\n\n` +
-        "You can see the full fee statement in the school portal." +
-        emailFooter,
-    });
-  }
-  return list.length;
 }
 
 // ---- Fee structures ----
@@ -578,20 +467,19 @@ router.post("/payments", requireFinance, async (req, res) => {
   const user = req.user!;
   let payment;
   try {
-    payment = await Payment.create({
-      receiptNo: await nextReceiptNo(),
-      student: student._id,
+    payment = await recordPayment({
+      studentId: student._id,
       amount: data.amount,
       method: data.method,
       reference,
       date: data.date,
-      note: data.note || undefined,
+      note: data.note,
       recordedBy: user._id,
       recordedByName: `${user.firstName} ${user.lastName}`,
     });
   } catch (err) {
     // Two people recording the same M-Pesa code at the same moment: the database refuses the second.
-    if ((err as { code?: number }).code === 11000) {
+    if (isDuplicateKey(err)) {
       throw new ApiError(409, `M-Pesa code ${reference} is already recorded.`);
     }
     throw err;

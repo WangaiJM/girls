@@ -3,10 +3,11 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../../api/client";
-import type { BillingResult, FeeStatement, Invoice, Payment, PaymentMethod } from "../../api/types";
+import type { BillingResult, FeeStatement, Invoice, Payment, PaymentMethod, Student } from "../../api/types";
 import FeeItemsEditor from "./FeeItemsEditor";
 import { itemsFromRows, rowsFromItems, type ItemRow } from "./feeItems";
 import { ksh, methodNames, terms, todayInKenya } from "./feeOptions";
+import MpesaPayForm from "./MpesaPayForm";
 import StudentStatement from "./StudentStatement";
 
 const emptyPayment = { amount: "", method: "mpesa" as PaymentMethod, reference: "", date: todayInKenya(), note: "" };
@@ -15,6 +16,7 @@ const StudentFees = () => {
   const { id = "" } = useParams();
   const [statement, setStatement] = useState<FeeStatement | null>(null);
   const [version, setVersion] = useState(0); // bump to reload the statement
+  const [parentPhones, setParentPhones] = useState<string[] | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
@@ -37,6 +39,13 @@ const StudentFees = () => {
       })
       .catch((err) => setError(err instanceof Error ? err.message : "Could not load her fees."));
   }, [id, version]);
+
+  // Her parents' phone numbers, suggested for the M-Pesa prompt.
+  useEffect(() => {
+    api<{ student: Student }>(`/students/${id}`)
+      .then((data) => setParentPhones(data.student.parents.map((p) => p.phone).filter((p): p is string => Boolean(p))))
+      .catch(() => setParentPhones([]));
+  }, [id]);
 
   // Runs an action, shows its message or error, then reloads the statement.
   const run = async (action: () => Promise<{ message?: string } | unknown>, doneMessage = "") => {
@@ -199,6 +208,17 @@ const StudentFees = () => {
           </button>
         </div>
       </form>
+
+      {parentPhones && (
+        <MpesaPayForm
+          studentId={student.id}
+          admissionNo={student.admissionNo}
+          defaultAmount={statement.totals.balance}
+          phones={parentPhones}
+          forBursar
+          onPaid={() => setVersion((v) => v + 1)}
+        />
+      )}
 
       <section className="portal-card">
         <form className="portal-toolbar fee-inline-form" onSubmit={billTermNow}>

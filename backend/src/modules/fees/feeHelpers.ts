@@ -2,7 +2,7 @@
 // student's fees, balances, recording a payment and emailing its receipt.
 import type { Types } from "mongoose";
 import { isFinanceUser } from "../../middleware/auth.js";
-import { emailFooter, sendEmail } from "../../services/mailer.js";
+import { sendEmail } from "../../services/mailer.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { formatSchoolDate } from "../attendance/attendance.model.js";
 import { Student } from "../students/student.model.js";
@@ -150,16 +150,24 @@ export async function emailReceipt(
       to: parent.email!,
       subject: `Fee receipt ${payment.receiptNo}: ${name}`,
       category: "fees",
-      text:
-        `Dear ${parent.firstName},\n\n` +
-        `We have received a fee payment for ${name} (${student.admissionNo}).\n\n` +
-        `Receipt number: ${payment.receiptNo}\n` +
-        `Amount: ${ksh(payment.amount)}\n` +
-        `Paid by: ${methodNames[payment.method] ?? payment.method}${payment.reference && !isPromptId(payment.reference) ? ` (${payment.reference})` : ""}\n` +
-        `Date: ${formatSchoolDate(payment.date)}\n\n` +
-        `${balanceLine}\n\n` +
-        "You can see the full fee statement in the school portal." +
-        emailFooter,
+      content: {
+        greeting: `Dear ${parent.firstName},`,
+        paragraphs: [
+          `We have received a fee payment for ${name} (${student.admissionNo}).`,
+          [
+            ["Receipt number", payment.receiptNo],
+            ["Amount", ksh(payment.amount)],
+            [
+              "Paid by",
+              `${methodNames[payment.method] ?? payment.method}${payment.reference && !isPromptId(payment.reference) ? ` (${payment.reference})` : ""}`,
+            ],
+            ["Date", formatSchoolDate(payment.date)],
+          ],
+          balanceLine,
+          "You can see the full fee statement in the school portal.",
+        ],
+        button: { label: "See the fee statement", path: "/portal/my-fees" },
+      },
     });
   }
   return list.length;

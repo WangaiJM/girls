@@ -23,6 +23,10 @@ const userSchema = new Schema(
     // Set when an admin creates or resets the account, so the user picks their own password.
     mustChangePassword: { type: Boolean, default: true },
     lastLoginAt: { type: Date },
+    // Set by the bounce check when an email to this address could not be delivered.
+    // Cleared when an admin changes the address.
+    emailBouncedAt: { type: Date },
+    emailBounceReason: { type: String },
   },
   { timestamps: true },
 );
@@ -46,6 +50,8 @@ export function publicUser(user: UserDoc) {
     isActive: user.isActive,
     mustChangePassword: user.mustChangePassword,
     lastLoginAt: user.lastLoginAt,
+    emailBouncedAt: user.emailBouncedAt,
+    emailBounceReason: user.emailBounceReason,
     createdAt: user.createdAt,
   };
 }

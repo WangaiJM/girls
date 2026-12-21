@@ -4,7 +4,7 @@ import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { env } from "../../config/env.js";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
-import { emailFooter, sendEmail } from "../../services/mailer.js";
+import { sendEmail } from "../../services/mailer.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { ContactMessage } from "./contactMessage.model.js";
 
@@ -63,21 +63,33 @@ router.post("/", contactLimiter, async (req, res) => {
       replyTo: saved.email,
       category: "contact-office",
       subject: `Website enquiry: ${saved.subject}`,
-      text:
-        `New message from the website contact form.\n\n` +
-        `Name: ${fullName}\nPhone: ${saved.phone}\nEmail: ${saved.email}\nSubject: ${saved.subject}\n\n` +
-        `${saved.message}\n\n(Reply to this email to answer ${saved.firstName} directly.)`,
+      content: {
+        paragraphs: [
+          "New message from the website contact form.",
+          [
+            ["Name", fullName],
+            ["Phone", saved.phone],
+            ["Email", saved.email],
+            ["Subject", saved.subject],
+          ],
+          saved.message,
+          `Reply to this email to answer ${saved.firstName} directly. The message is also in the portal under Website Messages.`,
+        ],
+        button: { label: "Open Website Messages", path: "/portal/messages" },
+      },
     }),
     sendEmail({
       to: saved.email,
       category: "contact-autoreply",
       subject: "We received your message – Petal Girls School",
-      text:
-        `Dear ${saved.firstName},\n\n` +
-        `Thank you for contacting Petal Girls School. We have received your message ` +
-        `"${saved.subject}" and will get back to you as soon as possible.\n\n` +
-        `If your enquiry is urgent, please call the school office on +254 768 455 739.` +
-        emailFooter,
+      content: {
+        greeting: `Dear ${saved.firstName},`,
+        paragraphs: [
+          `Thank you for contacting Petal Girls School. We have received your message "${saved.subject}" ` +
+            "and will get back to you as soon as possible.",
+          "If your enquiry is urgent, please call the school office on +254 768 455 739.",
+        ],
+      },
     }),
   ]);
 

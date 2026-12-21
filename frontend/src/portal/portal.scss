@@ -790,9 +790,16 @@
   color: #8a5a00;
 }
 
-.portal-status--failed {
+.portal-status--failed,
+.portal-status--bounced {
   background: #fde7ea;
   color: #b00020;
+}
+
+.portal-status--queued,
+.portal-status--sending {
+  background: #e8eaf6;
+  color: var(--accent-color);
 }
 
 // ---------- Announcements ----------
@@ -2589,4 +2596,46 @@
     padding: 0.6rem 0;
     border-top: 1px solid rgba(0, 0, 0, 0.08);
   }
+}
+
+// ---- Email log ----
+
+.email-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: 1.5rem 2.5rem;
+  align-items: start;
+
+  p {
+    margin: 0;
+  }
+
+  button + p {
+    margin-top: 0.6rem;
+    font-size: 1.3rem;
+  }
+}
+
+.email-preview__frame {
+  display: block;
+  width: 100%;
+  height: 60rem;
+  border: 1px solid var(--line-color);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.email-preview__text {
+  white-space: pre-wrap;
+  font-family: inherit;
+  margin: 0;
+}
+
+// "Email bounced" warning under an address on the Users page.
+.bounce-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+  margin-top: 0.4rem;
 }

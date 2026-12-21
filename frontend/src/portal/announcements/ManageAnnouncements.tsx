@@ -23,6 +23,17 @@ function statusOf(item: Announcement) {
   return "Live";
 }
 
+// e.g. "emailed to 120 · 3 waiting · 1 failed". Big mailings go out over a few hours
+// because the school's mailbox may only send so many emails an hour.
+function mailingText(item: Announcement) {
+  const parts = [`emailed to ${item.emailedCount}`];
+  const progress = item.emailProgress;
+  if (progress?.waiting) parts.push(`${progress.waiting} waiting`);
+  if (progress?.failed) parts.push(`${progress.failed} failed`);
+  if (progress?.bounced) parts.push(`${progress.bounced} bounced`);
+  return parts.join(" · ");
+}
+
 const ManageAnnouncements = () => {
   const { user } = useAuth();
 
@@ -140,7 +151,7 @@ const ManageAnnouncements = () => {
                 <tr key={item.id} className={editing?.id === item.id ? "is-selected" : undefined}>
                   <td>
                     {item.pinned && <span className="portal-badge">Important</span>} {item.title}
-                    {item.emailedCount > 0 && <small> · emailed to {item.emailedCount}</small>}
+                    {item.emailedCount > 0 && <small> · {mailingText(item)}</small>}
                   </td>
                   <td>{item.audience.map((value) => audienceNames[value]).join(", ")}</td>
                   <td>

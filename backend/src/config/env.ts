@@ -19,6 +19,17 @@ const envSchema = z.object({
   MAIL_FROM: z.string().default("Petal Girls School <noreply@petalgirlsschool.ac.ke>"),
   // Where contact form messages are sent
   SCHOOL_OFFICE_EMAIL: z.string().default("principal@petalgirlsschool.ac.ke"),
+  // Where "Reply" goes on school emails (the noreply mailbox isn't read by people). Empty = SCHOOL_OFFICE_EMAIL.
+  MAIL_REPLY_TO: z.string().default(""),
+  // The hosting's limit on emails sent per hour. Larger mailings wait in the queue and go out over several hours.
+  MAIL_MAX_PER_HOUR: z.coerce.number().int().min(1).default(100),
+
+  // Bounce check: reads the sending mailbox over IMAP for "could not deliver" reports.
+  // Leave IMAP_HOST empty to turn it off. User and password default to the SMTP ones.
+  IMAP_HOST: z.string().default(""),
+  IMAP_PORT: z.coerce.number().default(993),
+  IMAP_USER: z.string().default(""),
+  IMAP_PASS: z.string().default(""),
 
   // M-Pesa (Safaricom Daraja). MPESA_ENV is one of:
   //   off        M-Pesa payments are hidden (the default in production)

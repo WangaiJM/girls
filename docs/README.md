@@ -2,7 +2,7 @@
 
 This document explains **why** the school website is being extended with a backend, **what** has been decided, and **how** the work is broken into phases. Update it at the end of every phase.
 
-_Last updated: 21 December 2026 · Current status: Phase 8 fees built, with M-Pesa in test mode. Next: try M-Pesa on the Daraja sandbox, then the school's paybill_
+_Last updated: 21 December 2026 · Current status: fees with M-Pesa (test mode) built; email made ready for going live. Next: connect the school's mailbox, try M-Pesa on the Daraja sandbox, then the school's paybill_
 
 ---
 
@@ -292,11 +292,29 @@ _Built after Phase 9, before Phase 8._
 - New dashboard (`GET /api/dashboard/stats`, read-only): four summary tiles, a bar chart (students per class, or a daughter's latest results by subject), an attendance ring (today's registers, or her attendance this year), the latest marks, quick links, and a side column with a month calendar, upcoming events and the notice board.
 - Admins and staff see school-wide figures; students and parents see her / their daughters' (released results only).
 
+### ✅ Email ready for going live
+_Built after Phase 8, so email works well before the portal goes live._
+
+**Sending through the school mailbox, in a queue**
+- Emails are sent through a mailbox on the school's domain (noreply@), with Reply going to the school office.
+- Every email first joins a queue (the Email Log) and the server sends it, keeping under the hosting's **hourly sending limit** (`MAIL_MAX_PER_HOUR`). A mailing to all parents goes out over a few hours instead of being refused by the mail server.
+- Emails to one person (receipts, absences, contact replies) go before bulk mailings, so a big announcement never holds up a receipt.
+- A temporary problem (server busy, connection lost) is retried after 5 minutes, 30 minutes and 2 hours, then marked failed. An address the receiving server refuses fails at once. Nothing is lost if the server restarts, and an email is never sent twice by the queue.
+
+**Nicer emails**
+- Every email has an HTML version with the school's name and colours, the details in a neat table (e.g. a receipt's number, amount and date) and a button to the right portal page, plus a plain-text version for simple mail programs. Everything put into an email is escaped, never treated as HTML.
+
+**Delivery checks**
+- Every 15 minutes the server reads the noreply mailbox for **bounce reports** ("could not deliver"). The bounced email is marked in the Email Log, and the person's address is flagged on the Users page so an admin can correct it. Changing the address, or "Address is right", clears the flag.
+- The **Email Log** shows what is waiting, how many were sent in the last hour, when the bounce check last ran, failed and bounced emails with the reason, and a preview of each email. Admins can send a failed email again, and **Send test email** checks the mailbox settings straight away.
+- **Manage Announcements** shows each mailing's progress: how many are waiting, failed or bounced.
+- In development (no `SMTP_HOST`), emails are still printed in the backend terminal and nothing is sent.
+
 ## 5. Planned improvements (to revisit)
 
 These are known follow-ups, deliberately left simple for now:
 
-- **Email (before going live):** streamline mailing: connect the school mailbox, nicer email templates, send large mailings in batches or a queue, and check delivery (failed emails, bounces).
+- **Email:** connect the school's real mailbox (settings only, see above). Later: an unsubscribe option for announcement emails, email templates editable in the portal, and SMS for urgent messages.
 - **Announcements:** attachments (PDF, images) and rich text formatting.
 - **Student import:** if the school's own spreadsheet uses different column names, add a column-matching step; optionally allow updating existing students from a file. Excel (.xlsx) upload if CSV proves awkward.
 - **Results:** a class broadsheet (all subjects × students) and subject analysis; class teacher and principal remarks on report cards; PDF report cards to email to parents; uploading marks from a spreadsheet.

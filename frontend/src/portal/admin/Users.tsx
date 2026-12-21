@@ -85,6 +85,19 @@ const Users = () => {
     }
   };
 
+  // The admin checked the address (e.g. the mailbox was only full): clear the warning.
+  // Changing the address on the edit form clears it too.
+  const clearBounce = async (user: User) => {
+    setMessage("");
+    try {
+      await api(`/users/${user.id}`, { method: "PATCH", body: { clearEmailBounce: true } });
+      setMessage(`The bounce warning for ${user.firstName} ${user.lastName} was cleared.`);
+      await loadUsers();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update the account.");
+    }
+  };
+
   const resetPassword = async (user: User) => {
     const password = window.prompt(
       `Enter a temporary password for ${user.firstName} ${user.lastName} (at least 8 characters):`,
@@ -192,7 +205,19 @@ const Users = () => {
                       {user.role}
                       {user.position && <small> · {user.position}</small>}
                     </td>
-                    <td>{user.email || user.admissionNo}</td>
+                    <td>
+                      {user.email || user.admissionNo}
+                      {user.emailBouncedAt && (
+                        <div className="bounce-note">
+                          <span className="portal-status portal-status--failed" title={user.emailBounceReason}>
+                            Email bounced
+                          </span>{" "}
+                          <button type="button" className="link-button" onClick={() => clearBounce(user)}>
+                            Address is right
+                          </button>
+                        </div>
+                      )}
+                    </td>
                     <td>{user.phone}</td>
                     <td>{user.isActive ? "Active" : "Deactivated"}</td>
                     <td className="portal-table__actions">

@@ -1,62 +1,85 @@
-// Sends email through the school's SMTP mailbox and records each attempt in the email log.
+// sendEmail() puts an email in the queue (the email log); services/mailQueue.ts sends it.
 // With no SMTP_HOST set (development), emails are printed in the terminal instead of sent.
-import nodemailer from "nodemailer";
-import { env } from "../config/env.js";
 import { EmailLog } from "../modules/email/emailLog.model.js";
+import { buildEmail, type EmailContent } from "./emailTemplate.js";
+import { kickQueue, sendStraightAway, smtpConfigured } from "./mailQueue.js";
 
-const smtpConfigured = env.SMTP_HOST !== "";
-
-const transporter = smtpConfigured
-  ? nodemailer.createTransport({
-      host: env.SMTP_HOST,
-      port: env.SMTP_PORT,
-      secure: env.SMTP_SECURE === "true",
-      auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
-    })
-  : null;
+export type { EmailContent, EmailDetails } from "./emailTemplate.js";
 
 type Email = {
   to: string;
   subject: string;
-  text: string;
   category: string;
+  content: EmailContent;
   replyTo?: string;
+  // Part of a mailing to many people: sent after single emails such as receipts.
+  bulk?: boolean;
+  // Groups a mailing so its progress can be counted, e.g. the announcement's id.
+  batch?: string;
 };
 
-// Returns true if the email was sent (or logged in development), false if it failed.
+function newLogEntry(email: Email) {
+  const { text, html } = buildEmail(email.content);
+  return {
+    to: email.to,
+    subject: email.subject,
+    category: email.category,
+    text,
+    html,
+    replyTo: email.replyTo,
+    priority: email.bulk ? 2 : 1,
+    batch: email.batch,
+  };
+}
+
+function printEmail(to: string, subject: string, text: string) {
+  console.log(
+    `\n---- EMAIL (development mode, not sent) ----\nTo: ${to}\nSubject: ${subject}\n\n${text}\n-------------------------------------------\n`,
+  );
+}
+
+// Returns true once the email is queued (or printed in development), false if it couldn't be saved.
 // Never throws, so a mail problem doesn't break the request that triggered it.
 export async function sendEmail(email: Email): Promise<boolean> {
-  if (!transporter) {
-    console.log(
-      `\n---- EMAIL (development mode, not sent) ----\nTo: ${email.to}\nSubject: ${email.subject}\n\n${email.text}\n-------------------------------------------\n`,
-    );
-    await EmailLog.create({ to: email.to, subject: email.subject, category: email.category, status: "logged" });
-    return true;
-  }
-
   try {
-    await transporter.sendMail({
-      from: env.MAIL_FROM,
-      to: email.to,
-      replyTo: email.replyTo,
-      subject: email.subject,
-      text: email.text,
-    });
-    await EmailLog.create({ to: email.to, subject: email.subject, category: email.category, status: "sent" });
+    const entry = newLogEntry(email);
+    if (!smtpConfigured) {
+      printEmail(entry.to, entry.subject, entry.text);
+      await EmailLog.create({ ...entry, status: "logged" });
+      return true;
+    }
+    await EmailLog.create({ ...entry, status: "queued", nextAttemptAt: new Date() });
+    kickQueue();
     return true;
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    console.error(`Email to ${email.to} failed: ${message}`);
-    await EmailLog.create({
-      to: email.to,
-      subject: email.subject,
-      category: email.category,
-      status: "failed",
-      error: message,
-    });
+    console.error(`Could not queue the email to ${email.to}:`, error);
     return false;
   }
 }
 
-// Text added to the end of every email.
-export const emailFooter = `\n\n--\nPetal Girls School\nP.O. Box 659 - 20117 Naivasha\nTel: +254 768 455 739`;
+// Sends a test email straight away (not through the queue) and returns the mail server's answer,
+// so an admin can check the mailbox settings.
+export async function sendTestEmail(to: string): Promise<{ ok: boolean; mode: "sent" | "logged"; error?: string }> {
+  const entry = newLogEntry({
+    to,
+    subject: "Test email from the school portal",
+    category: "test",
+    content: {
+      greeting: "Hello,",
+      paragraphs: [
+        "This is a test email from the Petal Girls School portal. If you can read it, the school's email settings work.",
+        "You don't need to reply.",
+      ],
+      button: { label: "Open the portal", path: "/portal" },
+    },
+  });
+
+  if (!smtpConfigured) {
+    printEmail(entry.to, entry.subject, entry.text);
+    await EmailLog.create({ ...entry, status: "logged" });
+    return { ok: true, mode: "logged" };
+  }
+  const log = await EmailLog.create({ ...entry, status: "sending", attempts: 1 });
+  const result = await sendStraightAway(log.toObject());
+  return { ...result, mode: "sent" };
+}

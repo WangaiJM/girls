@@ -14,6 +14,9 @@ export type User = {
   isActive: boolean;
   mustChangePassword: boolean;
   lastLoginAt?: string;
+  // Set when an email to this address bounced (admins see it on the Users page).
+  emailBouncedAt?: string;
+  emailBounceReason?: string;
   createdAt: string;
 };
 

@@ -4,7 +4,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
-import { emailFooter, sendEmail } from "../../services/mailer.js";
+import { sendEmail } from "../../services/mailer.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { SchoolClass, className } from "../classes/schoolClass.model.js";
 import { Student } from "../students/student.model.js";
@@ -95,12 +95,15 @@ async function emailAbsence(
       to: parent.email!,
       subject: `Absence: ${name} on ${formatSchoolDate(date)}`,
       category: "attendance",
-      text:
-        `Dear ${parent.firstName},\n\n` +
-        `${name} (${student.admissionNo}, ${classLabel}) was marked absent from school on ${formatSchoolDate(date)}.\n\n` +
-        "If you have already told the school about this, please ignore this message. " +
-        "Otherwise, please contact the school office as soon as possible." +
-        emailFooter,
+      content: {
+        greeting: `Dear ${parent.firstName},`,
+        paragraphs: [
+          `${name} (${student.admissionNo}, ${classLabel}) was marked absent from school on ${formatSchoolDate(date)}.`,
+          "If you have already told the school about this, please ignore this message. " +
+            "Otherwise, please contact the school office as soon as possible.",
+        ],
+        button: { label: "See her attendance", path: "/portal/my-attendance" },
+      },
     });
   }
   return parents.length > 0;

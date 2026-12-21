@@ -15,6 +15,8 @@ export type Announcement = {
   emailedCount: number;
   emailedAt?: string;
   createdAt: string;
+  // Only on the manage list, for announcements that were emailed: how far the mailing has got.
+  emailProgress?: { waiting: number; sent: number; failed: number; bounced: number };
 };
 
 export type ContactMessage = {
@@ -30,15 +32,33 @@ export type ContactMessage = {
   createdAt: string;
 };
 
+export type EmailStatus = "queued" | "sending" | "sent" | "failed" | "bounced" | "logged";
+
 export type EmailLogEntry = {
   _id: string;
   to: string;
   subject: string;
   category: string;
-  status: "sent" | "logged" | "failed";
+  status: EmailStatus;
   error?: string;
+  attempts?: number;
+  nextAttemptAt?: string;
+  sentAt?: string;
+  bouncedAt?: string;
   createdAt: string;
+  // Only when one email is opened
+  text?: string;
+  html?: string;
 };
+
+export type EmailQueueInfo = {
+  mode: "live" | "development";
+  waiting: number;
+  sentLastHour: number;
+  maxPerHour: number;
+};
+
+export type BounceCheckInfo = { enabled: boolean; lastRunAt?: string; lastError?: string; lastFound?: number };
 
 export type SchoolClass = {
   id: string;

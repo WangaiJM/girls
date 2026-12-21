@@ -45,6 +45,8 @@ const updateUserSchema = z.object({
   role: z.enum(ROLES).optional(),
   position: z.string().trim().optional(),
   isActive: z.boolean().optional(),
+  // The admin has checked the address is right (e.g. the mailbox was only full): clear the bounce warning.
+  clearEmailBounce: z.boolean().optional(),
 });
 
 const resetPasswordSchema = z.object({
@@ -121,7 +123,16 @@ router.patch("/:id", async (req, res) => {
   if (data.lastName !== undefined) user.lastName = data.lastName;
   if (data.role !== undefined) user.role = data.role;
   if (data.isActive !== undefined) user.isActive = data.isActive;
-  if (data.email !== undefined) user.email = data.email || undefined;
+  if (data.email !== undefined) {
+    const email = data.email.toLowerCase() || undefined;
+    // A new address hasn't bounced, so the warning about the old one goes.
+    if (email !== user.email) data.clearEmailBounce = true;
+    user.email = email;
+  }
+  if (data.clearEmailBounce) {
+    user.set("emailBouncedAt", undefined);
+    user.set("emailBounceReason", undefined);
+  }
   if (data.admissionNo !== undefined) user.admissionNo = data.admissionNo || undefined;
   if (data.phone !== undefined) user.phone = data.phone || undefined;
   if (data.position !== undefined) user.position = data.position || undefined;

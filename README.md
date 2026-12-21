@@ -26,15 +26,30 @@ Donor support helps the school provide learning opportunities and assistance to 
 
 ## About This Website
 
-This responsive school website is built with React, TypeScript, Vite, and SCSS. It includes information about the school, admissions, programmes, facilities, donations, contacts, and a photo gallery.
+This repository holds two things:
 
-> **Project plan:** the background, decisions and phase-by-phase roadmap for the school management system are in [docs/README.md](docs/README.md).
+- **The public school website:** information about the school, admissions, programmes, facilities, donations, contacts, upcoming events and a photo gallery. Admins can edit most pages from the portal, without changing code.
+- **The school portal** at `/portal`, where admins, staff, students and parents log in. Each role sees what is relevant to it:
+  - users and roles
+  - announcements and email
+  - classes and student records
+  - results and report cards
+  - year-end promotion
+  - timetable and attendance
+  - school calendar and to-do list
+  - fees, with M-Pesa payments
+  - website page editing
+
+The website and portal are built with React, TypeScript, Vite and SCSS. The API is built with Node.js, Express and MongoDB.
+
+> **Project plan:** the background, decisions, and what each phase includes are in [docs/README.md](docs/README.md).
 
 ### Project structure
 
 ```
-frontend/   React + TypeScript + Vite public website (and, soon, the staff/student/parent portal)
-backend/    Express + MongoDB API for school management (in progress)
+frontend/   React + TypeScript + Vite: the public website and the portal (/login, /portal)
+backend/    Express + TypeScript + MongoDB: the API used by the portal and the website
+docs/       project plan
 ```
 
 ### Run locally
@@ -72,6 +87,11 @@ With both `frontend` and `backend` running, open `http://localhost:5173/login` a
 
 Useful backend commands: `npm run typecheck`, `npm run build` (compiles to `dist/`), `npm start` (runs the compiled build).
 
+In development the backend needs no outside services:
+- **Email:** with `SMTP_HOST` left empty, emails are printed in the backend terminal instead of being sent. Every email still appears in the portal's Email Log.
+- **M-Pesa:** runs in a test mode (`MPESA_ENV=simulate`, the default in development) that makes no calls to Safaricom. Payment prompts succeed after a few seconds, and the bursar can fake a paybill payment.
+- **Safaricom's Daraja API:** using its sandbox or the school's real paybill needs Daraja keys and an HTTPS address for the API. The settings are listed in `.env.example`.
+
 ### Contact form
 
 The Contact page checks entries in the browser and sends them to the school's backend (`/api/contact`). Each message is saved, emailed to the school office, and the sender gets an automatic reply. Admins read and answer messages in the portal under **Website Messages**. Never add passwords, private credentials, student records or other confidential information to this public repository.
@@ -80,6 +100,8 @@ The Contact page checks entries in the browser and sends them to the school's ba
 
 Run `npm run build` inside `frontend/`, then upload the contents of the generated `frontend/dist` directory to the hosting account’s website document root.
 
-The website now needs the backend for the contact form, login and announcements. Host the backend before uploading a new website build; otherwise the contact form shows "The school server is not responding".
+The website now needs the backend for several features: the contact form, login and the portal, announcements, upcoming events, edited page content and uploaded pictures. Host the backend before uploading a new website build; otherwise, the contact form shows "The school server is not responding". Pages fall back to their original text when the backend can't be reached.
+
+M-Pesa payments need the backend on HTTPS, because Safaricom sends payment results to it.
 
 > **Image assets:** Large school photos under `frontend/src/assets/images/` are excluded by `.gitignore` to keep Git pushes small. Keep the local assets available when building, or arrange separate image hosting before building from a fresh clone.

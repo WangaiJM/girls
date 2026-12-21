@@ -73,6 +73,7 @@ girls/
 │   │   ├── config/           .env settings, database connection
 │   │   ├── middleware/       requireAuth, requireRole, error handling
 │   │   ├── modules/<feature>/  model + routes for each feature
+│   │   ├── services/         email sending (mailer)
 │   │   └── utils/
 │   └── scripts/              one-off tasks (e.g. create first admin)
 └── docs/README.md            this file
@@ -285,7 +286,7 @@ _Built before Phase 8, by choice: the website comes first, then a UI pass, then 
 ---
 
 ### ✅ UI pass: portal look and dashboard
-_Built on the `ui-pass-dashboard` branch._
+_Built after Phase 9, before Phase 8._
 - New portal frame: a white rounded panel on a tinted page, a side menu with the school logo, icons and the current page as a pink pill, and a top row with search (pages, and students for staff), a notification bell (unread website messages for admins) and the user.
 - On phones and tablets the menu slides in from the left.
 - New dashboard (`GET /api/dashboard/stats`, read-only): four summary tiles, a bar chart (students per class, or a daughter's latest results by subject), an attendance ring (today's registers, or her attendance this year), the latest marks, quick links, and a side column with a month calendar, upcoming events and the notice board.
@@ -326,3 +327,5 @@ cd frontend
 npm install
 npm run dev          # http://localhost:5173, portal login at /login
 ```
+
+In development, emails are printed in the backend terminal and M-Pesa runs in its test mode (simulate). Neither needs outside accounts.

@@ -118,7 +118,7 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 **Email**
 - `backend/src/services/mailer.ts` sends through the school's SMTP mailbox (settings `SMTP_*` in `backend/.env`).
 - With `SMTP_HOST` empty (development), emails are printed in the backend terminal instead of being sent.
-- Every email is recorded in the **Email Log** (admin page): sent, failed (with the error), or not sent (development).
+- Every email is recorded in the **Email Log** (super admin page): sent, failed (with the error), or not sent (development).
 - _Since improved: emails now go through a queue, with HTML templates and bounce checks (see **Email ready for going live** below)._
 
 **Contact form**
@@ -310,7 +310,9 @@ _Built after Phase 8, so email works well before the portal goes live._
 
 **Delivery checks**
 - Every 15 minutes the server reads the noreply mailbox for **bounce reports** ("could not deliver"). The bounced email is marked in the Email Log, and the person's address is flagged on the Users page so an admin can correct it. Changing the address, or "Address is right", clears the flag.
-- The **Email Log** shows what is waiting, how many were sent in the last hour, when the bounce check last ran, failed and bounced emails with the reason, and a preview of each email. Admins can send a failed email again, and **Send test email** checks the mailbox settings straight away.
+- The **Email Log** has tiles for what is waiting, how many were sent in the last hour (against the limit), and failed and bounced emails in the last 7 days, plus when the bounce check last ran.
+- A mailing (e.g. an announcement emailed to every parent) is **one row** with its counts ("36 sent · 3 failed"), which opens to list each email. Status tabs with counts, a search by address or subject, a type filter and dates help find an email; older rows load 50 at a time.
+- Clicking an email opens it in a **side panel**: its details, the full error for a failed or bounced one, the email as sent (or its plain text), and **Send again** for a failed one. **Send test email** checks the mailbox settings straight away.
 - **Manage Announcements** shows each mailing's progress: how many are waiting, failed or bounced.
 - In development (no `SMTP_HOST`), emails are still printed in the backend terminal and nothing is sent.
 

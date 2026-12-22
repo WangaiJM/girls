@@ -1,60 +1,104 @@
-// Admin: the emails the system sent or is about to send (the email log is also the outbox).
-// Shows the queue (big mailings go out over a few hours, within the mailbox's hourly limit),
-// failed and bounced emails, a preview of each email, and a "Send test email" button.
-import { useEffect, useState } from "react";
+// Super admin: the emails the system sent or is about to send (the email log is also the outbox).
+// Tiles show the queue (big mailings go out over a few hours, within the mailbox's hourly limit) and
+// recent failures; a bulk mailing is one row that opens to list its emails; any email opens in a side panel.
+import { Fragment, useEffect, useState, type FormEvent } from "react";
 import { api } from "../../api/client";
-import type { BounceCheckInfo, EmailLogEntry, EmailQueueInfo, EmailStatus } from "../../api/types";
+import type { EmailLogEntry, EmailLogRow, EmailLogSummary, EmailMailingRow } from "../../api/types";
 import { formatDateTime } from "../../utils/date";
+import EmailViewer from "./EmailViewer";
+import {
+  categoryNames,
+  emailLogQuery,
+  emptyFilters,
+  mailingCountParts,
+  shortWhen,
+  statusNames,
+  statusTabs,
+  type EmailFilters,
+} from "./emailLogOptions";
 
-const categoryNames: Record<string, string> = {
-  "contact-office": "Contact form → office",
-  "contact-autoreply": "Contact form auto-reply",
-  announcement: "Announcement",
-  attendance: "Absence",
-  fees: "Fee receipt",
-  test: "Test email",
-};
-
-const statusNames: Record<EmailStatus, string> = {
-  queued: "Waiting",
-  sending: "Sending",
-  sent: "Sent",
-  failed: "Failed",
-  bounced: "Bounced",
-  logged: "Not sent (development mode)",
-};
-
-type LogResponse = { emails: EmailLogEntry[]; queue: EmailQueueInfo; bounceCheck: BounceCheckInfo };
+type LogResponse = { rows: EmailLogRow[]; hasMore: boolean; next?: string; summary: EmailLogSummary };
+type MailingEmails = { emails: EmailLogEntry[]; matching: number };
 
 const errorText = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
 
 const EmailLog = () => {
-  const [data, setData] = useState<LogResponse | null>(null);
-  const [status, setStatus] = useState("");
+  const [filters, setFilters] = useState<EmailFilters>(emptyFilters);
+  const [rows, setRows] = useState<EmailLogRow[]>([]);
+  const [next, setNext] = useState<string | undefined>();
+  const [summary, setSummary] = useState<EmailLogSummary | null>(null);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [testing, setTesting] = useState(false);
-  const [opened, setOpened] = useState<EmailLogEntry | null>(null);
+  const [openedId, setOpenedId] = useState<string | null>(null);
+  // The mailings opened in the list, with their emails once loaded (null while loading).
+  const [mailings, setMailings] = useState<Record<string, MailingEmails | null>>({});
 
-  const load = async (statusFilter: string) => {
+  // Load the newest rows once when the page opens.
+  useEffect(() => {
+    api<LogResponse>(emailLogQuery("/email-log", emptyFilters))
+      .then((data) => {
+        setRows(data.rows);
+        setNext(data.next);
+        setSummary(data.summary);
+      })
+      .catch((err) => setError(errorText(err, "Could not load the email log.")))
+      .finally(() => setLoading(false));
+  }, []);
+
+  // more: add the next 50 below the ones shown; otherwise start again with these filters.
+  const load = async (useFilters: EmailFilters, more = false) => {
+    setLoading(true);
     try {
-      setData(await api<LogResponse>(`/email-log${statusFilter ? `?status=${statusFilter}` : ""}`));
+      const data = await api<LogResponse>(emailLogQuery("/email-log", useFilters, more ? next : undefined));
+      setRows(more ? [...rows, ...data.rows] : data.rows);
+      setNext(data.next);
+      setSummary(data.summary);
+      if (!more) setMailings({});
       setError("");
     } catch (err) {
       setError(errorText(err, "Could not load the email log."));
     }
+    setLoading(false);
   };
 
-  // Load the list once when the page opens.
-  useEffect(() => {
-    api<LogResponse>("/email-log")
-      .then(setData)
-      .catch((err) => setError(errorText(err, "Could not load the email log.")));
-  }, []);
+  // Tabs and the type list apply at once; the search box and dates when "Show" is pressed.
+  const applyNow = (field: keyof EmailFilters, value: string) => {
+    const changed = { ...filters, [field]: value };
+    setFilters(changed);
+    load(changed);
+  };
+  const search = (event: FormEvent) => {
+    event.preventDefault();
+    load(filters);
+  };
+  const clearFilters = () => {
+    setFilters(emptyFilters);
+    load(emptyFilters);
+  };
+  const filtered = filters.category || filters.q.trim() || filters.from || filters.to;
 
-  const changeStatus = (value: string) => {
-    setStatus(value);
-    load(value);
+  const toggleMailing = async (row: EmailMailingRow) => {
+    if (row.batch in mailings) {
+      const rest = { ...mailings };
+      delete rest[row.batch];
+      setMailings(rest);
+      return;
+    }
+    setMailings((current) => ({ ...current, [row.batch]: null }));
+    try {
+      // Inside a mailing, the status tab and the search still apply.
+      const path = emailLogQuery(`/email-log/mailings/${encodeURIComponent(row.batch)}`, {
+        ...emptyFilters,
+        status: filters.status,
+        q: filters.q,
+      });
+      const data = await api<MailingEmails>(path);
+      setMailings((current) => ({ ...current, [row.batch]: data }));
+    } catch (err) {
+      setError(errorText(err, "Could not open the mailing."));
+    }
   };
 
   const sendTest = async () => {
@@ -68,159 +112,280 @@ const EmailLog = () => {
       setError(errorText(err, "Could not send the test email."));
     }
     setTesting(false);
-    load(status);
+    load(filters);
   };
 
-  const retry = async (email: EmailLogEntry) => {
-    setMessage("");
-    setError("");
-    try {
-      await api(`/email-log/${email._id}/retry`, { method: "POST" });
-      setMessage(`The email to ${email.to} is back in the queue.`);
-      load(status);
-    } catch (err) {
-      setError(errorText(err, "Could not send the email again."));
-    }
-  };
+  const live = summary?.mode === "live";
+  const counts = summary?.statusCounts ?? {};
+  const tabCount = (value: string) =>
+    value === ""
+      ? Object.values(counts).reduce((sum, n) => sum + (n ?? 0), 0)
+      : value === "queued"
+        ? (counts.queued ?? 0) + (counts.sending ?? 0)
+        : (counts[value as keyof typeof counts] ?? 0);
+  // "Not sent" only matters in development mode, or if such emails exist.
+  const tabs = statusTabs.filter((t) => t.value !== "logged" || !live || tabCount("logged") > 0);
+  const bounceCheck = summary?.bounceCheck;
 
-  const open = async (email: EmailLogEntry) => {
-    setError("");
-    try {
-      const result = await api<{ email: EmailLogEntry }>(`/email-log/${email._id}`);
-      setOpened(result.email);
-    } catch (err) {
-      setError(errorText(err, "Could not open the email."));
-    }
-  };
-
-  const queue = data?.queue;
-  const bounceCheck = data?.bounceCheck;
+  // One email as a table row (also used for the emails inside an opened mailing).
+  const emailRow = (email: EmailLogEntry, inMailing = false) => (
+    <tr
+      key={email._id}
+      className={`email-log__row${inMailing ? " email-log__row--inner" : ""}${openedId === email._id ? " is-selected" : ""}`}
+      onClick={() => setOpenedId(email._id)}
+    >
+      <td className="email-log__when">{shortWhen(email.createdAt)}</td>
+      <td className="email-log__to">{email.to}</td>
+      <td>
+        <button type="button" className="email-log__open" onClick={() => setOpenedId(email._id)}>
+          {inMailing ? (
+            <span className="portal-muted">View email</span>
+          ) : (
+            <>
+              {email.subject}
+              <small>{categoryNames[email.category] ?? email.category}</small>
+            </>
+          )}
+          <span className="email-log__to-small">{email.to}</span>
+        </button>
+      </td>
+      <td>
+        <span className={`portal-status portal-status--${email.status}`} title={email.error}>
+          {statusNames[email.status]}
+        </span>
+      </td>
+    </tr>
+  );
 
   return (
-    <div>
-      <h2>Email Log</h2>
-      <p className="portal-muted">Emails sent by the system, newest first, and those waiting to go out.</p>
-
-      {queue && (
-        <div className="portal-card email-summary">
-          <div>
-            <h3>Sending</h3>
-            {queue.mode === "development" ? (
-              <p>Development mode: emails are printed in the backend terminal, not sent.</p>
-            ) : (
-              <p>
-                {queue.waiting > 0 ? <strong>{queue.waiting} waiting to be sent. </strong> : "Nothing waiting. "}
-                Sent in the last hour: {queue.sentLastHour} of {queue.maxPerHour} allowed.
-                {queue.waiting > 0 && queue.sentLastHour >= queue.maxPerHour && " The rest go out as the hour moves on."}
-              </p>
-            )}
-          </div>
-          <div>
-            <h3>Bounce check</h3>
-            {!bounceCheck?.enabled ? (
-              <p>Off (no IMAP settings). Bounced emails aren't picked up.</p>
-            ) : !bounceCheck.lastRunAt ? (
-              <p>On. The first check runs a minute after the server starts, then every 15 minutes.</p>
-            ) : bounceCheck.lastError ? (
-              <p className="portal-error">
-                Last check {formatDateTime(bounceCheck.lastRunAt)} failed: {bounceCheck.lastError}
-              </p>
-            ) : (
-              <p>
-                Last checked {formatDateTime(bounceCheck.lastRunAt)}
-                {bounceCheck.lastFound ? `, found ${bounceCheck.lastFound} bounced.` : ", nothing new."}
-              </p>
-            )}
-          </div>
-          <div>
-            <button type="button" className="portal-button" onClick={sendTest} disabled={testing}>
-              {testing ? "Sending…" : "Send test email"}
-            </button>
-            <p className="portal-muted">Sends one email to your own address straight away.</p>
-          </div>
+    <div className="email-log">
+      <div className="portal-heading">
+        <div className="email-log__title">
+          <h2>Email Log</h2>
+          {summary && (
+            <span className={`email-log__mode email-log__mode--${summary.mode}`}>
+              {live ? "Sending live" : "Development mode: emails are not sent"}
+            </span>
+          )}
         </div>
+        <button type="button" className="portal-button" onClick={sendTest} disabled={testing}>
+          {testing ? "Sending…" : "Send test email"}
+        </button>
+      </div>
+      <p className="portal-muted">
+        Every email the system sends, newest first. A mailing to many people is one row: open it to see each email.
+        The test email goes to your own address straight away.
+      </p>
+
+      {summary && (
+        <>
+          <div className="dash-tiles email-log__tiles">
+            <div className="dash-tile dash-tile--lavender">
+              <span className="dash-tile__label">Waiting</span>
+              <span className="dash-tile__value">{summary.waiting}</span>
+              <span className="dash-tile__note">
+                {summary.waiting > 0 && summary.sentLastHour >= summary.maxPerHour
+                  ? "The rest go out as the hour moves on"
+                  : "In the queue to be sent"}
+              </span>
+            </div>
+            <div className="dash-tile dash-tile--blue">
+              <span className="dash-tile__label">Sent this hour</span>
+              <span className="dash-tile__value">{summary.sentLastHour}</span>
+              <span className="dash-tile__note">of {summary.maxPerHour} allowed</span>
+            </div>
+            <div className="dash-tile dash-tile--pink">
+              <span className="dash-tile__label">Failed</span>
+              <span className="dash-tile__value">{summary.failedWeek}</span>
+              <span className="dash-tile__note">in the last 7 days</span>
+            </div>
+            <div className="dash-tile dash-tile--peach">
+              <span className="dash-tile__label">Bounced</span>
+              <span className="dash-tile__value">{summary.bouncedWeek}</span>
+              <span className="dash-tile__note">in the last 7 days</span>
+            </div>
+          </div>
+          <p className={`email-log__bounce ${bounceCheck?.lastError ? "portal-error" : "portal-muted"}`}>
+            Bounce check:{" "}
+            {!bounceCheck?.enabled
+              ? "off (no IMAP settings), so bounced emails aren't picked up."
+              : !bounceCheck.lastRunAt
+                ? "on. The first check runs a minute after the server starts, then every 15 minutes."
+                : bounceCheck.lastError
+                  ? `the last check (${formatDateTime(bounceCheck.lastRunAt)}) failed: ${bounceCheck.lastError}`
+                  : `last checked ${formatDateTime(bounceCheck.lastRunAt)}, ${
+                      bounceCheck.lastFound ? `found ${bounceCheck.lastFound} bounced.` : "nothing new."
+                    }`}
+          </p>
+        </>
       )}
 
-      <div className="portal-toolbar">
-        <select value={status} onChange={(e) => changeStatus(e.target.value)} aria-label="Filter by status">
-          <option value="">All</option>
-          <option value="queued">Waiting</option>
-          <option value="sent">Sent</option>
-          <option value="failed">Failed</option>
-          <option value="bounced">Bounced</option>
-          <option value="logged">Not sent (development mode)</option>
-        </select>
+      <div className="dash-tabs dash-tabs--pills" role="tablist" aria-label="Status">
+        {tabs.map((t) => (
+          <button
+            key={t.value}
+            type="button"
+            role="tab"
+            aria-selected={filters.status === t.value}
+            className={filters.status === t.value ? "is-active" : undefined}
+            onClick={() => applyNow("status", t.value)}
+          >
+            {t.label}
+            {summary && <small>{tabCount(t.value)}</small>}
+          </button>
+        ))}
       </div>
+
+      <form className="portal-toolbar" onSubmit={search}>
+        <input
+          type="search"
+          placeholder="Address or subject"
+          value={filters.q}
+          onChange={(e) => setFilters({ ...filters, q: e.target.value })}
+          aria-label="Search address or subject"
+        />
+        <select value={filters.category} onChange={(e) => applyNow("category", e.target.value)} aria-label="Type">
+          <option value="">All types</option>
+          {Object.entries(categoryNames).map(([value, label]) => (
+            <option key={value} value={value}>{label}</option>
+          ))}
+        </select>
+        <label className="fee-date-label">
+          From
+          <input
+            type="date"
+            value={filters.from}
+            max={filters.to || undefined}
+            onChange={(e) => setFilters({ ...filters, from: e.target.value })}
+          />
+        </label>
+        <label className="fee-date-label">
+          To
+          <input
+            type="date"
+            value={filters.to}
+            min={filters.from || undefined}
+            onChange={(e) => setFilters({ ...filters, to: e.target.value })}
+          />
+        </label>
+        <button className="portal-button portal-button--light" type="submit">Show</button>
+        {filtered && (
+          <button className="link-button" type="button" onClick={clearFilters}>Clear</button>
+        )}
+      </form>
 
       {message && <p className="portal-success">{message}</p>}
       {error && <p className="portal-error" role="alert">{error}</p>}
 
-      {opened && (
-        <div className="portal-card email-preview">
-          <div className="portal-heading">
-            <div>
-              <h3>{opened.subject}</h3>
-              <p className="portal-muted">
-                To {opened.to} · {formatDateTime(opened.createdAt)}
-              </p>
-            </div>
-            <button type="button" className="portal-button portal-button--light" onClick={() => setOpened(null)}>
-              Close
-            </button>
-          </div>
-          {opened.html ? (
-            // sandbox="" blocks scripts and forms; the HTML is built by the server with everything escaped.
-            <iframe className="email-preview__frame" title="Email preview" sandbox="" srcDoc={opened.html} />
-          ) : opened.text ? (
-            <pre className="email-preview__text">{opened.text}</pre>
-          ) : (
-            <p className="portal-muted">This email is from before emails were kept in the log.</p>
-          )}
-        </div>
-      )}
-
-      {!data ? (
-        !error && <p className="portal-muted">Loading…</p>
-      ) : data.emails.length === 0 ? (
-        <p className="portal-muted">No emails{status ? " with this status" : " yet"}.</p>
+      {rows.length === 0 ? (
+        <p className="portal-muted">
+          {loading ? "Loading…" : filtered || filters.status ? "No emails match." : "No emails yet."}
+        </p>
       ) : (
         <div className="portal-table-wrap">
-          <table className="portal-table">
+          <table className="portal-table email-log__table">
             <thead>
               <tr>
                 <th>When</th>
-                <th>To</th>
+                <th className="email-log__to">To</th>
                 <th>Subject</th>
-                <th>Type</th>
                 <th>Status</th>
-                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              {data.emails.map((email) => (
-                <tr key={email._id} className={opened?._id === email._id ? "is-selected" : undefined}>
-                  <td>{formatDateTime(email.createdAt)}</td>
-                  <td>{email.to}</td>
-                  <td>{email.subject}</td>
-                  <td>{categoryNames[email.category] ?? email.category}</td>
-                  <td>
-                    <span className={`portal-status portal-status--${email.status}`}>{statusNames[email.status]}</span>
-                    {email.status === "queued" && email.attempts ? (
-                      <small> next try {formatDateTime(email.nextAttemptAt)}</small>
-                    ) : null}
-                    {email.error && <small className="portal-error"> {email.error}</small>}
-                  </td>
-                  <td className="portal-table__actions">
-                    <button type="button" onClick={() => open(email)}>View</button>
-                    {email.status === "failed" && queue?.mode === "live" && (
-                      <button type="button" onClick={() => retry(email)}>Send again</button>
-                    )}
-                  </td>
-                </tr>
-              ))}
+              {rows.map((row) => {
+                if (row.kind === "email") return emailRow(row);
+                const opened = row.batch in mailings;
+                const inside = mailings[row.batch];
+                return (
+                  <Fragment key={row.key}>
+                    <tr
+                      className={`email-log__row email-log__row--mailing${opened ? " is-open" : ""}`}
+                      onClick={() => toggleMailing(row)}
+                    >
+                      <td className="email-log__when">{shortWhen(row.lastAt)}</td>
+                      <td className="email-log__to">
+                        {row.total} {row.total === 1 ? "person" : "people"}
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          className="email-log__open"
+                          aria-expanded={opened}
+                          onClick={(event) => {
+                            event.stopPropagation(); // the row's own click would toggle it back
+                            toggleMailing(row);
+                          }}
+                        >
+                          <span className="email-log__arrow" aria-hidden="true">{opened ? "▾" : "▸"}</span>
+                          {row.subject}
+                          <small>
+                            Mailing · {categoryNames[row.category] ?? row.category} · {row.total}{" "}
+                            {row.total === 1 ? "email" : "emails"}
+                            {row.matching < row.total && `, ${row.matching} match`}
+                          </small>
+                        </button>
+                      </td>
+                      <td>
+                        <span className="email-log__counts">
+                          {mailingCountParts(row.counts).map((part) => (
+                            <span key={part.status} className={`portal-status portal-status--${part.status}`}>
+                              {part.text}
+                            </span>
+                          ))}
+                        </span>
+                      </td>
+                    </tr>
+                    {opened &&
+                      (!inside ? (
+                        <tr className="email-log__row--inner">
+                          <td colSpan={4} className="portal-muted">Loading…</td>
+                        </tr>
+                      ) : (
+                        <>
+                          {inside.emails.map((email) => emailRow(email, true))}
+                          {inside.matching > inside.emails.length && (
+                            <tr className="email-log__row--inner">
+                              <td colSpan={4} className="portal-muted">
+                                Showing the newest {inside.emails.length} of {inside.matching}. Search for an address to
+                                find one.
+                              </td>
+                            </tr>
+                          )}
+                        </>
+                      ))}
+                  </Fragment>
+                );
+              })}
             </tbody>
           </table>
         </div>
+      )}
+
+      {next && (
+        <p>
+          <button
+            className="portal-button portal-button--light"
+            type="button"
+            onClick={() => load(filters, true)}
+            disabled={loading}
+          >
+            {loading ? "Loading…" : "Show older"}
+          </button>
+        </p>
+      )}
+
+      {openedId && (
+        <EmailViewer
+          key={openedId}
+          id={openedId}
+          live={live}
+          onClose={() => setOpenedId(null)}
+          onRetried={(text) => {
+            setMessage(text);
+            load(filters);
+          }}
+        />
       )}
     </div>
   );

@@ -2719,35 +2719,275 @@
 
 // ---- Email log ----
 
-.email-summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
-  gap: 1.5rem 2.5rem;
-  align-items: start;
+.email-log__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.2rem;
 
-  p {
+  h2 {
     margin: 0;
-  }
-
-  button + p {
-    margin-top: 0.6rem;
-    font-size: 1.3rem;
   }
 }
 
-.email-preview__frame {
+// "Sending live" or "Development mode" next to the heading.
+.email-log__mode {
+  border-radius: 999px;
+  padding: 0.3rem 1.2rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.email-log__mode--live {
+  background: #e3f4e5;
+  color: #1b5e20;
+}
+
+.email-log__mode--development {
+  background: #fff4dc;
+  color: #8a5a00;
+}
+
+.email-log__tiles {
+  margin-bottom: 0.8rem;
+}
+
+.email-log__bounce {
+  margin: 0 0 1.8rem;
+  font-size: 1.3rem;
+}
+
+.email-log__table {
+  td {
+    vertical-align: middle;
+  }
+}
+
+.email-log__row {
+  cursor: pointer;
+
+  &:hover td {
+    background: var(--surface-hover);
+  }
+}
+
+.email-log__when {
+  white-space: nowrap;
+  color: var(--portal-grey);
+  font-size: 1.3rem;
+}
+
+// Addresses stay on one line on wide screens (breaking one mid-word is hard to read).
+.email-log__to {
+  white-space: nowrap;
+}
+
+// The subject cell is a button, so keyboard users can open the row too.
+.email-log__open {
   display: block;
   width: 100%;
-  height: 60rem;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  small {
+    display: block;
+    color: var(--portal-grey);
+    font-size: 1.2rem;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+}
+
+// Shown under the subject only on phones, where the To column is hidden.
+.email-log__to-small {
+  display: none;
+  color: var(--portal-grey);
+  font-size: 1.2rem;
+  word-break: break-word;
+}
+
+.email-log__arrow {
+  display: inline-block;
+  width: 1.6rem;
+  color: var(--primary-color);
+}
+
+.email-log__row--mailing td {
+  font-weight: 600;
+
+  small,
+  .portal-status {
+    font-weight: normal;
+  }
+}
+
+.email-log__row--mailing.is-open td {
+  background: var(--surface-muted);
+}
+
+// A mailing's emails, indented under it.
+.email-log__row--inner td {
+  background: #fdfbfd;
+  font-size: 1.35rem;
+}
+
+.email-log__row--inner td:first-child {
+  padding-left: 3.2rem;
+}
+
+.email-log__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+// The side panel that shows one email.
+.email-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: flex-end;
+  background: rgb(20 16 40 / 45%);
+}
+
+.email-viewer__panel {
+  width: min(72rem, 100%);
+  height: 100%;
+  overflow-y: auto;
+  padding: 2rem 2.4rem 3rem;
+  background: #fff;
+  box-shadow: -0.4rem 0 2.4rem rgb(0 0 0 / 15%);
+}
+
+.email-viewer__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.6rem;
+  margin-bottom: 1.6rem;
+
+  h3 {
+    margin: 0;
+    word-break: break-word;
+  }
+}
+
+.email-viewer__close {
+  flex: none;
+  width: 3.6rem;
+  height: 3.6rem;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface-muted);
+  font-size: 2.4rem;
+  line-height: 1;
+  color: var(--portal-grey);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--surface-hover);
+    color: var(--primary-color);
+  }
+}
+
+.email-viewer__details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.6rem 1.6rem;
+  margin: 0 0 1.6rem;
+
+  dt {
+    color: var(--portal-grey);
+  }
+
+  dd {
+    margin: 0;
+    word-break: break-word;
+  }
+}
+
+.email-viewer__error {
+  margin-bottom: 1.6rem;
+  padding: 1.2rem 1.4rem;
+  border-left: 4px solid #b00020;
+  border-radius: 6px;
+  background: #fde7ea;
+  color: #7a0016;
+
+  p {
+    margin: 0.4rem 0 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+}
+
+.email-viewer__frame {
+  display: block;
+  width: 100%;
+  height: max(40rem, 65vh);
   border: 1px solid var(--line-color);
   border-radius: 8px;
   background: #fff;
 }
 
-.email-preview__text {
-  white-space: pre-wrap;
-  font-family: inherit;
+.email-viewer__text {
   margin: 0;
+  padding: 1.4rem;
+  border: 1px solid var(--line-color);
+  border-radius: 8px;
+  background: var(--surface-muted);
+  font-family: inherit;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (max-width: 900px) {
+  .email-log .dash-tile__value {
+    font-size: 2.2rem;
+  }
+
+  .email-log__to {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 600px) {
+  // No room for the To column: the address moves under the subject.
+  .email-log__table .email-log__to {
+    display: none;
+  }
+
+  .email-log__to-small {
+    display: block;
+  }
+
+  .email-log__row--inner td:first-child {
+    padding-left: 1.6rem;
+  }
+
+  .email-viewer__panel {
+    padding: 1.6rem;
+  }
+
+  .email-viewer__details {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+
+    dd {
+      margin-bottom: 0.6rem;
+    }
+  }
 }
 
 // "Email bounced" warning under an address on the Users page.

@@ -2,7 +2,7 @@
 
 This document explains **why** the school website is being extended with a backend, **what** has been decided, and **how** the work is broken into phases. Update it at the end of every phase.
 
-_Last updated: 22 December 2026 · Current status: fees with M-Pesa (test mode) built; email made ready for going live; announcements have formatting and attachments. Next: connect the school's mailbox, try M-Pesa on the Daraja sandbox, then the school's paybill_
+_Last updated: 22 December 2026 · Current status: fees with M-Pesa (test mode) built; email made ready for going live; announcements have formatting and attachments; the Gallery is managed in the portal. Next: connect the school's mailbox, try M-Pesa on the Daraja sandbox, then the school's paybill_
 
 ---
 
@@ -63,7 +63,8 @@ girls/
 ├── frontend/                 React website + portal
 │   └── src/
 │       ├── pages/            public pages (Home, About, …)
-│       ├── components/       Header, Nav, Footer, …
+│       ├── components/       Header, Nav, Footer, News, Lightbox, …
+│       ├── utils/            dates, file links, announcement formatting
 │       ├── api/client.ts     one helper for calling the backend
 │       ├── auth/             logged-in user state (AuthProvider, useAuth)
 │       ├── siteContent/      editable page content: each page's fields and original text
@@ -73,9 +74,9 @@ girls/
 │   │   ├── config/           .env settings, database connection
 │   │   ├── middleware/       requireAuth, requireRole, error handling
 │   │   ├── modules/<feature>/  model + routes for each feature
-│   │   ├── services/         email sending (mailer)
+│   │   ├── services/         email: mailer, queue, templates, bounce check
 │   │   └── utils/
-│   └── scripts/              one-off tasks (e.g. create first admin)
+│   └── scripts/              one-off tasks (first admin, demo data, gallery import, M-Pesa setup)
 └── docs/README.md            this file
 ```
 
@@ -118,6 +119,7 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 - `backend/src/services/mailer.ts` sends through the school's SMTP mailbox (settings `SMTP_*` in `backend/.env`).
 - With `SMTP_HOST` empty (development), emails are printed in the backend terminal instead of being sent.
 - Every email is recorded in the **Email Log** (admin page): sent, failed (with the error), or not sent (development).
+- _Since improved: emails now go through a queue, with HTML templates and bounce checks (see **Email ready for going live** below)._
 
 **Contact form**
 - `POST /api/contact` saves each message, emails the office (`SCHOOL_OFFICE_EMAIL`, "Reply" goes to the sender) and sends the visitor an automatic confirmation.
@@ -271,7 +273,7 @@ _Built after Phase 9 and the UI pass. M-Pesa was added next (8b) and runs in tes
 _Built before Phase 8, by choice: the website comes first, then a UI pass, then fees._
 
 **Website pages** (`/api/site`)
-- Admins edit the public pages from the portal (**Website → Website Pages**): Home, About Us, Admission, Programmes, Facilities, Donate, Contact Us, and the header and footer shown on every page. The **Gallery** is not editable yet; that is still to be decided.
+- Admins edit the public pages from the portal (**Website → Website Pages**): Home, About Us, Admission, Programmes, Facilities, Donate, Contact Us, the Gallery's heading, and the header and footer shown on every page. The Gallery's albums and photos have their own pages (see Gallery below).
 - Each page's editor follows the page from top to bottom: headings, paragraphs, bullet lists, pictures, links, and repeating items such as carousel slides, fee table rows, downloadable forms, programme cards and partners (add, remove and reorder them).
 - The original text stays in the website's code. Only the parts an admin changes are saved, so the site still shows its full content if the server can't be reached, and **Restore original page** puts the original back.
 - **A save goes live straight away.** The version before the last save is kept: **Undo last save** brings it back (pressing it again redoes the save). Changed fields are marked, each with a **Use the original** link.
@@ -323,11 +325,26 @@ _Built after Phase 8, so email works well before the portal goes live._
 - The files are kept in the database, apart from the website's media library. Removing a file from an announcement, or deleting the announcement, deletes the file. An upload from a form that was never saved is deleted after a day.
 - Emails name the attachments and link to the portal instead of carrying the files, so a mailing to every parent stays small.
 
+### ✅ Gallery: albums managed in the portal
+**On the website**
+- The Gallery lists **albums** (e.g. "Sports Day 2026"), newest first, each with a cover photo, its date and number of photos. Opening an album shows its photos as a grid.
+- Selecting a photo opens a **viewer** over the page: the photo large with its caption, Previous / Next, the arrow keys, swiping on phones, and Esc to close.
+- The grids load small copies (about 40 KB each); the full photo (at most 1600 pixels wide) loads only when opened. The old Gallery loaded about 45 MB of original photos.
+
+**In the portal** (**Website → Gallery**, admins only)
+- Create an album (title, date of the event, description). It stays a **draft**, hidden from the website, until it is published, so photos can be uploaded and captioned first.
+- Add many photos at once. Each one is shrunk in the browser before upload (a 6 MB phone photo becomes about 250 KB) and a small copy is made for the grids. JPG, PNG and WebP are accepted.
+- Caption photos, move them earlier or later, choose the album's cover (otherwise its first photo), delete photos, publish or hide the album, and delete it with its photos. An album whose last photo is deleted is hidden automatically.
+- The Gallery's heading and introduction are edited under **Website Pages → Gallery**.
+- Photos are stored in the database like the other website pictures, apart from the Media Library.
+- The 15 photos the Gallery showed before were loaded into a first album, "Life at Petal Girls School", with a one-off script.
+
 ## 5. Planned improvements (to revisit)
 
 These are known follow-ups, deliberately left simple for now:
 
 - **Email:** connect the school's real mailbox (settings only, see above). Later: an unsubscribe option for announcement emails, email templates editable in the portal, and SMS for urgent messages.
+- **Gallery:** moving a photo to another album, dragging photos to reorder them, and showing an album's photos on other pages.
 - **Announcements:** pictures inside the text (today they show below it), and formatting in the HTML email (today the email gets plain text).
 - **Student import:** if the school's own spreadsheet uses different column names, add a column-matching step; optionally allow updating existing students from a file. Excel (.xlsx) upload if CSV proves awkward.
 - **Results:** a class broadsheet (all subjects × students) and subject analysis; class teacher and principal remarks on report cards; PDF report cards to email to parents; uploading marks from a spreadsheet.
@@ -336,7 +353,7 @@ These are known follow-ups, deliberately left simple for now:
 - **Timetable:** Saturday lessons (only Monday to Friday today), printing a timetable, and a whole-school view to spot clashes.
 - **Attendance:** taking it per lesson instead of once a day; an email or SMS when an absence is corrected; SMS to parents instead of only email.
 - **Promotion:** report cards for a past year show the student's current class in the header; they could use the class she was in that year (it is in the promotion log).
-- **Website pages:** making the Gallery editable (to be decided); more than one undo step (a version history); a preview before publishing; new page sections or whole new pages (today each page's layout is fixed and only its content changes).
+- **Website pages:** more than one undo step (a version history); a preview before publishing; new page sections or whole new pages (today each page's layout is fixed and only its content changes).
 - **Fees:** M-Pesa extras (a Till / Buy Goods number, Safaricom's transaction status check for disputed payments, refunds); printable receipts and statements; fee reminders to parents with a balance; payment plans; a fees summary on the dashboard; exporting balances to a spreadsheet.
 - **Roles and permissions:** user management is basic today (four roles). Later: finer access for staff by position (e.g. Teacher, Bursar, Principal) and per-feature permissions.
 

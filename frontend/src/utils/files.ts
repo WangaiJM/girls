@@ -10,3 +10,8 @@ export function formatSize(bytes: number) {
 export function announcementFileUrl(id: string) {
   return `${API_BASE}/announcements/files/${id}`;
 }
+
+// A gallery photo, or its small copy for grids.
+export function galleryPhotoUrl(id: string, size: "thumb" | "full" = "full") {
+  return `${API_BASE}/gallery/photos/${id}${size === "thumb" ? "?size=thumb" : ""}`;
+}

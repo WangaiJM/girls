@@ -40,8 +40,8 @@ const SitePages = () => {
         </Link>
       </div>
       <p className="portal-muted">
-        Change the text and pictures on the public website. A saved change is live straight away. The Gallery isn't
-        editable here yet.
+        Change the text and pictures on the public website. A saved change is live straight away. The Gallery's albums
+        and photos are managed under <Link to="/portal/gallery">Gallery</Link>.
       </p>
       {error && <p className="portal-error" role="alert">{error}</p>}
 

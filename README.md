@@ -28,7 +28,7 @@ Donor support helps the school provide learning opportunities and assistance to 
 
 This repository holds two things:
 
-- **The public school website:** information about the school, admissions, programmes, facilities, donations, contacts, upcoming events and a photo gallery. Admins can edit most pages from the portal, without changing code.
+- **The public school website:** information about the school, admissions, programmes, facilities, donations, contacts, upcoming events and a photo gallery in albums. Admins edit the pages and manage the gallery from the portal, without changing code.
 - **The school portal** at `/portal`, where admins, staff, students and parents log in. Each role sees what is relevant to it:
   - users and roles
   - announcements (with formatting, pictures and PDFs) and email
@@ -38,7 +38,7 @@ This repository holds two things:
   - timetable and attendance
   - school calendar and to-do list
   - fees, with M-Pesa payments
-  - website page editing
+  - website page editing and the photo gallery
 
 The website and portal are built with React, TypeScript, Vite and SCSS. The API is built with Node.js, Express and MongoDB.
 
@@ -100,7 +100,7 @@ The Contact page checks entries in the browser and sends them to the school's ba
 
 Run `npm run build` inside `frontend/`, then upload the contents of the generated `frontend/dist` directory to the hosting account’s website document root.
 
-The website now needs the backend for several features: the contact form, login and the portal, announcements, upcoming events, edited page content and uploaded pictures. Host the backend before uploading a new website build; otherwise, the contact form shows "The school server is not responding". Pages fall back to their original text when the backend can't be reached.
+The website now needs the backend for several features: the contact form, login and the portal, announcements, upcoming events, the photo gallery, edited page content and uploaded pictures. Host the backend before uploading a new website build; otherwise, the contact form shows "The school server is not responding". Pages fall back to their original text when the backend can't be reached.
 
 M-Pesa payments need the backend on HTTPS, because Safaricom sends payment results to it.
 

@@ -28,6 +28,25 @@ export type Announcement = {
   emailProgress?: { waiting: number; sent: number; failed: number; bounced: number };
 };
 
+// The website's photo gallery.
+export type GalleryAlbum = {
+  id: string;
+  title: string;
+  description: string;
+  date: string; // "YYYY-MM-DD"
+  published: boolean;
+  photoCount: number;
+  coverId?: string; // the chosen cover, or the first photo
+};
+
+export type GalleryPhoto = {
+  id: string;
+  caption: string;
+  width: number;
+  height: number;
+  size: number;
+};
+
 export type ContactMessage = {
   _id: string;
   firstName: string;

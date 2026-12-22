@@ -111,6 +111,7 @@ const menuSections: MenuSection[] = [
     icon: GlobeIcon,
     links: [
       { to: "/portal/site", label: "Website Pages", roles: ["admin"] },
+      { to: "/portal/gallery", label: "Gallery", roles: ["admin"] },
       { to: "/portal/media", label: "Media Library", roles: ["admin"] },
     ],
   },

@@ -2,7 +2,7 @@ import { Schema, model } from "mongoose";
 
 // The public website pages admins can edit from the portal. "site" holds things shared by
 // every page (header and footer). The Gallery is not here yet; it stays in the code for now.
-export const SITE_PAGES = ["site", "home", "about", "admission", "programmes", "facilities", "donation", "contact"] as const;
+export const SITE_PAGES = ["site", "home", "about", "admission", "programmes", "facilities", "donation", "contact", "gallery"] as const;
 
 // The text and pictures an admin has changed on one page, e.g. { welcomeHeading: "...", slides: [...] }.
 // Only changed fields are stored: the website fills in the rest from the original text in its code,

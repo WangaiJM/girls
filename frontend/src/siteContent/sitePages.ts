@@ -1,10 +1,11 @@
 // Every editable website page, in the order the portal lists them.
-// The Gallery isn't editable yet; it still lives in the code.
+// The Gallery's albums and photos have their own pages (Website → Gallery); only its heading is here.
 import { aboutPage } from "./pages/aboutPage";
 import { admissionPage } from "./pages/admissionPage";
 import { contactPage } from "./pages/contactPage";
 import { donationPage } from "./pages/donationPage";
 import { facilitiesPage } from "./pages/facilitiesPage";
+import { galleryPage } from "./pages/galleryPage";
 import { homePage } from "./pages/homePage";
 import { programmesPage } from "./pages/programmesPage";
 import { sitePage } from "./pages/sitePage";
@@ -16,6 +17,7 @@ export const sitePages = [
   admissionPage,
   programmesPage,
   facilitiesPage,
+  galleryPage,
   donationPage,
   contactPage,
   sitePage,

@@ -5,6 +5,7 @@ import Contacts from "../pages/Contacts/Contacts";
 import Donation from "../pages/Donation/Donation";
 import Facilities from "../pages/Facilities/Facilities";
 import Gallery from "../pages/Gallery/Gallery";
+import GalleryAlbumPage from "../pages/Gallery/GalleryAlbumPage";
 import Home from "../pages/Home/Home";
 import Programs from "../pages/Programs/Programs";
 import ChangePassword from "../portal/ChangePassword";
@@ -47,6 +48,8 @@ import MyFees from "../portal/fees/MyFees";
 import Payments from "../portal/fees/Payments";
 import StudentFees from "../portal/fees/StudentFees";
 import EditSitePage from "../portal/site/EditSitePage";
+import GalleryAlbumEdit from "../portal/site/GalleryAlbumEdit";
+import GalleryAlbums from "../portal/site/GalleryAlbums";
 import MediaLibrary from "../portal/site/MediaLibrary";
 import SitePages from "../portal/site/SitePages";
 
@@ -59,6 +62,7 @@ const AppRoutes = () => (
     <Route path="/programmes" element={<Programs />} />
     <Route path="/facilities" element={<Facilities />} />
     <Route path="/gallery" element={<Gallery />} />
+    <Route path="/gallery/:albumId" element={<GalleryAlbumPage />} />
     <Route path="/donation" element={<Donation />} />
     <Route path="/contacts" element={<Contacts />} />
     <Route path="/login" element={<Login />} />
@@ -96,6 +100,22 @@ const AppRoutes = () => (
         element={
           <ProtectedRoute roles={["admin"]}>
             <EditSitePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="gallery"
+        element={
+          <ProtectedRoute roles={["admin"]}>
+            <GalleryAlbums />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="gallery/:albumId"
+        element={
+          <ProtectedRoute roles={["admin"]}>
+            <GalleryAlbumEdit />
           </ProtectedRoute>
         }
       />

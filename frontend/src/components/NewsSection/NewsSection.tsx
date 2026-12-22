@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import type { Announcement } from "../../api/types";
 import { formatDate } from "../../utils/date";
+import AnnouncementAttachments from "../AnnouncementAttachments/AnnouncementAttachments";
+import FormattedText from "../FormattedText/FormattedText";
 
 const NewsSection = () => {
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
@@ -28,7 +30,8 @@ const NewsSection = () => {
               {formatDate(item.publishAt)}
             </p>
             <h3>{item.title}</h3>
-            <p className="news-card__body">{item.body}</p>
+            <FormattedText text={item.body} className="news-card__body" />
+            <AnnouncementAttachments attachments={item.attachments} />
           </article>
         ))}
       </div>

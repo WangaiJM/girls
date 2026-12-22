@@ -2,10 +2,19 @@
 
 export type Audience = "public" | "staff" | "student" | "parent";
 
+// A picture or PDF attached to an announcement (open it with announcementFileUrl()).
+export type AnnouncementAttachment = {
+  id: string;
+  name: string;
+  mimeType: string;
+  size: number;
+};
+
 export type Announcement = {
   id: string;
   title: string;
-  body: string;
+  body: string; // with simple formatting marks: show it with <FormattedText>
+  attachments: AnnouncementAttachment[];
   audience: Audience[];
   pinned: boolean;
   publishAt: string;

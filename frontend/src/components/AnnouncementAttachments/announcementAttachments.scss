@@ -1,0 +1,75 @@
+// Pictures and PDFs attached to an announcement.
+.attachments {
+  margin-top: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  text-align: left;
+}
+
+.attachments__pictures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+
+  a {
+    display: block;
+    border: 1px solid var(--line-color, #ddd);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  img {
+    display: block;
+    width: 14rem;
+    height: 10rem;
+    object-fit: cover;
+  }
+
+  // A single picture is shown larger.
+  a:only-child img {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 36rem;
+  }
+}
+
+.attachments__files {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    color: var(--primary-color);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    color: #777;
+  }
+}
+
+.attachments__type {
+  flex-shrink: 0;
+  background: #c62828;
+  color: #fff;
+  border-radius: 4px;
+  padding: 0.1rem 0.6rem;
+  font-size: 1.1rem;
+  font-weight: bold;
+}

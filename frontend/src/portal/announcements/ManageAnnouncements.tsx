@@ -151,6 +151,9 @@ const ManageAnnouncements = () => {
                 <tr key={item.id} className={editing?.id === item.id ? "is-selected" : undefined}>
                   <td>
                     {item.pinned && <span className="portal-badge">Important</span>} {item.title}
+                    {item.attachments?.length > 0 && (
+                      <small> · {item.attachments.length} attachment{item.attachments.length === 1 ? "" : "s"}</small>
+                    )}
                     {item.emailedCount > 0 && <small> · {mailingText(item)}</small>}
                   </td>
                   <td>{item.audience.map((value) => audienceNames[value]).join(", ")}</td>

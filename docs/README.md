@@ -2,7 +2,7 @@
 
 This document explains **why** the school website is being extended with a backend, **what** has been decided, and **how** the work is broken into phases. Update it at the end of every phase.
 
-_Last updated: 21 December 2026 · Current status: fees with M-Pesa (test mode) built; email made ready for going live. Next: connect the school's mailbox, try M-Pesa on the Daraja sandbox, then the school's paybill_
+_Last updated: 22 December 2026 · Current status: fees with M-Pesa (test mode) built; email made ready for going live; announcements have formatting and attachments. Next: connect the school's mailbox, try M-Pesa on the Daraja sandbox, then the school's paybill_
 
 ---
 
@@ -310,12 +310,25 @@ _Built after Phase 8, so email works well before the portal goes live._
 - **Manage Announcements** shows each mailing's progress: how many are waiting, failed or bounced.
 - In development (no `SMTP_HOST`), emails are still printed in the backend terminal and nothing is sent.
 
+### ✅ Announcements: formatting and attachments
+**Formatting**
+- The message box has a toolbar: **bold**, *italic*, headings, bullet and numbered lists, and links (Ctrl+B and Ctrl+I work too), with a **Preview** tab.
+- The buttons add simple marks to the text (`**bold**`, `*italic*`, `## heading`, `- point`, `[text](address)`). The text is never treated as HTML, so a message can't carry harmful code. Web addresses typed into a message become links. Older announcements show as before.
+- Emails show the same text without the marks: bullet points stay, and a link shows its address.
+
+**Attachments**
+- Up to 5 pictures or PDFs per announcement (pictures up to 5 MB, PDFs up to 10 MB). Big phone photos are shrunk before upload, as on the website pages.
+- Pictures show as thumbnails and PDFs as links, in the portal and in News & Announcements on the Home page.
+- Only the people who can see the announcement can open its files: a parents-only circular stays with parents (staff and admins can open all). Files on a public announcement open for anyone.
+- The files are kept in the database, apart from the website's media library. Removing a file from an announcement, or deleting the announcement, deletes the file. An upload from a form that was never saved is deleted after a day.
+- Emails name the attachments and link to the portal instead of carrying the files, so a mailing to every parent stays small.
+
 ## 5. Planned improvements (to revisit)
 
 These are known follow-ups, deliberately left simple for now:
 
 - **Email:** connect the school's real mailbox (settings only, see above). Later: an unsubscribe option for announcement emails, email templates editable in the portal, and SMS for urgent messages.
-- **Announcements:** attachments (PDF, images) and rich text formatting.
+- **Announcements:** pictures inside the text (today they show below it), and formatting in the HTML email (today the email gets plain text).
 - **Student import:** if the school's own spreadsheet uses different column names, add a column-matching step; optionally allow updating existing students from a file. Excel (.xlsx) upload if CSV proves awkward.
 - **Results:** a class broadsheet (all subjects × students) and subject analysis; class teacher and principal remarks on report cards; PDF report cards to email to parents; uploading marks from a spreadsheet.
 - **Student status and logins:** deactivate a student's login automatically when she is marked transferred or left by hand (promotion already does this for graduates).

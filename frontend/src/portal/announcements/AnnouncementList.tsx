@@ -1,5 +1,7 @@
 // A list of announcements as cards. Used on the Announcements page.
 import type { Announcement } from "../../api/types";
+import AnnouncementAttachments from "../../components/AnnouncementAttachments/AnnouncementAttachments";
+import FormattedText from "../../components/FormattedText/FormattedText";
 import { formatDate } from "../../utils/date";
 
 const AnnouncementList = ({ announcements }: { announcements: Announcement[] }) => {
@@ -17,7 +19,8 @@ const AnnouncementList = ({ announcements }: { announcements: Announcement[] }) 
             {item.authorName && <> · {item.authorName}</>}
           </p>
           <h3>{item.title}</h3>
-          <p className="announcement__body">{item.body}</p>
+          <FormattedText text={item.body} className="announcement__body" />
+          <AnnouncementAttachments attachments={item.attachments} />
         </article>
       ))}
     </div>

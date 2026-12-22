@@ -7,7 +7,18 @@ export type Audience = (typeof AUDIENCES)[number];
 const announcementSchema = new Schema(
   {
     title: { type: String, required: true, trim: true },
+    // Simple formatting marks (**bold**, *italic*, ## heading, - lists, [text](link)); never HTML.
     body: { type: String, required: true, trim: true },
+    // Pictures and PDFs (the files themselves are AnnouncementFile documents)
+    attachments: [
+      {
+        _id: false,
+        file: { type: Schema.Types.ObjectId, ref: "AnnouncementFile", required: true },
+        name: { type: String, required: true },
+        mimeType: { type: String, required: true },
+        size: { type: Number, required: true },
+      },
+    ],
     audience: { type: [String], enum: AUDIENCES, required: true },
     pinned: { type: Boolean, default: false }, // pinned ones are listed first
     publishAt: { type: Date, default: () => new Date() }, // hidden until this date

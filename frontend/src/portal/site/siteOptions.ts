@@ -14,10 +14,7 @@ export function pageTitle(id: string) {
   return sitePages.find((p) => p.id === id)?.title ?? id;
 }
 
-export function formatSize(bytes: number) {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
+export { formatSize } from "../../utils/files";
 
 // Phone photos are often 4–8 MB, which makes the website slow. Large JPG and WebP photos are
 // shrunk to at most 2000 pixels wide before upload. PNG and GIF are sent as they are
@@ -25,7 +22,8 @@ export function formatSize(bytes: number) {
 const MAX_WIDTH = 2000;
 const SHRINK_OVER_BYTES = 1024 * 1024;
 
-async function shrinkPhoto(file: File): Promise<Blob> {
+// Also used for announcement attachments.
+export async function shrinkPhoto(file: File): Promise<Blob> {
   if (!["image/jpeg", "image/webp"].includes(file.type)) return file;
   const bitmap = await createImageBitmap(file);
   if (bitmap.width <= MAX_WIDTH && file.size <= SHRINK_OVER_BYTES) return file;

@@ -1,0 +1,49 @@
+// Formatted announcement text (headings, paragraphs, lists, links).
+.formatted-text {
+  text-align: left;
+  line-height: 1.7;
+  overflow-wrap: anywhere; // long web addresses wrap instead of widening the card
+
+  p,
+  ul,
+  ol {
+    margin: 0 0 1rem;
+    text-align: left; // the site justifies paragraphs, which stretches short lines
+  }
+
+  ul,
+  ol {
+    padding-left: 2.4rem;
+  }
+
+  // The site resets list styles; bring the markers back.
+  ul {
+    list-style: disc;
+  }
+
+  ol {
+    list-style: decimal;
+  }
+
+  li + li {
+    margin-top: 0.3rem;
+  }
+
+  h4 {
+    margin: 1.4rem 0 0.6rem;
+    font-size: 1.6rem;
+  }
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  a {
+    color: var(--primary-color);
+    text-decoration: underline;
+  }
+}

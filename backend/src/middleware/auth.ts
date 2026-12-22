@@ -42,6 +42,20 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
   next();
 }
 
+// The logged-in user, or null for a visitor (or an expired or inactive login). For routes that
+// anyone may use but that show more to people who are logged in.
+export async function optionalUser(req: Request): Promise<UserDoc | null> {
+  const token = req.cookies?.[AUTH_COOKIE];
+  if (!token) return null;
+  try {
+    const payload = jwt.verify(token, env.JWT_SECRET) as TokenPayload;
+    const user = await User.findById(payload.userId);
+    return user && user.isActive ? user : null;
+  } catch {
+    return null;
+  }
+}
+
 // Staff positions (set on the Users page) that may manage fees, besides admins.
 // Matched ignoring capitals; keep in step with the frontend's feeOptions.ts.
 export const FINANCE_POSITIONS = ["bursar", "principal"];

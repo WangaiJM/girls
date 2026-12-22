@@ -2,7 +2,7 @@
 
 This document explains **why** the school website is being extended with a backend, **what** has been decided, and **how** the work is broken into phases. Update it at the end of every phase.
 
-_Last updated: 22 December 2026 · Current status: fees with M-Pesa (test mode) built; email made ready for going live; announcements have formatting and attachments; the Gallery is managed in the portal. Next: connect the school's mailbox, try M-Pesa on the Daraja sandbox, then the school's paybill_
+_Last updated: 22 December 2026 · Current status: fees with M-Pesa (test mode) built; email made ready for going live; announcements have formatting and attachments; the Gallery is managed in the portal. Next: connect the school's mailbox, try M-Pesa on the Daraja sandbox, then the school's paybill. Planned: card payments for fees and donations (Paystack)_
 
 ---
 
@@ -340,6 +340,34 @@ _Built after Phase 8, so email works well before the portal goes live._
 - Photos are stored in the database like the other website pictures, apart from the Media Library.
 - The 15 photos the Gallery showed before were loaded into a first album, "Life at Petal Girls School", with a one-off script.
 
+### ⏳ Card payments (Paystack): fees and donations
+_Planned, not built yet. Some parents pay fees by card, and donors (many abroad) want to give by card._
+
+**Why Paystack, not Stripe:** Stripe doesn't open accounts for Kenyan-registered businesses. Paystack, a Stripe company, does: it takes Visa and Mastercard (local and foreign) and pays out in Kenyan shillings to the school's bank.
+
+**Step 1: payments core (backend)**
+- A new `cardpay` module, built like M-Pesa: one file holds all calls to Paystack (start a payment, check a payment), and a record is kept of every card checkout (fees or donation; pending, paid, failed, abandoned, or amount mismatch).
+- The payer goes to Paystack's secure page and comes back to the website, which asks Paystack whether the payment went through. Paystack also notifies the API directly (a signed message, checked before use). Whichever arrives first records the payment; the other changes nothing, so a payment is never counted twice.
+- The amount and currency are checked against what was asked for; a mismatch is set aside for the bursar.
+- Modes, like M-Pesa: *off*, *simulate* (a pretend checkout for development, no Paystack account needed), *test* (Paystack's test keys and test cards) and *live*.
+
+**Step 2: fees by card**
+- **Pay by card** on My Fees, next to Pay with M-Pesa (amount = her balance by default), and on a student's fee page for the bursar.
+- A paid card payment is recorded automatically as a fee payment (method "Card") with a receipt number, and the receipt is emailed to her parents, the same as M-Pesa.
+- "Card" also becomes a method the bursar can choose when recording a payment by hand (e.g. a card machine at the office).
+- A **Card Payments** page for the bursar: every attempt with its status and the card's last 4 digits.
+
+**Step 3: donations by card**
+- A **Give by card** form on the Donate page: suggested amounts or another amount, name, email, an optional message, and "don't show my name". Foreign cards are charged in Kenyan shillings and converted by the donor's bank.
+- A thank-you page, a thank-you email to the donor, and an email to the school office.
+- The form's heading, text, suggested amounts and thank-you text are edited under **Website Pages → Donate**. The form is hidden when card payments are off.
+- A **Donations** page in the portal (admins and finance staff): donations by date with totals per month and year, and a copy-as-spreadsheet button.
+
+**Before going live (the school's part)**
+- Open a Paystack Kenya business account (school registration certificate, KRA PIN, a director's ID, the payout bank account). Test keys are available straight after signing up.
+- Decide who pays Paystack's per-payment fee (planned: the school, so a parent paying Ksh 10,000 is credited Ksh 10,000).
+- Host the API on HTTPS and give its address to Paystack for payment notifications.
+
 ## 5. Planned improvements (to revisit)
 
 These are known follow-ups, deliberately left simple for now:
@@ -355,7 +383,7 @@ These are known follow-ups, deliberately left simple for now:
 - **Attendance:** taking it per lesson instead of once a day; an email or SMS when an absence is corrected; SMS to parents instead of only email.
 - **Promotion:** report cards for a past year show the student's current class in the header; they could use the class she was in that year (it is in the promotion log).
 - **Website pages:** more than one undo step (a version history); a preview before publishing; new page sections or whole new pages (today each page's layout is fixed and only its content changes).
-- **Fees:** M-Pesa extras (a Till / Buy Goods number, Safaricom's transaction status check for disputed payments, refunds); printable receipts and statements; fee reminders to parents with a balance; payment plans; a fees summary on the dashboard; exporting balances to a spreadsheet.
+- **Fees:** card payments through Paystack (planned in steps, see **Card payments** above); M-Pesa extras (a Till / Buy Goods number, Safaricom's transaction status check for disputed payments, refunds); printable receipts and statements; fee reminders to parents with a balance; payment plans; a fees summary on the dashboard; exporting balances to a spreadsheet.
 - **Roles and permissions:** user management is basic today (four roles). Later: finer access for staff by position (e.g. Teacher, Bursar, Principal) and per-feature permissions.
 
 ---

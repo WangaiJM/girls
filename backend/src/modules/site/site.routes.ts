@@ -4,6 +4,11 @@ import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
+import { todayInKenya } from "../attendance/attendance.model.js";
+import { SchoolClass } from "../classes/schoolClass.model.js";
+import { Student } from "../students/student.model.js";
+import { Subject } from "../subjects/subject.model.js";
+import { User } from "../users/user.model.js";
 import { PageContent, SITE_PAGES } from "./pageContent.model.js";
 
 const router = Router();
@@ -41,6 +46,21 @@ router.get("/pages/:page", async (req, res) => {
   const doc = (await PageContent.findOne({ page }).lean()) as unknown as PageRecord | null;
   res.set("Cache-Control", "no-cache"); // edits must show straight away
   res.json({ content: doc?.content ?? {} });
+});
+
+// GET /api/site/numbers — live counts for "School in Numbers" on the Home page.
+// Only totals, never names. Staff means active staff logins (admin accounts aren't counted);
+// classes are this school year's streams.
+router.get("/numbers", async (_req, res) => {
+  const year = Number(todayInKenya().slice(0, 4));
+  const [students, staff, subjects, classes] = await Promise.all([
+    Student.countDocuments({ status: "active" }),
+    User.countDocuments({ role: "staff", isActive: true }),
+    Subject.countDocuments(),
+    SchoolClass.countDocuments({ year }),
+  ]);
+  res.set("Cache-Control", "public, max-age=300"); // a few minutes old is fine for these
+  res.json({ students, staff, subjects, classes });
 });
 
 // ---------- Admins ----------

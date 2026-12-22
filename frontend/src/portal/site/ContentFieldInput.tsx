@@ -57,6 +57,14 @@ const SimpleInput = ({ field, value, onChange }: ValueProps & { field: TextField
       {hint && <small className="portal-muted">{hint}</small>}
       {field.type === "image" || field.type === "file" ? (
         <MediaInput field={field} value={value} onChange={onChange} />
+      ) : field.type === "choice" ? (
+        <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={field.label}>
+          {(field.options ?? []).map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
       ) : field.type === "paragraphs" || field.type === "lines" ? (
         <textarea
           value={value}

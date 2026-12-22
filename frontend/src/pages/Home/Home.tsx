@@ -1,9 +1,11 @@
 import "./home.scss";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { api } from "../../api/client";
 import Carousel from "../../components/Carousel/Carousel";
 import EventsSection from "../../components/EventsSection/EventsSection";
 import NewsSection from "../../components/NewsSection/NewsSection";
-import { mediaUrl, splitLines } from "../../siteContent/contentHelpers";
+import { mediaUrl, schoolFigures, splitLines } from "../../siteContent/contentHelpers";
 import PageLoading from "../../siteContent/PageLoading";
 import { homePage } from "../../siteContent/pages/homePage";
 import { Inline, Paragraphs } from "../../siteContent/RichText";
@@ -18,7 +20,17 @@ const parallaxStyle = (image: string) => ({
 
 const Home = () => {
   const c = usePageContent(homePage);
+  // Live counts for "School in Numbers" (students, staff, …), counted by the backend.
+  const [counts, setCounts] = useState<Record<string, number> | null | "failed">(null);
+
+  useEffect(() => {
+    api<Record<string, number>>("/site/numbers")
+      .then(setCounts)
+      .catch(() => setCounts("failed"));
+  }, []);
+
   if (!c) return <PageLoading />;
+  const figures = schoolFigures(c.numbers, counts);
 
   return (
     <>
@@ -74,17 +86,19 @@ const Home = () => {
 
         <div className="parallax" style={parallaxStyle(c.parallaxThree)} role="presentation" />
 
-        <section className="school-numbers" aria-labelledby="school-numbers-heading">
-          <h2 id="school-numbers-heading">{c.numbersHeading}</h2>
-          <div className="school-numbers__grid">
-            {c.numbers.map(({ value, label }, i) => (
-              <article className="school-numbers__card" key={i}>
-                <p className="school-numbers__value">{value}</p>
-                <p>{label}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+        {figures.length > 0 && (
+          <section className="school-numbers" aria-labelledby="school-numbers-heading">
+            <h2 id="school-numbers-heading">{c.numbersHeading}</h2>
+            <div className="school-numbers__grid">
+              {figures.map(({ value, label }, i) => (
+                <article className="school-numbers__card" key={i}>
+                  <p className="school-numbers__value">{value}</p>
+                  <p>{label}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </>
   );

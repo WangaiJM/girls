@@ -277,6 +277,7 @@ _Built before Phase 8, by choice: the website comes first, then a UI pass, then 
 - Each page's editor follows the page from top to bottom: headings, paragraphs, bullet lists, pictures, links, and repeating items such as carousel slides, fee table rows, downloadable forms, programme cards and partners (add, remove and reorder them).
 - The original text stays in the website's code. Only the parts an admin changes are saved, so the site still shows its full content if the server can't be reached, and **Restore original page** puts the original back.
 - **A save goes live straight away.** The version before the last save is kept: **Undo last save** brings it back (pressing it again redoes the save). Changed fields are marked, each with a **Use the original** link.
+- **School in Numbers** on the Home page is counted from the school's records (`GET /api/site/numbers`): active students, active staff logins, subjects offered, or this year's classes. Each figure in the editor has a **Count from** choice, or shows a typed number instead (e.g. years since founding). A count of zero is not shown.
 - Text is never treated as HTML. The only formatting is a blank line between paragraphs and `**bold**`. Links must start with `https://`, `mailto:`, `tel:` or `/`; others are not shown. Phone numbers and email addresses on the Contact and Donate pages become links automatically. Only a Google Maps embed address is shown in the map.
 
 **Media library** (`/api/media`)

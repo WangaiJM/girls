@@ -65,18 +65,28 @@ const defaults = {
   ].join("\n\n"),
 
   numbersHeading: "Petal Girls Senior School in Numbers",
+  // `source` names a live count from the school's records (see FIGURE_SOURCES); empty means
+  // the typed `value` is shown. The value is also the fallback if the count can't be loaded.
   numbers: [
-    { value: "18", label: "Staff Members" },
-    { value: "220", label: "Students" },
-    { value: "12", label: "Departments" },
+    { source: "staff", value: "", label: "Staff Members" },
+    { source: "students", value: "", label: "Students" },
+    { source: "subjects", value: "", label: "Subjects Offered" },
   ],
 };
+
+export const FIGURE_SOURCES = [
+  { value: "", label: "Typed number (below)" },
+  { value: "students", label: "Students: active student records" },
+  { value: "staff", label: "Staff: active staff logins" },
+  { value: "subjects", label: "Subjects: the subject list" },
+  { value: "classes", label: "Classes: this year's streams" },
+];
 
 export const homePage: SitePage<typeof defaults> = {
   id: "home",
   title: "Home",
   path: "/",
-  description: "The slideshow, welcome text, donation appeal, principal's message and school figures. News and upcoming events come from Announcements and the School Calendar.",
+  description: "The slideshow, welcome text, donation appeal, principal's message and school figures (counted from the school's records, or typed). News and upcoming events come from Announcements and the School Calendar.",
   sections: [
     {
       title: "Slideshow",
@@ -138,8 +148,15 @@ export const homePage: SitePage<typeof defaults> = {
           label: "Figures",
           type: "list",
           itemLabel: "Figure",
+          help: "Counted figures update by themselves as records change in the portal. A count of zero isn't shown.",
           itemFields: [
-            { key: "value", label: "Number", type: "text" },
+            { key: "source", label: "Count from", type: "choice", options: FIGURE_SOURCES },
+            {
+              key: "value",
+              label: "Number",
+              type: "text",
+              help: "Shown when 'Count from' is Typed number, or if the count can't be loaded. Can be empty.",
+            },
             { key: "label", label: "Label", type: "text" },
           ],
         },

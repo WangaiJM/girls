@@ -42,6 +42,26 @@ export function splitParagraphs(value: string) {
     .filter(Boolean);
 }
 
+// "School in Numbers" on the Home page: a live count when the figure has one and it has
+// loaded (a zero is left out), otherwise the typed number. Figures with nothing to show are
+// dropped, as are counted ones while the counts are still loading.
+// `counts` is null while loading, "failed" if the backend couldn't be reached.
+export function schoolFigures(items: ListItem[], counts: Record<string, number> | null | "failed") {
+  const figures: { value: string; label: string }[] = [];
+  for (const item of items) {
+    const typed = (item.value ?? "").trim();
+    const source = item.source ?? "";
+    let value = typed;
+    if (source) {
+      if (counts === null) continue;
+      const count = counts === "failed" ? undefined : counts[source];
+      if (typeof count === "number") value = count > 0 ? count.toLocaleString("en-GB") : "";
+    }
+    if (value) figures.push({ value, label: item.label ?? "" });
+  }
+  return figures;
+}
+
 // Fills in the original text for any field the admin hasn't changed. A saved value of the
 // wrong kind (e.g. text where a list belongs, after a page's fields changed) is ignored.
 export function mergeContent<T extends PageValues>(defaults: T, saved: Record<string, unknown>): T {

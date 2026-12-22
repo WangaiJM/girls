@@ -4,14 +4,15 @@
 
 // text: one line · paragraphs: a blank line starts a new paragraph, **words** are bold
 // lines: one item per line (a bullet list) · image / file: an uploaded picture or PDF, or a built-in one
-// link: a web address
-export type FieldType = "text" | "paragraphs" | "lines" | "image" | "file" | "link";
+// link: a web address · choice: one of `options` (a drop-down)
+export type FieldType = "text" | "paragraphs" | "lines" | "image" | "file" | "link" | "choice";
 
 export type TextField<K extends string = string> = {
   key: K;
   label: string;
   type: FieldType;
   help?: string;
+  options?: { value: string; label: string }[]; // for "choice"; "" is a valid value
 };
 
 // A repeating group, e.g. carousel slides or fee rows. Each item has the same text fields.

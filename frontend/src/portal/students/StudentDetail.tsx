@@ -7,6 +7,8 @@ import type { SchoolClass, Student } from "../../api/types";
 import { useAuth, type User } from "../../auth/authContext";
 import { formatDate } from "../../utils/date";
 import { canManageFees, residenceNames } from "../fees/feeOptions";
+import PhotoEditor from "../profile/PhotoEditor";
+import { uploadStudentPhoto } from "../profile/profileOptions";
 import StudentForm from "./StudentForm";
 import { fullName, statusNames } from "./studentOptions";
 
@@ -171,8 +173,23 @@ const StudentDetail = () => {
           onCancel={() => setEditing(false)}
         />
       ) : (
-        <div className="portal-card">
-          <dl className="details-list">
+        <div className="portal-card profile-card">
+          <PhotoEditor
+            photo={student.photo}
+            name={fullName(student)}
+            canEdit={isAdmin}
+            onUpload={async (file) => {
+              const photo = await uploadStudentPhoto(student.id, file);
+              setStudent({ ...student, photo });
+              setMessage("Photo saved.");
+            }}
+            onRemove={async () => {
+              await api(`/profile/students/${student.id}/photo`, { method: "DELETE" });
+              setStudent({ ...student, photo: undefined });
+              setMessage("Photo removed.");
+            }}
+          />
+          <dl className="details-list profile-card__details">
             <dt>Admission no.</dt>
             <dd>{student.admissionNo}</dd>
             <dt>Class</dt>

@@ -34,6 +34,8 @@ const studentSchema = new Schema(
 
     user: { type: Schema.Types.ObjectId, ref: "User" }, // her login account
     parents: { type: [{ type: Schema.Types.ObjectId, ref: "User" }], default: [] }, // parent accounts
+    // Passport photo (a ProfilePhoto), set by her, her parents or an admin. Her login uses the same photo.
+    photo: { type: Schema.Types.ObjectId, ref: "ProfilePhoto" },
   },
   { timestamps: true },
 );
@@ -60,6 +62,7 @@ export type PopulatedStudent = {
   residence?: string;
   user?: { _id: Types.ObjectId; email?: string; admissionNo?: string; isActive: boolean } | null;
   parents: PersonRef[];
+  photo?: Types.ObjectId | null;
   createdAt: Date;
 };
 
@@ -87,6 +90,7 @@ export function studentView(s: PopulatedStudent) {
     status: s.status,
     admissionYear: s.admissionYear,
     residence: s.residence ?? "day", // records from before Phase 8 have none
+    photo: s.photo ? String(s.photo) : undefined,
     login: s.user
       ? { id: String(s.user._id), login: s.user.admissionNo || s.user.email, isActive: s.user.isActive }
       : undefined,

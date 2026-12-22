@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { SchoolClass } from "../classes/schoolClass.model.js";
+import { deletePhotoIfUnused } from "../profile/profilePhoto.model.js";
 import { Student } from "../students/student.model.js";
 import { TeachingAssignment } from "../subjects/teachingAssignment.model.js";
 import { Todo } from "../todos/todo.model.js";
@@ -176,6 +177,7 @@ router.delete("/:id", async (req, res) => {
   await TeachingAssignment.deleteMany({ teacher: user._id });
   await Todo.deleteMany({ user: user._id }); // private, so no one else needs them
   // Their calendar events stay, since others rely on them; admins can still edit them.
+  await deletePhotoIfUnused(user.photo); // a student's photo stays on her record
 
   res.json({ message: "User deleted." });
 });

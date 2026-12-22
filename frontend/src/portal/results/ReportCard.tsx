@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import type { ReportCardData } from "../../api/types";
+import { profilePhotoUrl } from "../profile/profileOptions";
 import { typeNames } from "./resultOptions";
 
 type Props = { studentId: string };
@@ -55,24 +56,29 @@ const ReportCard = ({ studentId }: Props) => {
 
       <div className="portal-card">
         <h3>Petal Girls School · Report Card</h3>
-        <dl className="details-list">
-          <dt>Student</dt>
-          <dd>{student.name} ({student.admissionNo})</dd>
-          <dt>Class</dt>
-          <dd>{student.className ?? `Grade ${student.grade}`}</dd>
-          {student.pathway && (
-            <>
-              <dt>Pathway</dt>
-              <dd>{student.pathway}</dd>
-            </>
+        <div className="report-card__head">
+          {student.photo && (
+            <img className="report-card__photo" src={profilePhotoUrl(student.photo)} alt={`Passport photo of ${student.name}`} />
           )}
-          {report && (
-            <>
-              <dt>Term</dt>
-              <dd>Term {report.term}, {report.year}</dd>
-            </>
-          )}
-        </dl>
+          <dl className="details-list">
+            <dt>Student</dt>
+            <dd>{student.name} ({student.admissionNo})</dd>
+            <dt>Class</dt>
+            <dd>{student.className ?? `Grade ${student.grade}`}</dd>
+            {student.pathway && (
+              <>
+                <dt>Pathway</dt>
+                <dd>{student.pathway}</dd>
+              </>
+            )}
+            {report && (
+              <>
+                <dt>Term</dt>
+                <dd>Term {report.term}, {report.year}</dd>
+              </>
+            )}
+          </dl>
+        </div>
       </div>
 
       {!report ? (

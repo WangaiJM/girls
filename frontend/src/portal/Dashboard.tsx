@@ -10,6 +10,7 @@ import { api } from "../api/client";
 import type { Announcement, AttendanceCounts, DashboardMark, DashboardStats, SchoolEvent, Todo } from "../api/types";
 import { useAuth } from "../auth/authContext";
 import { formatDate } from "../utils/date";
+import Avatar from "./profile/Avatar";
 import { dateKey, eventWhen, eventsOn, monthGrid, monthTitle, todayKey, weekdayNames } from "./calendar/calendarOptions";
 import {
   AlertIcon,
@@ -435,11 +436,16 @@ const Dashboard = () => {
     <div className="dash">
       <div className="dash__main">
         <div className="dash__title">
-          <h2>Dashboard</h2>
-          <p className="portal-muted">
-            Welcome back, {user.firstName} ·{" "}
-            {new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
-          </p>
+          <Link to="/portal/profile" title="My Profile">
+            <Avatar photo={user.photo} name={`${user.firstName} ${user.lastName}`} className="dash__avatar" />
+          </Link>
+          <div>
+            <h2>Dashboard</h2>
+            <p className="portal-muted">
+              Welcome back, {user.firstName} ·{" "}
+              {new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+            </p>
+          </div>
         </div>
 
         {statsFailed && <p className="portal-error">Could not load the dashboard figures. Try reloading the page.</p>}

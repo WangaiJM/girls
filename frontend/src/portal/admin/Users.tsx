@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import { useAuth, type User } from "../../auth/authContext";
+import Avatar from "../profile/Avatar";
 import UserForm from "./UserForm";
 import { roleOptions } from "./roleOptions";
 
@@ -198,8 +199,13 @@ const Users = () => {
                 return (
                   <tr key={user.id} className={editingUser?.id === user.id ? "is-selected" : undefined}>
                     <td>
-                      {user.firstName} {user.lastName}
-                      {isMe && <small> (you)</small>}
+                      <span className="user-name-cell">
+                        <Avatar photo={user.photo} name={`${user.firstName} ${user.lastName}`} className="user-avatar" />
+                        <span>
+                          {user.firstName} {user.lastName}
+                          {isMe && <small> (you)</small>}
+                        </span>
+                      </span>
                     </td>
                     <td>
                       {user.role}

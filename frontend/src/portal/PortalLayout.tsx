@@ -27,6 +27,7 @@ import {
   WalletIcon,
 } from "./icons";
 import { canManageFees } from "./fees/feeOptions";
+import Avatar from "./profile/Avatar";
 
 // finance: shown to admins and to staff whose position is Bursar or Principal (see feeOptions.ts).
 type MenuLink = { to: string; label: string; roles: Role[]; finance?: boolean };
@@ -123,7 +124,10 @@ const menuSections: MenuSection[] = [
   {
     title: "My Account",
     icon: KeyIcon,
-    links: [{ to: "/portal/change-password", label: "Change Password", roles: everyone }],
+    links: [
+      { to: "/portal/profile", label: "My Profile", roles: everyone },
+      { to: "/portal/change-password", label: "Change Password", roles: everyone },
+    ],
   },
 ];
 
@@ -207,7 +211,6 @@ const PortalLayout = () => {
     if (searchResults.length > 0) goTo(searchResults[0].to);
   };
 
-  const initials = `${user.firstName[0] ?? ""}${user.lastName[0] ?? ""}`.toUpperCase();
   const roleLabel = user.role === "staff" && user.position ? user.position : roleNames[user.role];
 
   return (
@@ -329,13 +332,13 @@ const PortalLayout = () => {
                 {unreadMessages > 0 && <span className="portal__bell-dot">{unreadMessages > 9 ? "9+" : unreadMessages}</span>}
               </Link>
 
-              <div className="portal__user">
-                <span className="portal__avatar" aria-hidden="true">{initials}</span>
+              <Link to="/portal/profile" className="portal__user" title="My Profile">
+                <Avatar photo={user.photo} name={`${user.firstName} ${user.lastName}`} className="portal__avatar" />
                 <span className="portal__user-name">
                   {user.firstName} {user.lastName}
                   <small>{roleLabel}</small>
                 </span>
-              </div>
+              </Link>
             </div>
           </header>
 

@@ -4,10 +4,12 @@ import { api } from "../../api/client";
 import type { Student } from "../../api/types";
 import { useAuth } from "../../auth/authContext";
 import { formatDate } from "../../utils/date";
+import PhotoEditor from "../profile/PhotoEditor";
+import { uploadStudentPhoto } from "../profile/profileOptions";
 import { fullName, statusNames } from "./studentOptions";
 
 const MyStudents = () => {
-  const { user } = useAuth();
+  const { user, setUser } = useAuth();
   const isParent = user?.role === "parent";
 
   const [students, setStudents] = useState<Student[]>([]);
@@ -20,6 +22,12 @@ const MyStudents = () => {
       .catch((err) => setError(err instanceof Error ? err.message : "Could not load the records."))
       .finally(() => setLoading(false));
   }, []);
+
+  // After a photo change: update the record, and for a student her own account (the top bar's photo).
+  const setPhoto = (id: string, photo: string | undefined) => {
+    setStudents((list) => list.map((s) => (s.id === id ? { ...s, photo } : s)));
+    if (user && !isParent) setUser({ ...user, photo });
+  };
 
   return (
     <div>
@@ -37,32 +45,47 @@ const MyStudents = () => {
         </p>
       ) : (
         students.map((s) => (
-          <div key={s.id} className="portal-card">
-            <h3>{fullName(s)}</h3>
-            <dl className="details-list">
-              <dt>Admission no.</dt>
-              <dd>{s.admissionNo}</dd>
-              <dt>Class</dt>
-              <dd>{s.className ?? `Grade ${s.grade}`}</dd>
-              <dt>Pathway</dt>
-              <dd>{s.pathway || "Not chosen yet"}</dd>
-              <dt>Electives</dt>
-              <dd>{s.subjects.join(", ") || "None recorded"}</dd>
-              {s.dateOfBirth && (
-                <>
-                  <dt>Date of birth</dt>
-                  <dd>{formatDate(s.dateOfBirth)}</dd>
-                </>
-              )}
-              <dt>Status</dt>
-              <dd>{statusNames[s.status]}</dd>
-              {!isParent && s.parents.length > 0 && (
-                <>
-                  <dt>Parents</dt>
-                  <dd>{s.parents.map((p) => `${p.firstName} ${p.lastName}`).join(", ")}</dd>
-                </>
-              )}
-            </dl>
+          <div key={s.id} className="portal-card profile-card">
+            <PhotoEditor
+              photo={s.photo}
+              name={fullName(s)}
+              canEdit
+              onUpload={async (file) => {
+                const photo = await uploadStudentPhoto(s.id, file);
+                setPhoto(s.id, photo);
+              }}
+              onRemove={async () => {
+                await api(`/profile/students/${s.id}/photo`, { method: "DELETE" });
+                setPhoto(s.id, undefined);
+              }}
+            />
+            <div className="profile-card__details">
+              <h3>{fullName(s)}</h3>
+              <dl className="details-list">
+                <dt>Admission no.</dt>
+                <dd>{s.admissionNo}</dd>
+                <dt>Class</dt>
+                <dd>{s.className ?? `Grade ${s.grade}`}</dd>
+                <dt>Pathway</dt>
+                <dd>{s.pathway || "Not chosen yet"}</dd>
+                <dt>Electives</dt>
+                <dd>{s.subjects.join(", ") || "None recorded"}</dd>
+                {s.dateOfBirth && (
+                  <>
+                    <dt>Date of birth</dt>
+                    <dd>{formatDate(s.dateOfBirth)}</dd>
+                  </>
+                )}
+                <dt>Status</dt>
+                <dd>{statusNames[s.status]}</dd>
+                {!isParent && s.parents.length > 0 && (
+                  <>
+                    <dt>Parents</dt>
+                    <dd>{s.parents.map((p) => `${p.firstName} ${p.lastName}`).join(", ")}</dd>
+                  </>
+                )}
+              </dl>
+            </div>
           </div>
         ))
       )}

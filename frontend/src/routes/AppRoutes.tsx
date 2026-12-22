@@ -9,6 +9,7 @@ import GalleryAlbumPage from "../pages/Gallery/GalleryAlbumPage";
 import Home from "../pages/Home/Home";
 import Programs from "../pages/Programs/Programs";
 import ChangePassword from "../portal/ChangePassword";
+import MyProfile from "../portal/profile/MyProfile";
 import Dashboard from "../portal/Dashboard";
 import Login from "../portal/Login";
 import PortalLayout from "../portal/PortalLayout";
@@ -78,6 +79,7 @@ const AppRoutes = () => (
     >
       <Route index element={<Dashboard />} />
       <Route path="change-password" element={<ChangePassword />} />
+      <Route path="profile" element={<MyProfile />} />
       <Route path="announcements" element={<Announcements />} />
       <Route
         path="announcements/manage"

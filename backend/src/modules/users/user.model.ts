@@ -27,6 +27,8 @@ const userSchema = new Schema(
     // Cleared when an admin changes the address.
     emailBouncedAt: { type: Date },
     emailBounceReason: { type: String },
+    // Passport photo (a ProfilePhoto). For a student login it is the same photo as on her school record.
+    photo: { type: Schema.Types.ObjectId, ref: "ProfilePhoto" },
   },
   { timestamps: true },
 );
@@ -52,6 +54,7 @@ export function publicUser(user: UserDoc) {
     lastLoginAt: user.lastLoginAt,
     emailBouncedAt: user.emailBouncedAt,
     emailBounceReason: user.emailBounceReason,
+    photo: user.photo ? String(user.photo) : undefined,
     createdAt: user.createdAt,
   };
 }

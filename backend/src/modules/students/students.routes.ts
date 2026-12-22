@@ -13,6 +13,7 @@ import { User } from "../users/user.model.js";
 import { importStudents } from "./studentImport.js";
 import { Invoice } from "../fees/invoice.model.js";
 import { Payment } from "../fees/payment.model.js";
+import { deletePhotoIfUnused } from "../profile/profilePhoto.model.js";
 import {
   PATHWAYS,
   RESIDENCES,
@@ -209,6 +210,7 @@ router.delete("/:id", requireRole("admin"), async (req, res) => {
   await Mark.deleteMany({ student: student._id });
   await Attendance.deleteMany({ student: student._id });
   await student.deleteOne();
+  await deletePhotoIfUnused(student.photo); // her login keeps it, if she has one
   res.json({
     message: student.user
       ? "Student record deleted. Her login account still exists; delete it on the Users page if it is no longer needed."
@@ -226,6 +228,9 @@ router.post("/:id/login", requireRole("admin"), async (req, res) => {
   const existing = await findUnlinkedStudentLogin(student.admissionNo);
   if (existing) {
     student.user = existing._id;
+    // The record and her login share one photo: keep whichever exists (the record's first).
+    if (student.photo) await User.updateOne({ _id: existing._id }, { $set: { photo: student.photo } });
+    else if (existing.photo) student.photo = existing.photo;
     await student.save();
     res.json({
       student: await loadStudentView(student._id),
@@ -245,6 +250,7 @@ router.post("/:id/login", requireRole("admin"), async (req, res) => {
     role: "student",
     passwordHash: await bcrypt.hash(password, 10),
     mustChangePassword: true,
+    photo: student.photo ?? undefined, // the same photo as her record
   });
   student.user = user._id;
   await student.save();

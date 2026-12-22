@@ -125,6 +125,7 @@ export type Student = {
   admissionYear?: number;
   residence: Residence;
   login?: { id: string; login?: string; isActive: boolean }; // her portal account, if she has one
+  photo?: string; // passport photo id
   parents: StudentParent[];
   createdAt: string;
 };
@@ -205,7 +206,7 @@ export type ReportSubject = {
 };
 
 export type ReportCardData = {
-  student: { id: string; admissionNo: string; name: string; grade: number; className?: string; pathway?: string };
+  student: { id: string; admissionNo: string; name: string; grade: number; className?: string; pathway?: string; photo?: string };
   terms: { year: number; term: number }[];
   report: {
     year: number;

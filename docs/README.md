@@ -2,7 +2,7 @@
 
 This document explains **why** the school website is being extended with a backend, **what** has been decided, and **how** the work is broken into phases. Update it at the end of every phase.
 
-_Last updated: 22 December 2026 · Current status: fees with M-Pesa (test mode) built; email made ready for going live; announcements have formatting and attachments; the Gallery is managed in the portal. Next: connect the school's mailbox, try M-Pesa on the Daraja sandbox, then the school's paybill. Planned: card payments for fees and donations (Paystack)_
+_Last updated: 22 December 2026 · Current status: fees with M-Pesa (test mode) built; email made ready for going live; announcements have formatting and attachments; the Gallery is managed in the portal; everyone has a profile with a passport photo. Next: connect the school's mailbox, try M-Pesa on the Daraja sandbox, then the school's paybill. Planned: card payments for fees and donations (Paystack)_
 
 ---
 
@@ -339,6 +339,13 @@ _Built after Phase 8, so email works well before the portal goes live._
 - The Gallery's heading and introduction are edited under **Website Pages → Gallery**.
 - Photos are stored in the database like the other website pictures, apart from the Media Library.
 - The 15 photos the Gallery showed before were loaded into a first album, "Life at Petal Girls School", with a one-off script.
+
+### ✅ My Profile and passport photos
+- **My Account → My Profile** (everyone): a passport photo and the phone number can be changed. Name, email, admission number and role are shown but changed only by admins, because they are logins and appear on school records.
+- **Passport photo:** the chosen picture is cut to passport shape (7 : 9) from the middle and shrunk in the browser to a small JPG (about 40 KB) before upload. JPG, PNG and WebP are accepted.
+- **Students:** a student's photo is on her school record and her login at once. She can set it herself, her parents can set it from **My Daughters**, and admins from her record (also for students without a login). Giving her a login later uses her record's photo.
+- **Where photos show:** the top bar and the dashboard (your own), the Users list, a student's record, My Daughters / My Details, and the report card (printed too).
+- **Private:** photos are only shown to people logged in. Staff and admins see everyone's; students and parents see their own and their daughters'. A replaced or removed photo is deleted, and so is the photo of a deleted account or record, unless the student's record or login still uses it.
 
 ### ⏳ Card payments (Paystack): fees and donations
 _Planned, not built yet. Some parents pay fees by card, and donors (many abroad) want to give by card._

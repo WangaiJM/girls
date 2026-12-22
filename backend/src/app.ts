@@ -20,6 +20,7 @@ import emailRoutes from "./modules/email/email.routes.js";
 import promotionRoutes from "./modules/promotion/promotion.routes.js";
 import mediaRoutes from "./modules/site/media.routes.js";
 import galleryRoutes from "./modules/gallery/gallery.routes.js";
+import profileRoutes from "./modules/profile/profile.routes.js";
 import resultRoutes from "./modules/results/results.routes.js";
 import siteRoutes from "./modules/site/site.routes.js";
 import studentRoutes from "./modules/students/students.routes.js";
@@ -64,6 +65,7 @@ app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/site", siteRoutes);
 app.use("/api/media", mediaRoutes);
 app.use("/api/gallery", galleryRoutes);
+app.use("/api/profile", profileRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

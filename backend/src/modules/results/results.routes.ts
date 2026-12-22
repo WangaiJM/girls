@@ -289,6 +289,7 @@ router.get("/report/:studentId", async (req, res) => {
     grade: student.grade,
     className: schoolClass ? `${className(schoolClass)} (${schoolClass.year})` : undefined,
     pathway: student.pathway ?? undefined,
+    photo: student.photo ? String(student.photo) : undefined,
   };
 
   if (!year || !term) {

@@ -2911,3 +2911,148 @@ label.portal-button.is-disabled {
     }
   }
 }
+
+// ---------- Profiles and passport photos ----------
+// A photo shown where initials used to be (top bar, Users list, dashboard).
+img.avatar-photo {
+  object-fit: cover;
+  background: #fff;
+}
+
+.portal__user {
+  color: inherit;
+  text-decoration: none;
+  border-radius: 999px;
+
+  &:hover .portal__user-name {
+    color: var(--primary-color);
+  }
+}
+
+.user-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  white-space: nowrap;
+}
+
+.user-avatar {
+  width: 3.2rem;
+  height: 3.2rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #ececfa;
+  color: var(--accent-color);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.dash__title {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+
+  a {
+    text-decoration: none;
+  }
+}
+
+.dash__avatar {
+  width: 5.6rem;
+  height: 5.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--portal-gradient);
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+// The photo beside a person's details (My Profile, a student's record, My Daughters).
+.profile-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 2.4rem;
+}
+
+.profile-card__details {
+  flex: 1;
+  min-width: 0;
+
+  h3 {
+    margin-top: 0;
+  }
+}
+
+.profile-card__form {
+  margin-top: 2rem;
+  max-width: 36rem;
+}
+
+.photo-editor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  flex-shrink: 0;
+  width: 14rem;
+}
+
+// Passport shape (7 : 9).
+.photo-editor__photo {
+  width: 14rem;
+  height: 18rem;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+.photo-editor__photo--empty {
+  display: grid;
+  place-items: center;
+  background: #ececfa;
+  color: var(--accent-color);
+  font-size: 3.6rem;
+  font-weight: 700;
+}
+
+.photo-editor__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+
+  .portal-button {
+    white-space: nowrap;
+  }
+}
+
+.report-card__head {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+.report-card__photo {
+  width: 10.5rem;
+  height: 13.5rem;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+}
+
+@media (max-width: 600px) {
+  .profile-card {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .profile-card__details {
+    width: 100%;
+  }
+}

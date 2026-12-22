@@ -17,6 +17,7 @@ export type User = {
   // Set when an email to this address bounced (admins see it on the Users page).
   emailBouncedAt?: string;
   emailBounceReason?: string;
+  photo?: string; // passport photo id (see portal/profile)
   createdAt: string;
 };
 

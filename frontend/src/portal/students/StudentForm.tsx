@@ -73,9 +73,10 @@ const StudentForm = ({ student, classes, onSaved, onCancel }: Props) => {
 
     try {
       const data = student
-        ? await api<{ student: Student }>(`/students/${student.id}`, { method: "PATCH", body })
-        : await api<{ student: Student }>("/students", { method: "POST", body });
-      onSaved(data.student, student ? "Changes saved." : `${data.student.firstName} ${data.student.lastName} added.`);
+        ? await api<{ student: Student; message?: string }>(`/students/${student.id}`, { method: "PATCH", body })
+        : await api<{ student: Student; message?: string }>("/students", { method: "POST", body });
+      // The server's message says when her login was switched off or on with the status.
+      onSaved(data.student, student ? (data.message ?? "Changes saved.") : `${data.student.firstName} ${data.student.lastName} added.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save.");
       if (err instanceof ApiRequestError) setFieldErrors(err.details.map((d) => d.message));
@@ -158,6 +159,9 @@ const StudentForm = ({ student, classes, onSaved, onCancel }: Props) => {
               <option key={value} value={value}>{label}</option>
             ))}
           </select>
+          {student.login && (
+            <small className="portal-muted">Any status other than Active switches her login off; Active switches it back on.</small>
+          )}
         </label>
       )}
 

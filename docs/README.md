@@ -142,6 +142,7 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 
 **Student records** (`/api/students`)
 - Admission number, first/middle/last name, date of birth, grade (10–12), class, CBC pathway (STEM, Social Sciences, Arts and Sports Science), subjects, status (active, transferred, graduated, left), year admitted.
+- Changing a student's status away from Active (transferred, graduated or left) switches her login off; setting it back to Active switches it on again. A login created for, or linked to, a student who has left starts switched off. Parent accounts are not changed.
 - A student's class must be for her grade.
 - **Login account:** an admin can create one from her record (she logs in with her admission number). An existing student account with the same admission number is linked instead of duplicated. Editing the record keeps the login's name and admission number in step.
 - **Parents:** link existing parent accounts, or create a new parent account from her record. One parent can be linked to several daughters.
@@ -391,7 +392,6 @@ These are known follow-ups, deliberately left simple for now:
 - **Announcements:** pictures inside the text (today they show below it), and formatting in the HTML email (today the email gets plain text).
 - **Student import:** if the school's own spreadsheet uses different column names, add a column-matching step; optionally allow updating existing students from a file. Excel (.xlsx) upload if CSV proves awkward.
 - **Results:** a class broadsheet (all subjects × students) and subject analysis; class teacher and principal remarks on report cards; PDF report cards to email to parents; uploading marks from a spreadsheet.
-- **Student status and logins:** deactivate a student's login automatically when she is marked transferred or left by hand (promotion already does this for graduates).
 - **Calendar and to-do:** repeating events, exporting to Google Calendar (iCal), email reminders for tasks due (needs a scheduled job on the server), and turning an event into a to-do.
 - **Timetable:** Saturday lessons (only Monday to Friday today), printing a timetable, and a whole-school view to spot clashes.
 - **Attendance:** taking it per lesson instead of once a day; an email or SMS when an absence is corrected; SMS to parents instead of only email.

@@ -188,18 +188,30 @@ router.patch("/:id", requireRole("admin"), async (req, res) => {
   res.locals.auditLabel = `${student.firstName} ${student.lastName} (${student.admissionNo})`; // for the audit log
   await checkAdmissionNoFree(data.admissionNo, student._id);
 
+  const wasActive = student.status === "active";
   student.set(await studentFields(data));
   await student.save();
+  const isActive = student.status === "active";
 
   // Keep her login account's name and admission number the same as the record.
+  // A student who leaves (left, transferred, graduated) loses portal access with her
+  // record; setting her back to Active lets her in again. Parents' logins are kept:
+  // they may have other daughters or a fee balance to settle.
+  let message: string | undefined;
   if (student.user) {
-    await User.updateOne(
-      { _id: student.user },
-      { firstName: student.firstName, lastName: student.lastName, admissionNo: student.admissionNo },
-    );
+    const loginChange: Record<string, unknown> = {
+      firstName: student.firstName,
+      lastName: student.lastName,
+      admissionNo: student.admissionNo,
+    };
+    if (wasActive !== isActive) {
+      loginChange.isActive = isActive;
+      message = isActive ? "Changes saved. Her login is switched on again." : "Changes saved. Her login is switched off.";
+    }
+    await User.updateOne({ _id: student.user }, loginChange);
   }
 
-  res.json({ student: await loadStudentView(student._id) });
+  res.json({ student: await loadStudentView(student._id), message });
 });
 
 router.delete("/:id", requireRole("admin"), async (req, res) => {
@@ -230,6 +242,8 @@ router.post("/:id/login", requireRole("admin"), async (req, res) => {
   const existing = await findUnlinkedStudentLogin(student.admissionNo);
   if (existing) {
     student.user = existing._id;
+    // A student who has left doesn't get portal access back by being linked.
+    if (student.status !== "active") await User.updateOne({ _id: existing._id }, { isActive: false });
     // The record and her login share one photo: keep whichever exists (the record's first).
     if (student.photo) await User.updateOne({ _id: existing._id }, { $set: { photo: student.photo } });
     else if (existing.photo) student.photo = existing.photo;
@@ -252,6 +266,7 @@ router.post("/:id/login", requireRole("admin"), async (req, res) => {
     role: "student",
     passwordHash: await bcrypt.hash(password, 10),
     mustChangePassword: true,
+    isActive: student.status === "active", // off straight away for a student who has left
     photo: student.photo ?? undefined, // the same photo as her record
   });
   student.user = user._id;

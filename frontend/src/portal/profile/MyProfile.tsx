@@ -18,7 +18,7 @@ const MyProfile = () => {
 
   if (!user) return null;
   const name = `${user.firstName} ${user.lastName}`;
-  const role = roleOptions.find((r) => r.value === user.role)?.label ?? user.role;
+  const role = user.isSuperAdmin ? "Super admin" : (roleOptions.find((r) => r.value === user.role)?.label ?? user.role);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();

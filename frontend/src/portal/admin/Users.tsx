@@ -20,6 +20,11 @@ const Users = () => {
   const [showNewForm, setShowNewForm] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
 
+  // Admin accounts are managed by the super admin only (the backend checks this too). Everyone may
+  // edit their own account; nobody but the super admin touches the super admin's.
+  const canManage = (user: User) =>
+    user.id === me?.id || (!user.isSuperAdmin && (user.role !== "admin" || Boolean(me?.isSuperAdmin)));
+
   // Fetch the user list. Pass the filter values in, so it can be called right after they change.
   const loadUsers = async (role = roleFilter, searchText = search) => {
     try {
@@ -139,13 +144,14 @@ const Users = () => {
         )}
       </div>
 
-      {showNewForm && <UserForm onSaved={handleSaved} onCancel={closeForms} />}
+      {showNewForm && <UserForm canMakeAdmin={Boolean(me?.isSuperAdmin)} onSaved={handleSaved} onCancel={closeForms} />}
 
       {editingUser && (
         <UserForm
           key={editingUser.id} // start fresh when switching to another user
           user={editingUser}
           isSelf={editingUser.id === me?.id}
+          canMakeAdmin={Boolean(me?.isSuperAdmin)}
           onSaved={handleSaved}
           onCancel={closeForms}
         />
@@ -196,6 +202,7 @@ const Users = () => {
             <tbody>
               {users.map((user) => {
                 const isMe = user.id === me?.id;
+                const manageable = canManage(user);
                 return (
                   <tr key={user.id} className={editingUser?.id === user.id ? "is-selected" : undefined}>
                     <td>
@@ -209,6 +216,7 @@ const Users = () => {
                     </td>
                     <td>
                       {user.role}
+                      {user.isSuperAdmin && <small> · super</small>}
                       {user.position && <small> · {user.position}</small>}
                     </td>
                     <td>
@@ -218,17 +226,20 @@ const Users = () => {
                           <span className="portal-status portal-status--failed" title={user.emailBounceReason}>
                             Email bounced
                           </span>{" "}
-                          <button type="button" className="link-button" onClick={() => clearBounce(user)}>
-                            Address is right
-                          </button>
+                          {manageable && (
+                            <button type="button" className="link-button" onClick={() => clearBounce(user)}>
+                              Address is right
+                            </button>
+                          )}
                         </div>
                       )}
                     </td>
                     <td>{user.phone}</td>
                     <td>{user.isActive ? "Active" : "Deactivated"}</td>
                     <td className="portal-table__actions">
-                      <button type="button" onClick={() => openEditForm(user)}>Edit</button>
-                      {!isMe && (
+                      {!manageable && <small className="portal-muted">Super admin only</small>}
+                      {manageable && <button type="button" onClick={() => openEditForm(user)}>Edit</button>}
+                      {!isMe && manageable && (
                         <>
                           <button type="button" onClick={() => toggleActive(user)}>
                             {user.isActive ? "Deactivate" : "Activate"}

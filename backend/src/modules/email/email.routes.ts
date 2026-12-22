@@ -2,7 +2,7 @@
 // what is waiting in the queue, retrying a failed email, and sending a test email.
 import { Router } from "express";
 import { env } from "../../config/env.js";
-import { requireAuth, requireRole } from "../../middleware/auth.js";
+import { requireAuth, requireSuperAdmin } from "../../middleware/auth.js";
 import { bounceCheckStatus } from "../../services/bounceCheck.js";
 import { kickQueue, sentInLastHour, smtpConfigured } from "../../services/mailQueue.js";
 import { sendTestEmail } from "../../services/mailer.js";
@@ -11,7 +11,8 @@ import { EMAIL_STATUSES, EmailLog } from "./emailLog.model.js";
 
 const router = Router();
 
-router.use(requireAuth, requireRole("admin"));
+// A system setting: only the super admin sees the email log, retries and sends test emails.
+router.use(requireAuth, requireSuperAdmin);
 
 // GET /api/email-log?status=failed — the latest 200 (without the email bodies), plus queue figures.
 router.get("/", async (req, res) => {

@@ -14,6 +14,7 @@ import Dashboard from "../portal/Dashboard";
 import Login from "../portal/Login";
 import PortalLayout from "../portal/PortalLayout";
 import ProtectedRoute from "../portal/ProtectedRoute";
+import AuditLog from "../portal/admin/AuditLog";
 import EmailLog from "../portal/admin/EmailLog";
 import Messages from "../portal/admin/Messages";
 import Users from "../portal/admin/Users";
@@ -140,7 +141,7 @@ const AppRoutes = () => (
       <Route
         path="email-log"
         element={
-          <ProtectedRoute roles={["admin"]}>
+          <ProtectedRoute superAdmin>
             <EmailLog />
           </ProtectedRoute>
         }
@@ -150,6 +151,14 @@ const AppRoutes = () => (
         element={
           <ProtectedRoute roles={["admin"]}>
             <Users />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="audit-log"
+        element={
+          <ProtectedRoute superAdmin>
+            <AuditLog />
           </ProtectedRoute>
         }
       />

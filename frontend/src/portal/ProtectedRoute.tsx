@@ -8,9 +8,10 @@ type Props = {
   children: ReactNode;
   roles?: Role[]; // leave out to allow any logged-in user
   finance?: boolean; // only admins and finance staff (bursar, principal)
+  superAdmin?: boolean; // only the super admin
 };
 
-const ProtectedRoute = ({ children, roles, finance }: Props) => {
+const ProtectedRoute = ({ children, roles, finance, superAdmin }: Props) => {
   const { user, loading } = useAuth();
   const location = useLocation();
 
@@ -25,7 +26,7 @@ const ProtectedRoute = ({ children, roles, finance }: Props) => {
     return <Navigate to="/portal/change-password" replace />;
   }
 
-  if ((roles && !roles.includes(user.role)) || (finance && !canManageFees(user))) {
+  if ((roles && !roles.includes(user.role)) || (finance && !canManageFees(user)) || (superAdmin && !user.isSuperAdmin)) {
     return (
       <div className="portal-card">
         <h2>Not allowed</h2>

@@ -72,6 +72,18 @@ export function requireFinance(req: Request, _res: Response, next: NextFunction)
   next();
 }
 
+// The super admin is an admin with isSuperAdmin set (see user.model.ts).
+export function isSuperAdmin(user: UserDoc | undefined) {
+  return Boolean(user && user.role === "admin" && user.isSuperAdmin);
+}
+
+// Only the super admin may continue.
+export function requireSuperAdmin(req: Request, _res: Response, next: NextFunction) {
+  if (!req.user) throw new ApiError(401, "Please log in.");
+  if (!isSuperAdmin(req.user)) throw new ApiError(403, "Only the super admin can do this.");
+  next();
+}
+
 export function requireRole(...roles: Role[]) {
   return (req: Request, _res: Response, next: NextFunction) => {
     if (!req.user) throw new ApiError(401, "Please log in.");

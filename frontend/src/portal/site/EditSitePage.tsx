@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../../api/client";
+import { useAuth } from "../../auth/authContext";
 import type { SitePageStatus } from "../../api/types";
 import { changedFields, mergeContent } from "../../siteContent/contentHelpers";
 import type { PageValues, SitePage } from "../../siteContent/siteContentTypes";
@@ -21,6 +22,7 @@ const EditSitePage = () => {
 type Saved = Record<string, unknown>;
 
 const PageEditor = ({ page }: { page: SitePage }) => {
+  const { user } = useAuth();
   const [values, setValues] = useState<PageValues | null>(null);
   const [savedValues, setSavedValues] = useState<PageValues | null>(null); // what is live now
   const [canUndo, setCanUndo] = useState(false);
@@ -151,7 +153,8 @@ const PageEditor = ({ page }: { page: SitePage }) => {
                   Undo last save
                 </button>
               )}
-              {!unsaved && (
+              {/* Throwing away every change on the page is for the super admin only. */}
+              {!unsaved && user?.isSuperAdmin && (
                 <button className="portal-button portal-button--light" type="button" onClick={restoreOriginal} disabled={busy}>
                   Restore original page
                 </button>

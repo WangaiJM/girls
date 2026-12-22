@@ -2,14 +2,14 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { requireAuth, requireRole } from "../../middleware/auth.js";
+import { isSuperAdmin, requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { SchoolClass } from "../classes/schoolClass.model.js";
 import { deletePhotoIfUnused } from "../profile/profilePhoto.model.js";
 import { Student } from "../students/student.model.js";
 import { TeachingAssignment } from "../subjects/teachingAssignment.model.js";
 import { Todo } from "../todos/todo.model.js";
-import { ROLES, User, publicUser } from "./user.model.js";
+import { ROLES, User, publicUser, type UserDoc } from "./user.model.js";
 
 const router = Router();
 
@@ -60,6 +60,21 @@ async function findUserOr404(id: string) {
   return user;
 }
 
+// Admin accounts are managed by the super admin only. Other admins can see them, and can still
+// edit their own name, email and phone; nobody can change the super admin's account from the portal
+// (only the server script can).
+function checkCanManage(actor: UserDoc, target: UserDoc) {
+  if (target.id === actor.id) return;
+  if (target.isSuperAdmin) throw new ApiError(403, "The super admin's account can only be changed by the super admin.");
+  if (target.role === "admin" && !isSuperAdmin(actor)) {
+    throw new ApiError(403, "Only the super admin can change admin accounts.");
+  }
+}
+
+function fullName(user: UserDoc) {
+  return `${user.firstName} ${user.lastName}`;
+}
+
 // GET /api/users?role=staff&search=jane
 router.get("/", async (req, res) => {
   const filter: Record<string, unknown> = {};
@@ -92,6 +107,9 @@ router.get("/:id", async (req, res) => {
 
 router.post("/", async (req, res) => {
   const data = createUserSchema.parse(req.body);
+  if (data.role === "admin" && !isSuperAdmin(req.user)) {
+    throw new ApiError(403, "Only the super admin can create admin accounts.");
+  }
 
   const user = await User.create({
     firstName: data.firstName,
@@ -105,12 +123,19 @@ router.post("/", async (req, res) => {
     mustChangePassword: true,
   });
 
+  res.locals.auditLabel = fullName(user);
   res.status(201).json({ user: publicUser(user) });
 });
 
 router.patch("/:id", async (req, res) => {
   const data = updateUserSchema.parse(req.body);
   const user = await findUserOr404(req.params.id);
+
+  checkCanManage(req.user!, user);
+  if (data.role === "admin" && user.role !== "admin" && !isSuperAdmin(req.user)) {
+    throw new ApiError(403, "Only the super admin can make someone an admin.");
+  }
+  res.locals.auditLabel = fullName(user);
 
   // Stop an admin from locking themselves out by accident.
   const isSelf = user.id === req.user!.id;
@@ -156,6 +181,8 @@ router.patch("/:id", async (req, res) => {
 router.post("/:id/reset-password", async (req, res) => {
   const { password } = resetPasswordSchema.parse(req.body);
   const user = await findUserOr404(req.params.id);
+  checkCanManage(req.user!, user);
+  res.locals.auditLabel = fullName(user);
 
   user.passwordHash = await bcrypt.hash(password, 10);
   user.mustChangePassword = true;
@@ -167,6 +194,8 @@ router.post("/:id/reset-password", async (req, res) => {
 router.delete("/:id", async (req, res) => {
   const user = await findUserOr404(req.params.id);
   if (user.id === req.user!.id) throw new ApiError(400, "You cannot delete your own account.");
+  checkCanManage(req.user!, user);
+  res.locals.auditLabel = fullName(user);
 
   await user.deleteOne();
 

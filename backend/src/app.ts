@@ -6,6 +6,8 @@ import helmet from "helmet";
 import morgan from "morgan";
 import { env, isProduction } from "./config/env.js";
 import { errorHandler, notFound } from "./middleware/error.js";
+import { auditTrail } from "./modules/audit/audit.js";
+import auditRoutes from "./modules/audit/audit.routes.js";
 import attendanceRoutes from "./modules/attendance/attendance.routes.js";
 import announcementRoutes from "./modules/announcements/announcements.routes.js";
 import authRoutes from "./modules/auth/auth.routes.js";
@@ -40,6 +42,9 @@ app.use(express.json({ limit: "2mb" }));
 app.use(cookieParser());
 app.use(morgan(isProduction ? "combined" : "dev"));
 
+// Records every change made by a logged-in user, once the response is sent (see audit.ts).
+app.use(auditTrail);
+
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", time: new Date().toISOString() });
 });
@@ -66,6 +71,7 @@ app.use("/api/site", siteRoutes);
 app.use("/api/media", mediaRoutes);
 app.use("/api/gallery", galleryRoutes);
 app.use("/api/profile", profileRoutes);
+app.use("/api/audit", auditRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

@@ -440,6 +440,7 @@ router.get("/students/:id/statement", async (req, res) => {
 router.patch("/students/:id/bursary", requireFinance, async (req, res) => {
   const { bursaryPercent } = z.object({ bursaryPercent: bursaryField }).parse(req.body);
   const student = await findStudentOr404(req.params.id);
+  res.locals.auditLabel = `${student.firstName} ${student.lastName} (${student.admissionNo})`; // for the audit log
   student.bursaryPercent = bursaryPercent;
   await student.save();
   res.json({
@@ -485,6 +486,7 @@ router.post("/payments", requireFinance, async (req, res) => {
     throw err;
   }
 
+  res.locals.auditLabel = `Receipt ${payment.receiptNo}, ${student.firstName} ${student.lastName}`; // for the audit log
   const balance = await balanceOf(student._id);
   const emailedTo = data.emailParents ? await emailReceipt(student, payment, balance) : 0;
 
@@ -544,6 +546,7 @@ router.post("/payments/:id/void", requireFinance, async (req, res) => {
   payment.voidedByName = `${req.user!.firstName} ${req.user!.lastName}`;
   payment.voidReason = reason;
   await payment.save();
+  res.locals.auditLabel = `Receipt ${payment.receiptNo}`; // for the audit log
   res.json({ payment: paymentView(payment), message: `Receipt ${payment.receiptNo} voided.` });
 });
 

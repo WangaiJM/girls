@@ -2,7 +2,7 @@
 
 This document explains **why** the school website is being extended with a backend, **what** has been decided, and **how** the work is broken into phases. Update it at the end of every phase.
 
-_Last updated: 22 December 2026 · Current status: fees with M-Pesa (test mode) built; email made ready for going live; announcements have formatting and attachments; the Gallery is managed in the portal; everyone has a profile with a passport photo. Next: connect the school's mailbox, try M-Pesa on the Daraja sandbox, then the school's paybill. Planned: card payments for fees and donations (Paystack)_
+_Last updated: 22 December 2026 · Current status: fees with M-Pesa (test mode) built; email made ready for going live; announcements have formatting and attachments; the Gallery is managed in the portal; everyone has a profile with a passport photo; a super admin manages admin accounts and reads an audit log. Next: connect the school's mailbox, try M-Pesa on the Daraja sandbox, then the school's paybill. Planned: card payments for fees and donations (Paystack)_
 
 ---
 
@@ -72,11 +72,11 @@ girls/
 ├── backend/                  Express API
 │   ├── src/
 │   │   ├── config/           .env settings, database connection
-│   │   ├── middleware/       requireAuth, requireRole, error handling
+│   │   ├── middleware/       requireAuth, requireRole, requireSuperAdmin, error handling
 │   │   ├── modules/<feature>/  model + routes for each feature
 │   │   ├── services/         email: mailer, queue, templates, bounce check
 │   │   └── utils/
-│   └── scripts/              one-off tasks (first admin, demo data, gallery import, M-Pesa setup)
+│   └── scripts/              one-off tasks (first admin, super admin, demo data, gallery import, M-Pesa setup)
 └── docs/README.md            this file
 ```
 
@@ -347,6 +347,13 @@ _Built after Phase 8, so email works well before the portal goes live._
 - **Where photos show:** the top bar and the dashboard (your own), the Users list, a student's record, My Daughters / My Details, and the report card (printed too).
 - **Private:** photos are only shown to people logged in. Staff and admins see everyone's; students and parents see their own and their daughters'. A replaced or removed photo is deleted, and so is the photo of a deleted account or record, unless the student's record or login still uses it.
 
+### ✅ Super admin and audit log
+- **Super admin:** an admin account (the school's developer) set up only by a script on the server (`npm run superadmin -- <email>`), so it can't be granted from the portal. Other admins (e.g. the principal and the ICT officer) keep everything they could do before, except:
+  - **Admin accounts:** only the super admin can create an admin, make someone an admin, or edit, deactivate, reset the password of or delete another admin. Every admin can still edit their own name, email and phone. Nobody can change the super admin's account from the portal.
+  - **Email Log** (test email, retries) is for the super admin only.
+  - **Risky actions:** undoing a year-end promotion and restoring a website page to its original text. "Undo last save" on a page stays open to all admins.
+- **Audit Log** (super admin only, under User Management): every change made in the portal (who, when, what, and what was sent), plus every login and failed login with its address. Passwords are never recorded; long content (e.g. a full mark sheet) is cut down to its field names. Personal to-do lists aren't recorded. Rows can't be edited or deleted. Filter by dates, area and name.
+
 ### ⏳ Card payments (Paystack): fees and donations
 _Planned, not built yet. Some parents pay fees by card, and donors (many abroad) want to give by card._
 
@@ -391,7 +398,8 @@ These are known follow-ups, deliberately left simple for now:
 - **Promotion:** report cards for a past year show the student's current class in the header; they could use the class she was in that year (it is in the promotion log).
 - **Website pages:** more than one undo step (a version history); a preview before publishing; new page sections or whole new pages (today each page's layout is fixed and only its content changes).
 - **Fees:** card payments through Paystack (planned in steps, see **Card payments** above); M-Pesa extras (a Till / Buy Goods number, Safaricom's transaction status check for disputed payments, refunds); printable receipts and statements; fee reminders to parents with a balance; payment plans; a fees summary on the dashboard; exporting balances to a spreadsheet.
-- **Roles and permissions:** user management is basic today (four roles). Later: finer access for staff by position (e.g. Teacher, Bursar, Principal) and per-feature permissions.
+- **Roles and permissions:** four roles plus a super admin today. Later: finer access for staff by position (e.g. Teacher, Bursar, Principal) and per-feature permissions.
+- **Audit log:** keeping rows for a set time only (today they are kept forever), exporting to a spreadsheet, and showing the old value next to the new one.
 
 ---
 

@@ -16,6 +16,9 @@ const userSchema = new Schema(
     passwordHash: { type: String, required: true, select: false },
 
     role: { type: String, enum: ROLES, required: true },
+    // The super admin (the school's developer) is an admin who alone manages admin accounts and
+    // system settings. Set only by the server script `npm run superadmin`, never from the portal.
+    isSuperAdmin: { type: Boolean, default: false },
     // Only for staff, e.g. "Teacher", "Bursar", "Principal". Used later for finer access.
     position: { type: String, trim: true },
 
@@ -48,6 +51,7 @@ export function publicUser(user: UserDoc) {
     admissionNo: user.admissionNo,
     phone: user.phone,
     role: user.role,
+    isSuperAdmin: user.isSuperAdmin || undefined,
     position: user.position,
     isActive: user.isActive,
     mustChangePassword: user.mustChangePassword,

@@ -10,6 +10,7 @@ export type User = {
   admissionNo?: string;
   phone?: string;
   role: Role;
+  isSuperAdmin?: boolean; // the school's developer: manages admin accounts and system settings
   position?: string;
   isActive: boolean;
   mustChangePassword: boolean;

@@ -30,7 +30,8 @@ import { canManageFees } from "./fees/feeOptions";
 import Avatar from "./profile/Avatar";
 
 // finance: shown to admins and to staff whose position is Bursar or Principal (see feeOptions.ts).
-type MenuLink = { to: string; label: string; roles: Role[]; finance?: boolean };
+// superAdmin: shown only to the super admin.
+type MenuLink = { to: string; label: string; roles: Role[]; finance?: boolean; superAdmin?: boolean };
 type MenuSection = { title: string; icon: ComponentType<SVGProps<SVGSVGElement>>; links: MenuLink[] };
 
 const everyone: Role[] = ["admin", "staff", "student", "parent"];
@@ -45,7 +46,7 @@ const menuSections: MenuSection[] = [
       { to: "/portal/announcements", label: "Announcements", roles: everyone },
       { to: "/portal/announcements/manage", label: "Manage Announcements", roles: ["admin", "staff"] },
       { to: "/portal/messages", label: "Website Messages", roles: ["admin"] },
-      { to: "/portal/email-log", label: "Email Log", roles: ["admin"] },
+      { to: "/portal/email-log", label: "Email Log", roles: [], superAdmin: true },
     ],
   },
   {
@@ -119,7 +120,10 @@ const menuSections: MenuSection[] = [
   {
     title: "User Management",
     icon: UsersIcon,
-    links: [{ to: "/portal/users", label: "Users", roles: ["admin"] }],
+    links: [
+      { to: "/portal/users", label: "Users", roles: ["admin"] },
+      { to: "/portal/audit-log", label: "Audit Log", roles: [], superAdmin: true },
+    ],
   },
   {
     title: "My Account",
@@ -173,7 +177,9 @@ const PortalLayout = () => {
   const sections = menuSections
     .map((section) => ({
       ...section,
-      links: section.links.filter((link) => (link.finance ? canManageFees(user) : link.roles.includes(user.role))),
+      links: section.links.filter((link) =>
+        link.superAdmin ? Boolean(user.isSuperAdmin) : link.finance ? canManageFees(user) : link.roles.includes(user.role),
+      ),
     }))
     .filter((section) => section.links.length > 0);
 
@@ -211,7 +217,11 @@ const PortalLayout = () => {
     if (searchResults.length > 0) goTo(searchResults[0].to);
   };
 
-  const roleLabel = user.role === "staff" && user.position ? user.position : roleNames[user.role];
+  const roleLabel = user.isSuperAdmin
+    ? "Super admin"
+    : user.role === "staff" && user.position
+      ? user.position
+      : roleNames[user.role];
 
   return (
     <div className="portal">

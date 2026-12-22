@@ -1,7 +1,7 @@
 // Year-end promotion. Admin only: preview, run, the log of past runs, and undo.
 import { Router } from "express";
 import { z } from "zod";
-import { requireAuth, requireRole } from "../../middleware/auth.js";
+import { requireAuth, requireRole, requireSuperAdmin } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { buildPlan, runPromotion, summarise, undoPromotion } from "./promotion.js";
 import { PromotionRun, type PromotionEntry } from "./promotionRun.model.js";
@@ -104,7 +104,8 @@ router.get("/runs/:id", async (req, res) => {
 });
 
 // POST /api/promotion/runs/:id/undo — put everyone back.
-router.post("/runs/:id/undo", async (req, res) => {
+// Undoing a whole year's promotion is risky, so only the super admin can do it.
+router.post("/runs/:id/undo", requireSuperAdmin, async (req, res) => {
   const message = await undoPromotion(req.params.id, req.user!._id);
   res.json({ message });
 });

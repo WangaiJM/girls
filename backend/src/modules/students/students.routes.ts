@@ -185,6 +185,7 @@ router.post("/", requireRole("admin"), async (req, res) => {
 router.patch("/:id", requireRole("admin"), async (req, res) => {
   const data = studentSchema.parse(req.body);
   const student = await findStudentOr404(req.params.id);
+  res.locals.auditLabel = `${student.firstName} ${student.lastName} (${student.admissionNo})`; // for the audit log
   await checkAdmissionNoFree(data.admissionNo, student._id);
 
   student.set(await studentFields(data));
@@ -203,6 +204,7 @@ router.patch("/:id", requireRole("admin"), async (req, res) => {
 
 router.delete("/:id", requireRole("admin"), async (req, res) => {
   const student = await findStudentOr404(req.params.id);
+  res.locals.auditLabel = `${student.firstName} ${student.lastName} (${student.admissionNo})`; // for the audit log
   // Fee records are money owed and received, so they are never deleted with the student.
   if ((await Invoice.exists({ student: student._id })) || (await Payment.exists({ student: student._id }))) {
     throw new ApiError(400, "She has fee records, so her record can't be deleted. Set her status to Left instead.");

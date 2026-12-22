@@ -6,6 +6,7 @@ import { z } from "zod";
 import { isProduction } from "../../config/env.js";
 import { AUTH_COOKIE, createToken, requireAuth } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
+import { auditEvent } from "../audit/audit.js";
 import { User, publicUser } from "../users/user.model.js";
 
 const router = Router();
@@ -46,12 +47,19 @@ router.post("/login", loginLimiter, async (req, res) => {
 
   // Same message for "no such user" and "wrong password", so accounts can't be guessed.
   const passwordOk = user ? await bcrypt.compare(password, user.passwordHash) : false;
-  if (!user || !passwordOk) throw new ApiError(401, "Incorrect login details.");
-  if (!user.isActive) throw new ApiError(403, "Your account has been deactivated. Contact the school office.");
+  if (!user || !passwordOk) {
+    auditEvent({ action: "login-failed", area: "auth", user, details: { login }, ip: req.ip });
+    throw new ApiError(401, "Incorrect login details.");
+  }
+  if (!user.isActive) {
+    auditEvent({ action: "login-failed", area: "auth", user, details: { login, reason: "deactivated" }, ip: req.ip });
+    throw new ApiError(403, "Your account has been deactivated. Contact the school office.");
+  }
 
   user.lastLoginAt = new Date();
   await user.save();
 
+  auditEvent({ action: "login", area: "auth", user, details: { login }, ip: req.ip });
   setAuthCookie(res, user.id);
   res.json({ user: publicUser(user) });
 });

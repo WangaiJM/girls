@@ -442,7 +442,7 @@ const Dashboard = () => {
           <div>
             <h2>Dashboard</h2>
             <p className="portal-muted">
-              Welcome back, {user.firstName} ·{" "}
+              Welcome back, {user.lastName} ·{" "}
               {new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
             </p>
           </div>

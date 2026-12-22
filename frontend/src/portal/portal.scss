@@ -3056,3 +3056,22 @@ img.avatar-photo {
     width: 100%;
   }
 }
+
+// ---- Audit Log (super admin) ----
+
+.audit-table__when {
+  white-space: nowrap;
+}
+
+.audit-table__details {
+  max-width: 42rem;
+  max-height: 24rem;
+  overflow: auto;
+  margin: 0 0 0.4rem;
+  padding: 0.8rem;
+  font-size: 1.2rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--surface-muted);
+  border-radius: 6px;
+}

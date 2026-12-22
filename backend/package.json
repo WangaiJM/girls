@@ -13,7 +13,8 @@
     "reset-password": "tsx scripts/reset-password.ts",
     "seed:demo": "tsx scripts/seed-demo.ts",
     "mpesa:register": "tsx scripts/mpesa-register-urls.ts",
-    "gallery:import": "tsx scripts/import-gallery.ts"
+    "gallery:import": "tsx scripts/import-gallery.ts",
+    "superadmin": "tsx scripts/super-admin.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

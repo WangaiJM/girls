@@ -18,11 +18,12 @@ type FormValues = {
 type Props = {
   user?: User; // the user being edited; leave out to add a new user
   isSelf?: boolean; // editing your own account: role cannot be changed
+  canMakeAdmin?: boolean; // only the super admin may give the admin role
   onSaved: (user: User, message: string) => void;
   onCancel: () => void;
 };
 
-const UserForm = ({ user, isSelf = false, onSaved, onCancel }: Props) => {
+const UserForm = ({ user, isSelf = false, canMakeAdmin = false, onSaved, onCancel }: Props) => {
   const isEditing = Boolean(user);
 
   const [values, setValues] = useState<FormValues>({
@@ -97,9 +98,11 @@ const UserForm = ({ user, isSelf = false, onSaved, onCancel }: Props) => {
       <label className="portal-field">
         Role
         <select value={values.role} onChange={(e) => update("role", e.target.value)} disabled={isSelf}>
-          {roleOptions.map((option) => (
-            <option key={option.value} value={option.value}>{option.label}</option>
-          ))}
+          {roleOptions
+            .filter((option) => option.value !== "admin" || canMakeAdmin || values.role === "admin")
+            .map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
         </select>
       </label>
       {values.role === "staff" && (

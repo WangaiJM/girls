@@ -2,7 +2,7 @@
 // Anyone can read it (the website needs it); only admins can change it. A save goes live at once.
 import { Router } from "express";
 import { z } from "zod";
-import { requireAuth, requireRole } from "../../middleware/auth.js";
+import { isSuperAdmin, requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { todayInKenya } from "../attendance/attendance.model.js";
 import { SchoolClass } from "../classes/schoolClass.model.js";
@@ -83,6 +83,9 @@ router.put("/pages/:page", requireAuth, requireRole("admin"), async (req, res) =
   const page = pageId(req.params.page);
   const { content } = saveSchema.parse(req.body);
   const existing = (await PageContent.findOne({ page }).lean()) as unknown as PageRecord | null;
+  // Throwing away all of a page's changes at once is for the super admin only.
+  const isRestore = Object.keys(content).length === 0 && Object.keys(existing?.content ?? {}).length > 0;
+  if (isRestore && !isSuperAdmin(req.user)) throw new ApiError(403, "Only the super admin can restore a page to its original text.");
   await PageContent.updateOne(
     { page },
     { $set: { content, previous: existing?.content ?? {}, updatedBy: req.user!._id } },

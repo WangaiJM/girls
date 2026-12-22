@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../api/client";
+import { useAuth } from "../../auth/authContext";
 import type { PromotionAction, PromotionEntry, PromotionPlan, PromotionRun, SchoolClass } from "../../api/types";
 import { currentYear } from "../students/studentOptions";
 
@@ -28,6 +29,7 @@ function countText(counts: Record<PromotionAction, number>) {
 }
 
 const Promotion = () => {
+  const { user } = useAuth();
   const [years, setYears] = useState<number[]>([]);
   const [fromYear, setFromYear] = useState("");
   const [repeatIds, setRepeatIds] = useState<string[]>([]);
@@ -94,7 +96,7 @@ const Promotion = () => {
     if (!plan) return;
     const sure = window.confirm(
       `Promote ${plan.rows.length} students from ${plan.fromYear} to ${plan.toYear}?\n\n` +
-        "Graduates' logins will be switched off. You can undo this afterwards from the list below.",
+        "Graduates' logins will be switched off. Only the super admin can undo it afterwards.",
     );
     if (!sure) return;
 
@@ -200,7 +202,7 @@ const Promotion = () => {
           {plan.alreadyRunAt && (
             <p className="portal-notice">
               The {plan.fromYear} classes were already promoted on {formatDate(plan.alreadyRunAt)}. To run it again,
-              undo that promotion below first.
+              the super admin must first undo that promotion below.
             </p>
           )}
 
@@ -330,7 +332,7 @@ const Promotion = () => {
                     <button type="button" onClick={() => toggleRunDetails(run)}>
                       {openRunId === run.id ? "Hide" : "View"}
                     </button>
-                    {run.canUndo && (
+                    {run.canUndo && user?.isSuperAdmin && (
                       <button type="button" className="danger" onClick={() => undoRun(run)}>Undo</button>
                     )}
                   </td>

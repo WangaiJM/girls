@@ -2,7 +2,7 @@
 
 This document explains **why** the school website is being extended with a backend, **what** has been decided, and **how** the work is broken into phases. Update it at the end of every phase.
 
-_Last updated: 23 December 2026 · Current status: fees with M-Pesa (test mode) built; email made ready for going live; announcements have formatting and attachments; the Gallery is managed in the portal; everyone has a profile with a passport photo; a super admin manages admin accounts and reads an audit log. Added 23 December: a fees card on the dashboard, printing with the school letterhead (receipts, statements, timetables, report cards), the Class Marks Report, class teacher and principal remarks on report cards, PDF report cards (one student or a whole class), and emailing parents when report cards are ready. Next: connect the school's mailbox, try M-Pesa on the Daraja sandbox, then the school's paybill. Planned: card payments for fees and donations (Paystack)_
+_Last updated: 23 December 2026 · Current status: fees with M-Pesa (test mode) built; email made ready for going live; announcements have formatting and attachments; the Gallery is managed in the portal; everyone has a profile with a passport photo; a super admin manages admin accounts and reads an audit log. Added 23 December: a fees card on the dashboard, printing with the school letterhead (receipts, statements, timetables, report cards), the Class Marks Report, class teacher and principal remarks on report cards, PDF report cards (one student or a whole class), emailing parents when report cards are ready, lighter website photos with phone-sized copies, the 2027 Admission page, and announcements to parents and the public limited to the principal and admins. Next: connect the school's mailbox, try M-Pesa on the Daraja sandbox, then the school's paybill. Planned: card payments for fees and donations (Paystack)_
 
 ---
 
@@ -131,7 +131,7 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 - Fields: title, message, audience (public website / staff / students / parents), important (pinned), publish date, hide-after date.
 - Public announcements appear in **News & Announcements** on the Home page. The section stays hidden if there are none or the backend can't be reached.
 - Each portal user sees their role's announcements plus public ones; admins see all. The dashboard shows the latest three.
-- Admins and staff post from **Manage Announcements**, with status Scheduled / Live / Expired. Staff can change only their own; admins can change any.
+- Admins and staff post from **Manage Announcements**, with status Scheduled / Live / Expired. Staff can change only their own; admins can change any. Only admins and the principal (staff with position Principal) can post to **parents or the public website**; other teachers post to staff and students (added later).
 - Optional "email it to the audience" when posting.
 
 ### ✅ Phase 3: Student management

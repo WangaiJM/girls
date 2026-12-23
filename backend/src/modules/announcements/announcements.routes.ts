@@ -2,7 +2,7 @@
 // Attachments (pictures and PDFs) are uploaded first, then listed by id when the announcement is saved.
 import express, { Router } from "express";
 import { z } from "zod";
-import { optionalUser, requireAuth, requireRole } from "../../middleware/auth.js";
+import { isPrincipal, optionalUser, requireAuth, requireRole } from "../../middleware/auth.js";
 import { sendEmail } from "../../services/mailer.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { mailingProgress } from "../email/mailingProgress.js";
@@ -79,6 +79,15 @@ function checkCanEdit(user: UserDoc, announcement: InstanceType<typeof Announcem
   if (user.role === "admin") return;
   if (String(announcement.author) !== user.id) {
     throw new ApiError(403, "You can only change announcements you created.");
+  }
+}
+
+// Parents and the public hear from the school through the principal or an admin;
+// other teachers may post to staff and students only.
+function checkAudience(user: UserDoc, audience: string[]) {
+  if (isPrincipal(user)) return;
+  if (audience.some((a) => a === "parent" || a === "public")) {
+    throw new ApiError(403, "Only the principal or an admin can post announcements to parents or the public.");
   }
 }
 
@@ -271,6 +280,7 @@ router.post(
 
 router.post("/", requireAuth, requireRole("admin", "staff"), async (req, res) => {
   const data = announcementSchema.parse(req.body);
+  checkAudience(req.user!, data.audience);
   checkDates(data.publishAt, data.expiresAt);
   const attachments = await checkAttachments(data.attachments ?? [], req.user!);
 
@@ -313,6 +323,7 @@ router.patch("/:id", requireAuth, requireRole("admin", "staff"), async (req, res
   if (data.pinned !== undefined) announcement.pinned = data.pinned;
   if (data.publishAt !== undefined) announcement.publishAt = data.publishAt ?? new Date();
   if (data.expiresAt !== undefined) announcement.expiresAt = data.expiresAt ?? undefined;
+  checkAudience(req.user!, announcement.audience); // as saved, so an old one to parents must drop them
   checkDates(announcement.publishAt, announcement.expiresAt);
 
   let attachments: Attachment[] | undefined;

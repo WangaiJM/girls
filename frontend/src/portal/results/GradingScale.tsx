@@ -96,13 +96,16 @@ const GradingScale = () => {
           </div>
         )}
       </div>
-      <p className="portal-muted">
-        {isDefault
-          ? "This is the standard 8-level CBC scale. Edit it if the school uses a different one."
-          : "This is the school's own scale."}{" "}
-        Percentages are rounded to the nearest whole number before the level is looked up. Changes apply to all
-        report cards straight away.
-      </p>
+      {/* Only admins change the scale, so only they need the note on how it applies. */}
+      {isAdmin && (
+        <p className="portal-muted">
+          {isDefault
+            ? "This is the standard 8-level CBC scale. Edit it if the school uses a different one."
+            : "This is the school's own scale."}{" "}
+          Percentages are rounded to the nearest whole number before the level is looked up. Changes apply to all
+          report cards straight away.
+        </p>
+      )}
 
       {error && (
         <div className="portal-error" role="alert">

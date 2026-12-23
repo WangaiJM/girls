@@ -619,3 +619,26 @@ export type PaybillPayment = {
   simulated: boolean;
   createdAt: string;
 };
+
+// Emailing report cards to parents (admins): what a mailing would do, and past mailings.
+export type ReportMailing = {
+  id: string;
+  year: number;
+  term: number;
+  label: string; // a class name or "Whole school"
+  students: number;
+  emails: number;
+  at?: string;
+  by?: string;
+  progress?: { waiting: number; sent: number; failed: number; bounced: number };
+};
+
+export type ReportEmailPreview = {
+  year: number;
+  term: number;
+  label: string;
+  classes: { id: string; name: string; released: boolean; students: number; reached: number }[];
+  problems: { id: string; name: string; className: string; reason: string }[];
+  totals: { students: number; emails: number };
+  earlier: ReportMailing[];
+};

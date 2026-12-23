@@ -7,11 +7,12 @@ import Letterhead from "../Letterhead";
 import { profilePhotoUrl } from "../profile/profileOptions";
 import { typeNames } from "./resultOptions";
 
-type Props = { studentId: string };
+// initialTerm: "2027-1" to open that term (e.g. from a "report card ready" email); otherwise the latest.
+type Props = { studentId: string; initialTerm?: string };
 
-const ReportCard = ({ studentId }: Props) => {
+const ReportCard = ({ studentId, initialTerm = "" }: Props) => {
   const [data, setData] = useState<ReportCardData | null>(null);
-  const [term, setTerm] = useState(""); // "2027-1"; empty = latest
+  const [term, setTerm] = useState(initialTerm); // "2027-1"; empty = latest
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [downloading, setDownloading] = useState(false);

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { optionalUser, requireAuth, requireRole } from "../../middleware/auth.js";
 import { sendEmail } from "../../services/mailer.js";
 import { ApiError } from "../../utils/ApiError.js";
-import { EmailLog } from "../email/emailLog.model.js";
+import { mailingProgress } from "../email/mailingProgress.js";
 import { looksLike, MAX_IMAGE_BYTES, MAX_PDF_BYTES, MEDIA_TYPES } from "../site/media.model.js";
 import { User, type UserDoc } from "../users/user.model.js";
 import { AUDIENCES, Announcement, liveFilter } from "./announcement.model.js";
@@ -176,25 +176,6 @@ async function emailAudience(announcement: InstanceType<typeof Announcement>, au
   }
 
   return recipients.length;
-}
-
-// How far each announcement's mailing has got, counted from the email log by batch.
-async function mailingProgress(ids: string[]) {
-  const progress = new Map<string, { waiting: number; sent: number; failed: number; bounced: number }>();
-  if (ids.length === 0) return progress;
-  const counts = await EmailLog.aggregate<{ _id: { batch: string; status: string }; count: number }>([
-    { $match: { batch: { $in: ids } } },
-    { $group: { _id: { batch: "$batch", status: "$status" }, count: { $sum: 1 } } },
-  ]);
-  for (const { _id, count } of counts) {
-    const row = progress.get(_id.batch) ?? { waiting: 0, sent: 0, failed: 0, bounced: 0 };
-    if (_id.status === "queued" || _id.status === "sending") row.waiting += count;
-    else if (_id.status === "failed") row.failed += count;
-    else if (_id.status === "bounced") row.bounced += count;
-    else row.sent += count; // sent, or printed in development mode
-    progress.set(_id.batch, row);
-  }
-  return progress;
 }
 
 // ---------- Public ----------

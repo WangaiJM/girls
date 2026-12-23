@@ -33,6 +33,7 @@ import Promotion from "../portal/promotion/Promotion";
 import Assessments from "../portal/results/Assessments";
 import ClassMarksReport from "../portal/results/ClassMarksReport";
 import ReportRemarks from "../portal/results/ReportRemarks";
+import EmailReportCards from "../portal/results/EmailReportCards";
 import EnterMarks from "../portal/results/EnterMarks";
 import GradingScale from "../portal/results/GradingScale";
 import MyResults from "../portal/results/MyResults";
@@ -314,6 +315,14 @@ const AppRoutes = () => (
         element={
           <ProtectedRoute roles={["admin", "staff"]}>
             <ReportRemarks />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="report-emails"
+        element={
+          <ProtectedRoute roles={["admin"]}>
+            <EmailReportCards />
           </ProtectedRoute>
         }
       />

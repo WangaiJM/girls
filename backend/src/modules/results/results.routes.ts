@@ -19,6 +19,9 @@ import { buildBroadsheet, classMembers } from "./broadsheet.js";
 import { reportCard } from "./report.js";
 import { photoBytes, reportCardsPdf } from "./reportPdf.js";
 import { REMARK_KINDS, REMARK_MAX, ReportRemark, type RemarkKind } from "./reportRemark.model.js";
+import { earlierMailings, mailingView, planReportEmails, sendReportEmails } from "./reportEmails.js";
+import { ReportMailing } from "./reportMailing.model.js";
+import { mailingProgress } from "../email/mailingProgress.js";
 
 const router = Router();
 router.use(requireAuth);
@@ -476,6 +479,52 @@ router.get("/report-cards/pdf", requireRole("admin", "staff"), async (req, res) 
 
   const pdf = await reportCardsPdf(pages);
   sendPdf(res, pdf, `Report cards ${className(schoolClass)} ${schoolClass.year} Term ${query.term}.pdf`);
+});
+
+// ---------- Emailing report cards to parents (admins) ----------
+
+const reportEmailSchema = z.object({
+  year: z.coerce.number().int().min(2000, "Pick a year").max(2100, "Pick a year"),
+  term: z.coerce.number().int().min(1, "Term must be 1, 2 or 3").max(3, "Term must be 1, 2 or 3"),
+  classId: z.string().optional(), // empty = the whole school (every class of that year)
+});
+
+async function reportEmailPlan(input: unknown) {
+  const choice = reportEmailSchema.parse(input);
+  const plan = await planReportEmails({ ...choice, classId: choice.classId || undefined });
+  if (choice.classId && plan.classes.length === 0) throw new ApiError(404, "Class not found.");
+  return plan;
+}
+
+// GET /api/results/report-emails/preview?year=2027&term=1[&classId=...] — who would be emailed,
+// who can't be, and earlier mailings for that term. Sends nothing.
+router.get("/report-emails/preview", requireRole("admin"), async (req, res) => {
+  const plan = await reportEmailPlan(req.query);
+  const { recipients: _recipients, classIds: _classIds, ...preview } = plan;
+  res.json({ ...preview, earlier: await earlierMailings(plan) });
+});
+
+// POST /api/results/report-emails { year, term, classId? } — queue the emails.
+router.post("/report-emails", requireRole("admin"), async (req, res) => {
+  const plan = await reportEmailPlan(req.body);
+  if (plan.classes.length > 0 && plan.classes.every((c) => !c.released)) {
+    throw new ApiError(400, `No results for Term ${plan.term}, ${plan.year} are released yet, so there is nothing to tell parents.`);
+  }
+  if (plan.totals.emails === 0) throw new ApiError(400, "None of these students has a parent who can be emailed.");
+
+  const mailing = await sendReportEmails(plan, req.user!._id);
+  res.locals.auditLabel = `${plan.label}, Term ${plan.term} ${plan.year}`; // for the audit log
+  res.status(201).json({
+    mailing: mailingView(mailing.toObject()),
+    message: `${plan.totals.emails} email${plan.totals.emails === 1 ? "" : "s"} queued for the parents of ${plan.totals.students} student${plan.totals.students === 1 ? "" : "s"}.`,
+  });
+});
+
+// GET /api/results/report-emails — the latest 30 mailings, with how far each has got.
+router.get("/report-emails", requireRole("admin"), async (_req, res) => {
+  const mailings = await ReportMailing.find().sort({ createdAt: -1 }).limit(30).populate("sentBy", "firstName lastName").lean();
+  const progress = await mailingProgress(mailings.map((m) => String(m._id)));
+  res.json({ mailings: mailings.map((m) => ({ ...mailingView(m), progress: progress.get(String(m._id)) })) });
 });
 
 export default router;

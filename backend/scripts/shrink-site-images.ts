@@ -2,6 +2,7 @@
 // frontend/src/assets/images/site/:
 //   <name>.jpg        at most 1600 px wide, for computers
 //   <name>-phone.jpg  960 px wide, which phones download instead (only for wider photos)
+//   favicon.png, apple-touch-icon.png  the logo as square icons for the browser tab and phones
 // The pages import the copies from site/. Each copy is made from the full-size photo in
 // assets/images/originals (the photo in assets/images is copied there first if it isn't yet),
 // so running this again never loses quality.
@@ -75,4 +76,18 @@ for (const name of [...names].sort()) {
     fs.rmSync(phoneFile, { force: true }); // a photo replaced by a small one has no phone copy
   }
   console.log(line);
+}
+
+// The browser tab icon and the phone home-screen icon: the logo centred on a white square.
+const logoOriginal = path.join(ORIGINALS, "logo.jpg");
+if (fs.existsSync(logoOriginal)) {
+  for (const [file, size] of [["favicon.png", 64], ["apple-touch-icon.png", 180]] as const) {
+    const icon = await sharp(fs.readFileSync(logoOriginal))
+      .resize({ width: size, height: size, fit: "contain", background: "#ffffff" })
+      .flatten({ background: "#ffffff" })
+      .png()
+      .toBuffer();
+    fs.writeFileSync(path.join(SITE, file), icon);
+    console.log(`${file}: ${size} x ${size}, ${kb(icon.length)}`);
+  }
 }

@@ -12,9 +12,6 @@ const contactMessageSchema = new Schema(
     isRead: { type: Boolean, default: false },
     // When it was answered from Principal's Email (Website Messages → Reply from principal@).
     repliedAt: { type: Date },
-    // The hidden spam-trap field was filled in. Usually a spam bot, but browser
-    // autofill can do it too, so the message is kept (not emailed) for an admin to check.
-    isSpam: { type: Boolean, default: false },
   },
   { timestamps: true },
 );

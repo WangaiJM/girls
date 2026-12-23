@@ -123,7 +123,6 @@ const Messages = () => {
               <button type="button" className="message__summary" onClick={() => toggleOpen(message)}>
                 <span>
                   <strong>
-                    {message.isSpam && <span className="portal-badge portal-badge--grey">Possible spam</span>}{" "}
                     {message.repliedAt && <span className="portal-badge portal-badge--grey">Replied</span>}{" "}
                     {message.subject}
                   </strong>
@@ -141,12 +140,6 @@ const Messages = () => {
                     {"  ·  "}
                     <strong>Phone:</strong> <a href={`tel:${message.phone}`}>{message.phone}</a>
                   </p>
-                  {message.isSpam && (
-                    <p className="portal-notice">
-                      This message filled in a hidden field that only spam bots normally see, so no emails were
-                      sent for it. Browser autofill can occasionally cause this — if it looks genuine, reply by email.
-                    </p>
-                  )}
                   <p className="message__body">{message.message}</p>
                   {message.repliedAt && (
                     <p className="portal-muted">Replied from Principal's Email on {formatDateTime(message.repliedAt)}.</p>

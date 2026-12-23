@@ -123,7 +123,7 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 
 **Contact form**
 - `POST /api/contact` saves each message, emails the office (`SCHOOL_OFFICE_EMAIL`, "Reply" goes to the sender) and sends the visitor an automatic confirmation.
-- Same validation as the website form, a hidden spam trap, and at most 5 messages per hour per visitor.
+- Same validation as the website form, and at most 5 messages per hour per visitor. (A hidden spam-trap field was removed in December 2026: browser autofill filled it for real visitors, whose messages were then held back without emails.)
 - Admins read messages under **Website Messages**: opening one marks it read, with reply-by-email, mark unread and delete. Whoever can open Principal's Email gets **Reply from principal@** instead: it opens a reply there with the address, "Re:" subject and the visitor's message quoted, and once sent the message shows **Replied** with the date. Other admins' button opens their own mail program.
 - Formspree has been removed: the website's contact form always uses the school's backend.
 
@@ -145,7 +145,7 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 - Changing a student's status away from Active (transferred, graduated or left) switches her login off; setting it back to Active switches it on again. A login created for, or linked to, a student who has left starts switched off. Parent accounts are not changed.
 - A student's class must be for her grade.
 - **Login account:** an admin can create one from her record (she logs in with her admission number). An existing student account with the same admission number is linked instead of duplicated. Editing the record keeps the login's name and admission number in step.
-- **Parents:** link existing parent accounts, or create a new parent account from her record. One parent can be linked to several daughters.
+- **Parents:** link existing parent accounts, or create a new parent account from her record (emailing them a link to choose a password, or with a temporary password). **Edit** beside a linked parent changes their name, email (also their login) and phone; it is their account, so the change shows for all their daughters. One parent can be linked to several daughters.
 - Deleting a user account removes it from any student record and class.
 
 **Who sees what**

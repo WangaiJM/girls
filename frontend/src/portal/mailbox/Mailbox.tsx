@@ -1,6 +1,7 @@
 // Principal's Email: the principal@ mailbox (the same mail as in webmail), for the person who logs in
 // with that address and the super admin. Folders, a list of emails, a reader and a compose panel.
 import { useEffect, useState, type FormEvent } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { api } from "../../api/client";
 import type { MailFolder, MailSummary } from "../../api/types";
 import MailCompose from "./MailCompose";
@@ -21,7 +22,14 @@ const Mailbox = () => {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [openUid, setOpenUid] = useState<number | null>(null);
-  const [draft, setDraft] = useState<Draft | null>(null);
+  // Website Messages → "Reply from principal@" opens this page with a draft ready.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [draft, setDraft] = useState<Draft | null>(() => (location.state as { draft?: Draft } | null)?.draft ?? null);
+  // Forget the draft in the page's history, so going back or reloading doesn't open it again.
+  useEffect(() => {
+    if ((location.state as { draft?: Draft } | null)?.draft) navigate(".", { replace: true, state: null });
+  }, [location.state, navigate]);
   // Bumped to load the list and folders again (after sending, moving, or the 60-second check).
   const [reloadKey, setReloadKey] = useState(0);
 

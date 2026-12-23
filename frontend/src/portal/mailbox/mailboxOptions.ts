@@ -42,7 +42,21 @@ export type Draft = {
   text: string;
   replyTo?: { folder: string; uid: number };
   forward?: { folder: string; uid: number; files: string[] }; // the original's attachments go along
+  contactMessageId?: string; // a reply to a Website Messages message (marked answered once sent)
 };
+
+// A reply to a message from the website's Contact page, with the message quoted below.
+export function contactReplyDraft(message: { _id: string; firstName: string; lastName: string; email: string; subject: string; message: string; createdAt: string }): Draft {
+  const when = new Date(message.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const quoted = message.message.split("\n").map((line) => `> ${line}`).join("\n");
+  return {
+    to: message.email,
+    cc: "",
+    subject: /^re:/i.test(message.subject) ? message.subject : `Re: ${message.subject}`,
+    text: `Dear ${message.firstName},\n\n\n\nOn ${when}, ${message.firstName} ${message.lastName} wrote through the school website:\n${quoted}`,
+    contactMessageId: message._id,
+  };
+}
 
 export const emptyDraft = (): Draft => ({ to: "", cc: "", subject: "", text: "" });
 

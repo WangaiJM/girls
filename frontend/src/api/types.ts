@@ -57,6 +57,7 @@ export type ContactMessage = {
   message: string;
   isRead: boolean;
   isSpam: boolean; // spam-trap field was filled (bot, or sometimes browser autofill)
+  repliedAt?: string; // answered from Principal's Email
   createdAt: string;
 };
 

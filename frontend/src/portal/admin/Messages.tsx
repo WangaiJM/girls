@@ -1,10 +1,15 @@
 // Admin: messages sent through the website's Contact page.
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../../api/client";
+import { useAuth } from "../../auth/authContext";
+import { contactReplyDraft } from "../mailbox/mailboxOptions";
 import type { ContactMessage } from "../../api/types";
 import { formatDateTime } from "../../utils/date";
 
 const Messages = () => {
+  // Whoever can open principal@ in the portal replies from there; other admins use their mail app.
+  const { user } = useAuth();
   const [messages, setMessages] = useState<ContactMessage[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [onlyUnread, setOnlyUnread] = useState(false);
@@ -119,6 +124,7 @@ const Messages = () => {
                 <span>
                   <strong>
                     {message.isSpam && <span className="portal-badge portal-badge--grey">Possible spam</span>}{" "}
+                    {message.repliedAt && <span className="portal-badge portal-badge--grey">Replied</span>}{" "}
                     {message.subject}
                   </strong>
                   <small>
@@ -142,10 +148,19 @@ const Messages = () => {
                     </p>
                   )}
                   <p className="message__body">{message.message}</p>
+                  {message.repliedAt && (
+                    <p className="portal-muted">Replied from Principal's Email on {formatDateTime(message.repliedAt)}.</p>
+                  )}
                   <div className="portal-table__actions">
-                    <a className="portal-button" href={`mailto:${message.email}?subject=Re: ${message.subject}`}>
-                      Reply by email
-                    </a>{" "}
+                    {user?.canUseMailbox ? (
+                      <Link className="portal-button" to="/portal/mailbox" state={{ draft: contactReplyDraft(message) }}>
+                        Reply from principal@
+                      </Link>
+                    ) : (
+                      <a className="portal-button" href={`mailto:${message.email}?subject=Re: ${message.subject}`}>
+                        Reply by email
+                      </a>
+                    )}{" "}
                     <button type="button" onClick={() => setRead(message, false)}>Mark as unread</button>
                     <button type="button" className="danger" onClick={() => deleteMessage(message)}>Delete</button>
                   </div>

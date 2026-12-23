@@ -35,7 +35,12 @@ const MailCompose = ({ draft, onClose, onSent }: Props) => {
   // Focus: the To box for a new email or forward, the top of the message for a reply.
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
-    if (draft.replyTo && textRef.current) {
+    if (draft.contactMessageId && textRef.current) {
+      // A website message reply starts "Dear …,": put the cursor on the empty line after it.
+      const at = draft.text.indexOf("\n\n") + 2;
+      textRef.current.focus();
+      textRef.current.setSelectionRange(at, at);
+    } else if (draft.replyTo && textRef.current) {
       textRef.current.focus();
       textRef.current.setSelectionRange(0, 0);
     } else {
@@ -52,7 +57,7 @@ const MailCompose = ({ draft, onClose, onSent }: Props) => {
       document.body.style.overflow = overflow;
       opener?.focus();
     };
-  }, [draft.replyTo]);
+  }, [draft.replyTo, draft.contactMessageId, draft.text]);
 
   const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
 
@@ -81,6 +86,7 @@ const MailCompose = ({ draft, onClose, onSent }: Props) => {
         files: encoded,
         replyTo: draft.replyTo,
         forward: draft.forward && { folder: draft.forward.folder, uid: draft.forward.uid },
+        contactMessageId: draft.contactMessageId,
       };
       const data = await api<{ message: string }>("/mailbox/send", { method: "POST", body });
       onSent(data.message);
@@ -90,7 +96,7 @@ const MailCompose = ({ draft, onClose, onSent }: Props) => {
     }
   };
 
-  const title = draft.replyTo ? "Reply" : draft.forward ? "Forward" : "New email";
+  const title = draft.replyTo || draft.contactMessageId ? "Reply" : draft.forward ? "Forward" : "New email";
 
   return (
     <div className="email-viewer" onClick={(event) => event.target === event.currentTarget && close()}>

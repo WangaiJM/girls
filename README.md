@@ -30,8 +30,8 @@ This repository holds two things:
 
 - **The public school website:** information about the school, admissions, programmes, facilities, donations, contacts, upcoming events and a photo gallery in albums. Admins edit the pages and manage the gallery from the portal, without changing code.
 - **The school portal** at `/portal`, where admins, staff, students and parents log in. Each role sees what is relevant to it:
-  - users and roles (with a super admin above the other admins, and an audit log of every change and login), and a profile with a passport photo for everyone
-  - announcements (with formatting, pictures and PDFs) and email
+  - users and roles (with a super admin above the other admins, and an audit log of every change and login), a profile with a passport photo for everyone, and "forgot password" and new-account links by email
+  - announcements (with formatting, pictures and PDFs), email, and the principal@ mailbox (with replies to website messages)
   - classes and student records
   - results (marks typed in or uploaded from a spreadsheet), report cards (with class teacher and principal remarks, downloadable as PDFs one at a time or a whole class at once, and an email telling parents when they are ready) and a class marks report
   - year-end promotion

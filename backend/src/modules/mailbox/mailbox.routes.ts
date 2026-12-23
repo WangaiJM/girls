@@ -15,6 +15,7 @@ import {
   trashMessage,
 } from "./mailbox.js";
 import { canUseMailbox, mailboxAddress, mailboxConfigured } from "./mailboxAccess.js";
+import { ContactMessage } from "../contact/contactMessage.model.js";
 
 const router = Router();
 
@@ -100,6 +101,8 @@ const sendSchema = z.object({
     .default([]),
   replyTo: z.object({ folder: folderSchema, uid: uidSchema }).optional(),
   forward: z.object({ folder: folderSchema, uid: uidSchema }).optional(),
+  // A reply to a Website Messages message: marked answered once sent.
+  contactMessageId: z.string().regex(/^[0-9a-f]{24}$/).optional(),
 });
 
 router.post("/send", async (req, res) => {
@@ -111,6 +114,9 @@ router.post("/send", async (req, res) => {
   }
   res.locals.auditLabel = body.subject;
   await sendFromMailbox({ ...body, files });
+  if (body.contactMessageId) {
+    await ContactMessage.updateOne({ _id: body.contactMessageId }, { repliedAt: new Date(), isRead: true });
+  }
   res.json({ message: `Sent to ${[...body.to, ...body.cc].join(", ")}.` });
 });
 

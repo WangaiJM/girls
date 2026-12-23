@@ -177,6 +177,7 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 **Mark entry** (`/api/results/marks`)
 - Pick an assessment, then a class and subject. The sheet lists the class's active students who take that subject.
 - The % and level show as you type. Each mark can carry an optional comment. An empty box clears the mark.
+- **From a spreadsheet** (added later): **Download sheet (CSV)** gives the open sheet (admission number, name, score, comment) to fill in with Excel; **Upload CSV** reads it in the browser and fills in the boxes, matching students by admission number (capitals and spaces ignored) and the columns by their headings ("Adm…", "Score…" or "Mark…", optional "Comment…"). A blank score, or a student missing from the file, leaves that box as it was, so a half-filled file can't wipe marks. Scores outside 0 to the total, and admission numbers not on the sheet, are listed and skipped. Nothing is saved until **Save marks**, so the usual checks apply (only the subject's teacher, no changes by teachers after release, which also hides the upload).
 
 **Report cards** (`/api/results/report/:studentId`)
 - Each subject shows its scores per assessment, the **weighted term %**, the CBC level and points.
@@ -436,7 +437,7 @@ These are known follow-ups, deliberately left simple for now:
 - **Gallery:** moving a photo to another album, dragging photos to reorder them, and showing an album's photos on other pages.
 - **Announcements:** pictures inside the text (today they show below it), and formatting in the HTML email (today the email gets plain text).
 - **Student import:** if the school's own spreadsheet uses different column names, add a column-matching step; optionally allow updating existing students from a file. Excel (.xlsx) upload if CSV proves awkward.
-- **Results and reports:** subject analysis (e.g. how each subject did across classes and terms); remark suggestions by level; a position in class on the report card (if the school wants it); uploading marks from a spreadsheet; later, one Reports page listing every report a user can open.
+- **Results and reports:** subject analysis (e.g. how each subject did across classes and terms); remark suggestions by level; a position in class on the report card (if the school wants it); later, one Reports page listing every report a user can open.
 - **Calendar and to-do:** repeating events, exporting to Google Calendar (iCal), email reminders for tasks due (needs a scheduled job on the server), and turning an event into a to-do.
 - **Timetable:** Saturday lessons (only Monday to Friday today), and a whole-school view to spot clashes.
 - **Attendance:** taking it per lesson instead of once a day; an email or SMS when an absence is corrected; SMS to parents instead of only email.

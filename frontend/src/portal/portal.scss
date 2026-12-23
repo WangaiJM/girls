@@ -1178,6 +1178,20 @@
 }
 
 // ---------- Report remarks page ----------
+// Enter Marks: the Upload CSV button is a label around a hidden file box.
+.mark-upload {
+  display: inline-block;
+}
+
+.portal-toolbar .portal-muted {
+  align-self: center;
+}
+
+.mark-upload__problems {
+  margin: 0.8rem 0 0 2rem;
+  line-height: 1.6;
+}
+
 .remark-sheet {
   td {
     vertical-align: top;

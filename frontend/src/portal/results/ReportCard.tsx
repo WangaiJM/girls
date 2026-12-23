@@ -1,7 +1,7 @@
 // A student's report card for one term: each subject's scores, weighted term result,
 // CBC level and points. Used on the staff student page and on "My Results".
 import { useEffect, useState } from "react";
-import { api } from "../../api/client";
+import { api, downloadApiFile } from "../../api/client";
 import type { ReportCardData } from "../../api/types";
 import Letterhead from "../Letterhead";
 import { profilePhotoUrl } from "../profile/profileOptions";
@@ -14,6 +14,8 @@ const ReportCard = ({ studentId }: Props) => {
   const [term, setTerm] = useState(""); // "2027-1"; empty = latest
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState("");
 
   useEffect(() => {
     const [year, termNo] = term.split("-");
@@ -34,6 +36,19 @@ const ReportCard = ({ studentId }: Props) => {
   const { student, terms, report } = data;
   const unreleased = report?.assessments.filter((a) => !a.released) ?? [];
 
+  const downloadPdf = async () => {
+    if (!report) return;
+    setDownloading(true);
+    setDownloadError("");
+    try {
+      await downloadApiFile(`/results/report/${studentId}/pdf?year=${report.year}&term=${report.term}`);
+    } catch (err) {
+      setDownloadError(err instanceof Error ? err.message : "Could not make the PDF.");
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   return (
     <div className="report-card">
       <div className="portal-heading no-print">
@@ -49,11 +64,17 @@ const ReportCard = ({ studentId }: Props) => {
           ))}
         </select>
         {report && (
-          <button type="button" className="portal-button portal-button--light" onClick={() => window.print()}>
-            Print
-          </button>
+          <span className="portal-heading__side">
+            <button type="button" className="portal-button portal-button--light" onClick={downloadPdf} disabled={downloading}>
+              {downloading ? "Making PDF…" : "Download PDF"}
+            </button>
+            <button type="button" className="portal-button portal-button--light" onClick={() => window.print()}>
+              Print
+            </button>
+          </span>
         )}
       </div>
+      {downloadError && <p className="portal-error no-print" role="alert">{downloadError}</p>}
 
       <div className="portal-card">
         <Letterhead title="Report Card" />
@@ -161,6 +182,19 @@ const ReportCard = ({ studentId }: Props) => {
             counted as zero. Levels:{" "}
             {report.bands.map((b, i) => `${b.code} ${b.min}–${i === 0 ? 100 : report.bands[i - 1].min - 1}%`).join(", ")}.
           </p>
+
+          {/* On paper only: room to sign, date and stamp the report (the PDF has the same). */}
+          <div className="print-only">
+            <div className="report-sign">
+              <div className="report-sign__lines">
+                <span>Class teacher's signature</span>
+                <span>Date</span>
+                <span>Principal's signature</span>
+                <span>Date</span>
+              </div>
+              <div className="report-sign__stamp">School stamp</div>
+            </div>
+          </div>
         </>
       )}
     </div>

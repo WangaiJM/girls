@@ -1251,6 +1251,38 @@
   font-size: 1.3rem;
 }
 
+// Signature, date and stamp spaces at the foot of a printed report card.
+.report-sign {
+  display: flex;
+  gap: 2rem;
+  margin-top: 2rem;
+  break-inside: avoid;
+  font-size: 1.3rem;
+
+  &__lines {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    column-gap: 1.6rem;
+    row-gap: 1.6rem;
+
+    span {
+      padding-bottom: 2.4rem;
+      border-bottom: 1px solid #000;
+    }
+  }
+
+  &__stamp {
+    width: 20rem;
+    min-height: 11rem;
+    border: 1px dashed #777;
+    color: #777;
+    text-align: center;
+    padding-top: 0.4rem;
+    font-size: 1.1rem;
+  }
+}
+
 // Printing a report card: only the report, no menus or buttons.
 @media print {
   .portal__topbar,

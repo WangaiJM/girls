@@ -2,7 +2,7 @@
 // or a whole term, with totals, means and positions. Admins and staff; prints on a landscape
 // page and downloads as CSV for Excel.
 import { useEffect, useState } from "react";
-import { api } from "../../api/client";
+import { api, downloadApiFile } from "../../api/client";
 import type { Assessment, Broadsheet, SchoolClass } from "../../api/types";
 import Letterhead from "../Letterhead";
 import PrintButton from "../PrintButton";
@@ -17,6 +17,7 @@ const ClassMarksReport = () => {
   const [sheet, setSheet] = useState<Broadsheet | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [makingCards, setMakingCards] = useState(false);
 
   useEffect(() => {
     api<{ classes: SchoolClass[] }>("/classes")
@@ -82,6 +83,20 @@ const ClassMarksReport = () => {
     downloadFile(fileName, `\uFEFF${broadsheetCsv(sheet)}`, "text/csv");
   };
 
+  // Every student's report card for the term, a page each, in one PDF for printing.
+  const downloadCards = async () => {
+    if (!sheet) return;
+    setMakingCards(true);
+    setError("");
+    try {
+      await downloadApiFile(`/results/report-cards/pdf?${new URLSearchParams({ classId, term: String(sheet.term) }).toString()}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not make the report cards.");
+    } finally {
+      setMakingCards(false);
+    }
+  };
+
   const unreleased = sheet?.assessments.filter((a) => !a.released) ?? [];
   const hasResults = Boolean(sheet && sheet.summary.ranked > 0);
 
@@ -91,6 +106,11 @@ const ClassMarksReport = () => {
         <h2>Class Marks Report</h2>
         {hasResults && (
           <span className="portal-heading__side">
+            {choice.startsWith("term:") && (
+              <button type="button" className="portal-button portal-button--light" onClick={downloadCards} disabled={makingCards}>
+                {makingCards ? "Making report cards…" : "Report cards (PDF)"}
+              </button>
+            )}
             <button type="button" className="portal-button portal-button--light" onClick={download}>
               Download CSV
             </button>

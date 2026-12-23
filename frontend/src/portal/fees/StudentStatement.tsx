@@ -1,9 +1,12 @@
 // One student's fee statement: totals, every charge and payment with a running balance,
 // and what each term's invoice is made of. Used by the bursar's Student Fees page (which
 // passes buttons for each invoice and payment) and by My Fees for students and parents.
+// Printing: a school header and her details print at the top; the action buttons don't print.
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import type { FeeStatement, Invoice, Payment } from "../../api/types";
-import { balanceText, formatDay, ksh, methodNames, residenceNames } from "./feeOptions";
+import Letterhead from "../Letterhead";
+import { balanceText, formatDay, ksh, methodNames, residenceNames, todayInKenya } from "./feeOptions";
 
 type Props = {
   statement: FeeStatement;
@@ -16,7 +19,14 @@ const StudentStatement = ({ statement, showName = true, invoiceActions, paymentA
   const { student, totals, lines, invoices, payments } = statement;
 
   return (
-    <div>
+    <div className="fee-statement">
+      <Letterhead title="Fee Statement" note={`Printed ${formatDay(todayInKenya())}`} printOnly />
+      {/* Her details always print, even where the page doesn't show them (My Fees for a student). */}
+      {showName || (
+        <p className="print-only">
+          <strong>{student.name}</strong> · {student.admissionNo} · {student.className ?? `Grade ${student.grade}`}
+        </p>
+      )}
       {showName && (
         <p className="portal-muted">
           <strong>{student.name}</strong> · {student.admissionNo} · {student.className ?? `Grade ${student.grade}`} ·{" "}
@@ -84,7 +94,7 @@ const StudentStatement = ({ statement, showName = true, invoiceActions, paymentA
                 <span className="portal-muted">
                   Grade {invoice.grade} · {residenceNames[invoice.residence]} · billed {formatDay(invoice.date)}
                 </span>
-                {invoiceActions && <span className="fee-invoice__actions">{invoiceActions(invoice)}</span>}
+                {invoiceActions && <span className="fee-invoice__actions no-print">{invoiceActions(invoice)}</span>}
               </div>
               <table className="portal-table fee-invoice__items">
                 <tbody>
@@ -124,14 +134,14 @@ const StudentStatement = ({ statement, showName = true, invoiceActions, paymentA
                   <th>Paid by</th>
                   <th className="money">Amount</th>
                   {paymentActions && <th>Recorded by</th>}
-                  {paymentActions && <th></th>}
+                  {paymentActions && <th className="no-print"></th>}
                 </tr>
               </thead>
               <tbody>
                 {[...payments].reverse().map((p) => (
                   <tr key={p.id} className={p.isVoid ? "is-void" : undefined}>
                     <td>
-                      {p.receiptNo}
+                      <Link to={`/portal/fees/receipts/${p.id}`} title="Open the receipt to print it">{p.receiptNo}</Link>
                       {p.isVoid && (
                         <small className="fee-void-note">
                           Voided by {p.voidedByName}: {p.voidReason}
@@ -146,7 +156,7 @@ const StudentStatement = ({ statement, showName = true, invoiceActions, paymentA
                     </td>
                     <td className="money">{ksh(p.amount)}</td>
                     {paymentActions && <td>{p.recordedByName}</td>}
-                    {paymentActions && <td className="portal-table__actions">{paymentActions(p)}</td>}
+                    {paymentActions && <td className="portal-table__actions no-print">{paymentActions(p)}</td>}
                   </tr>
                 ))}
               </tbody>

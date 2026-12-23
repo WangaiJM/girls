@@ -7,6 +7,7 @@ import type { BillingResult, FeeStatement, Invoice, Payment, PaymentMethod, Stud
 import FeeItemsEditor from "./FeeItemsEditor";
 import { itemsFromRows, rowsFromItems, type ItemRow } from "./feeItems";
 import { ksh, methodNames, terms, todayInKenya } from "./feeOptions";
+import PrintButton from "../PrintButton";
 import MpesaPayForm from "./MpesaPayForm";
 import StudentStatement from "./StudentStatement";
 
@@ -143,18 +144,20 @@ const StudentFees = () => {
 
   return (
     <div>
-      <p><Link to="/portal/fees">← Fee balances</Link></p>
-      <div className="portal-heading">
+      {/* Only the statement prints: the forms and buttons above it are marked no-print. */}
+      <p className="no-print"><Link to="/portal/fees">← Fee balances</Link></p>
+      <div className="portal-heading no-print">
         <h2>{student.name}: fees</h2>
         <div className="portal-heading__side">
+          <PrintButton label="Print statement" />
           <Link to={`/portal/students/${student.id}`} className="portal-button portal-button--light">Student record</Link>
         </div>
       </div>
 
-      {error && <p className="portal-error" role="alert">{error}</p>}
-      {message && <p className="portal-success">{message}</p>}
+      {error && <p className="portal-error no-print" role="alert">{error}</p>}
+      {message && <p className="portal-success no-print">{message}</p>}
 
-      <form className="portal-card portal-form portal-form--grid" onSubmit={recordPayment}>
+      <form className="portal-card portal-form portal-form--grid no-print" onSubmit={recordPayment}>
         <h3>Record a payment</h3>
         <label className="portal-field">
           Amount (Ksh)
@@ -210,6 +213,7 @@ const StudentFees = () => {
       </form>
 
       {parentPhones && (
+        <div className="no-print">
         <MpesaPayForm
           studentId={student.id}
           admissionNo={student.admissionNo}
@@ -218,9 +222,10 @@ const StudentFees = () => {
           forBursar
           onPaid={() => setVersion((v) => v + 1)}
         />
+        </div>
       )}
 
-      <section className="portal-card">
+      <section className="portal-card no-print">
         <form className="portal-toolbar fee-inline-form" onSubmit={billTermNow}>
           <strong>Bill her for a term</strong>
           <select value={billTerm} onChange={(e) => setBillTerm(e.target.value)} aria-label="Term">
@@ -256,7 +261,7 @@ const StudentFees = () => {
       </section>
 
       {editing && (
-        <form className="portal-card portal-form" onSubmit={saveInvoice}>
+        <form className="portal-card portal-form no-print" onSubmit={saveInvoice}>
           <h3>Edit the Term {editing.invoice.term} {editing.invoice.year} invoice</h3>
           <FeeItemsEditor rows={editing.rows} onChange={(rows) => setEditing({ ...editing, rows })} />
           <label className="portal-field">

@@ -129,7 +129,7 @@ export async function recordPayment(data: {
 
 // Safaricom's id for a prompt ("WS_CO_…"), kept as a payment's reference until its M-Pesa code arrives.
 // Meaningless to parents, so receipts leave it out.
-const isPromptId = (reference: string) => reference.startsWith("WS_CO_");
+export const isPromptId = (reference: string) => reference.startsWith("WS_CO_");
 
 export const isDuplicateKey = (err: unknown) => (err as { code?: number }).code === 11000;
 

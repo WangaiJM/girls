@@ -271,6 +271,12 @@ _Built after Phase 9 and the UI pass. M-Pesa was added next (8b) and runs in tes
 - **Modes** (`MPESA_ENV` in the backend settings): *off* (hidden); *simulate*, a test mode with no Safaricom calls, where prompts succeed after a few seconds and the bursar can fake a paybill payment; *sandbox*, Safaricom's test system; *production*, the school's paybill. Simulate is the default in development and can't be used in production; production defaults to off.
 - Safaricom posts results to the API, so the API must be on HTTPS for M-Pesa to work. The addresses include a secret so no one else can post fake payments.
 
+**Printing** (added later)
+- **Receipts:** every receipt number on a statement and on Payments Received opens a printable receipt: the school header, receipt number, date, student and class, how it was paid, the amount, and her balance straight after that payment. Students and parents can print their own; the bursar can also print a voided receipt, which is stamped VOID.
+- **Statements:** a **Print statement** button on the bursar's student fee page and on My Fees prints the statement with a school header and her details, without the forms, the M-Pesa box and the buttons.
+- **Timetables:** a **Print** button on Class Timetables and My Timetable prints each timetable on one landscape page with a heading (a parent's daughters each get their own page). An admin's printout shows the subjects, not the dropdowns.
+- **Letterhead:** receipts, statements, timetables and report cards all print under the school's letterhead (logo, name, address, phones and email). It is one image, `frontend/src/assets/images/letterhead.jpg`, kept with the other school images outside Git (see the main README) and built into the site; letting admins change it from the portal is planned.
+
 **Dashboard fees card** (added later)
 - Admins, the bursar and the principal see a **Fees** card on the dashboard: the total owed across the school (students who have left included, since they may still owe), how many students owe, money held as credit, and the money received this term with the number of payments and the share of the term's bills paid. Other staff don't see it.
 - There are no term dates in the system, so "this term" is the latest term that has been billed, counted from the day its first bill was made.
@@ -399,12 +405,12 @@ These are known follow-ups, deliberately left simple for now:
 - **Gallery:** moving a photo to another album, dragging photos to reorder them, and showing an album's photos on other pages.
 - **Announcements:** pictures inside the text (today they show below it), and formatting in the HTML email (today the email gets plain text).
 - **Student import:** if the school's own spreadsheet uses different column names, add a column-matching step; optionally allow updating existing students from a file. Excel (.xlsx) upload if CSV proves awkward.
-- **Results and reports:** a marks report per class (broadsheet: all subjects × students, with positions) and subject analysis; the school letterhead on report cards; class teacher and principal remarks; PDF report cards, emailed to parents; uploading marks from a spreadsheet; later, one Reports page listing every report a user can open.
+- **Results and reports:** a marks report per class (broadsheet: all subjects × students, with positions) and subject analysis; the letterhead editable by admins (today a fixed image); class teacher and principal remarks; PDF report cards, emailed to parents; uploading marks from a spreadsheet; later, one Reports page listing every report a user can open.
 - **Calendar and to-do:** repeating events, exporting to Google Calendar (iCal), email reminders for tasks due (needs a scheduled job on the server), and turning an event into a to-do.
-- **Timetable:** Saturday lessons (only Monday to Friday today), printing a timetable, and a whole-school view to spot clashes.
+- **Timetable:** Saturday lessons (only Monday to Friday today), and a whole-school view to spot clashes.
 - **Attendance:** taking it per lesson instead of once a day; an email or SMS when an absence is corrected; SMS to parents instead of only email.
 - **Website pages:** more than one undo step (a version history); a preview before publishing; new page sections or whole new pages (today each page's layout is fixed and only its content changes).
-- **Fees:** card payments through Paystack (planned in steps, see **Card payments** above); M-Pesa extras (a Till / Buy Goods number, Safaricom's transaction status check for disputed payments, refunds); printable receipts and statements; fee reminders to parents with a balance; payment plans; exporting balances to a spreadsheet.
+- **Fees:** card payments through Paystack (planned in steps, see **Card payments** above); M-Pesa extras (a Till / Buy Goods number, Safaricom's transaction status check for disputed payments, refunds); fee reminders to parents with a balance; payment plans; exporting balances to a spreadsheet.
 - **Roles and permissions:** four roles plus a super admin today. Later: finer access for staff by position (e.g. Teacher, Bursar, Principal) and per-feature permissions.
 - **Audit log:** keeping rows for a set time only (today they are kept forever), exporting to a spreadsheet, and showing the old value next to the new one.
 

@@ -48,6 +48,7 @@ import FeeStructures from "../portal/fees/FeeStructures";
 import MpesaPayments from "../portal/fees/MpesaPayments";
 import MyFees from "../portal/fees/MyFees";
 import Payments from "../portal/fees/Payments";
+import Receipt from "../portal/fees/Receipt";
 import StudentFees from "../portal/fees/StudentFees";
 import EditSitePage from "../portal/site/EditSitePage";
 import GalleryAlbumEdit from "../portal/site/GalleryAlbumEdit";
@@ -383,6 +384,15 @@ const AppRoutes = () => (
         element={
           <ProtectedRoute finance>
             <StudentFees />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="fees/receipts/:id"
+        element={
+          // Finance users, and students and parents for their own (the server checks which).
+          <ProtectedRoute>
+            <Receipt />
           </ProtectedRoute>
         }
       />

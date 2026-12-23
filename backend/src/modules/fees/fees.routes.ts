@@ -22,6 +22,7 @@ import {
   findStudentOr404,
   fullName,
   isDuplicateKey,
+  isPromptId,
   ksh,
   methodNames,
   paymentView,
@@ -433,6 +434,46 @@ router.get("/students/:id/statement", async (req, res) => {
     payments,
     lines,
     totals: { invoiced, paid, balance: invoiced - paid },
+  });
+});
+
+// GET /api/fees/payments/:id/receipt — one payment as a printable receipt, with her balance
+// straight after it (counted as on the statement: bills and payments up to that day, in order).
+// The bursar can print any receipt, voided ones too (marked VOID); students and parents their own.
+router.get("/payments/:id/receipt", async (req, res) => {
+  const payment = await Payment.findById(req.params.id).lean().catch(() => null);
+  if (!payment) throw new ApiError(404, "Receipt not found.");
+  const student = await Student.findById(payment.student).populate("schoolClass", "grade stream year").lean();
+  if (!student) throw new ApiError(404, "Receipt not found.");
+  checkCanSee(req.user!, student);
+  if (payment.isVoid && !isFinanceUser(req.user!)) throw new ApiError(404, "Receipt not found.");
+
+  // Bills made on or before the payment day, minus payments up to and including this one.
+  const invoices = await Invoice.find({ student: student._id }).select("total createdAt").lean();
+  const billed = invoices.filter((i) => kenyaDate(i.createdAt) <= payment.date).reduce((sum, i) => sum + i.total, 0);
+  const earlier = await Payment.find({
+    student: student._id,
+    isVoid: false,
+    $or: [{ date: { $lt: payment.date } }, { date: payment.date, createdAt: { $lte: payment.createdAt } }],
+  })
+    .select("amount")
+    .lean();
+  const paid = earlier.reduce((sum, p) => sum + p.amount, 0);
+
+  const c = student.schoolClass as unknown as { grade: number; stream: string; year: number } | null;
+  const view = paymentView(payment);
+  // Safaricom's prompt id means nothing to parents (the M-Pesa code replaces it when it arrives).
+  if (view.reference && isPromptId(view.reference)) view.reference = undefined;
+  res.json({
+    payment: view,
+    student: {
+      id: String(student._id),
+      admissionNo: student.admissionNo,
+      name: fullName(student),
+      className: c ? `${className(c)} (${c.year})` : `Grade ${student.grade}`,
+    },
+    // Left out for a voided payment: it never counted towards her balance.
+    balanceAfter: payment.isVoid ? undefined : billed - paid,
   });
 });
 

@@ -471,6 +471,13 @@ export type Payment = {
   student?: { id: string; admissionNo: string; name: string }; // on the payments list
 };
 
+// GET /api/fees/payments/:id/receipt. balanceAfter is left out for a voided payment.
+export type FeeReceipt = {
+  payment: Payment;
+  student: { id: string; admissionNo: string; name: string; className: string };
+  balanceAfter?: number;
+};
+
 export type FeeStatement = {
   student: {
     id: string;

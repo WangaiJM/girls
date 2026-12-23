@@ -1,13 +1,12 @@
 // Teachers enter one assessment's marks for a class and subject they teach.
 // Admins can open any class and subject (e.g. to fix a mistake after release).
+// A sheet can also be downloaded as CSV, filled in with Excel and uploaded: the upload only
+// fills in the boxes, and the marks are saved with the usual Save button (same checks).
 import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import type { Assessment, MarkSheet, SchoolClass, Subject, TeachingAssignment } from "../../api/types";
 import { useAuth } from "../../auth/authContext";
-import { bandFor } from "./resultOptions";
-
-// One row of the sheet while typing (the score is text so the box can be empty).
-type Row = { id: string; admissionNo: string; name: string; score: string; comment: string };
+import { bandFor, downloadFile, markSheetCsv, readMarksCsv, type MarkRow as Row, type MarksUpload } from "./resultOptions";
 
 const EnterMarks = () => {
   const { user } = useAuth();
@@ -28,6 +27,7 @@ const EnterMarks = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [upload, setUpload] = useState<MarksUpload | null>(null); // summary of the last CSV upload
 
   useEffect(() => {
     api<{ assessments: Assessment[] }>("/results/assessments")
@@ -62,6 +62,7 @@ const EnterMarks = () => {
     setUnsaved(false);
     setMessage("");
     setError("");
+    setUpload(null);
   };
 
   const choose = (next: { assessmentId?: string; classId?: string; subjectId?: string }) => {
@@ -75,6 +76,7 @@ const EnterMarks = () => {
   const openSheet = async () => {
     setError("");
     setMessage("");
+    setUpload(null);
     try {
       const params = new URLSearchParams({ assessmentId, classId, subjectId });
       const data = await api<MarkSheet>(`/results/marks?${params.toString()}`);
@@ -102,6 +104,28 @@ const EnterMarks = () => {
   };
 
   const outOf = sheet?.assessment.outOf ?? 100;
+
+  const downloadSheet = () => {
+    if (!sheet) return;
+    const name = `marks ${sheet.subjectName} ${sheet.className} ${sheet.assessment.name}`.replace(/[^\w\- ]+/g, "").trim();
+    // The byte-order mark makes Excel read the names as UTF-8.
+    downloadFile(`${name}.csv`, "\uFEFF" + markSheetCsv(rows, outOf), "text/csv");
+  };
+
+  const uploadCsv = async (file: File | undefined) => {
+    if (!file) return;
+    setError("");
+    setMessage("");
+    try {
+      const result = readMarksCsv(await file.text(), rows, outOf);
+      setRows(result.rows);
+      setUpload(result);
+      if (result.filled > 0 || result.rows.some((r, i) => r.comment !== rows[i].comment)) setUnsaved(true);
+    } catch (err) {
+      setUpload(null);
+      setError(err instanceof Error ? err.message : "Could not read the file.");
+    }
+  };
   const badScore = (score: string) => score !== "" && (Number.isNaN(Number(score)) || Number(score) < 0 || Number(score) > outOf);
 
   const save = async () => {
@@ -124,6 +148,7 @@ const EnterMarks = () => {
       });
       setMessage(data.message);
       setUnsaved(false);
+      setUpload(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save the marks.");
     } finally {
@@ -206,6 +231,48 @@ const EnterMarks = () => {
           )}
           {sheet.canEdit && sheet.assessment.released && (
             <p className="portal-notice">These marks are released: students and parents see any change straight away.</p>
+          )}
+
+          {sheet.canEdit && rows.length > 0 && (
+            <div className="portal-toolbar no-print">
+              <button type="button" className="portal-button portal-button--light" onClick={downloadSheet}>
+                Download sheet (CSV)
+              </button>
+              <label className="portal-button portal-button--light mark-upload">
+                Upload CSV
+                <input
+                  type="file"
+                  accept=".csv,text/csv"
+                  hidden
+                  onChange={(e) => {
+                    uploadCsv(e.target.files?.[0]);
+                    e.target.value = ""; // so the same file can be chosen again after fixing it
+                  }}
+                />
+              </label>
+              <span className="portal-muted">
+                Fill in the Score column in Excel, save as CSV, upload, check the boxes, then Save marks.
+              </span>
+            </div>
+          )}
+
+          {upload && (
+            <div className="portal-notice" role="status">
+              <p>
+                From the file: {upload.filled} score{upload.filled === 1 ? "" : "s"} filled in ({upload.changed} different from
+                before)
+                {upload.blank > 0 && `, ${upload.blank} blank left as they were`}
+                {upload.missing > 0 && `, ${upload.missing} student${upload.missing === 1 ? "" : "s"} not in the file left as they were`}.
+                {" "}Nothing is saved until you press Save marks.
+              </p>
+              {upload.problems.length > 0 && (
+                <ul className="mark-upload__problems">
+                  {upload.problems.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
           )}
 
           {rows.length === 0 ? (

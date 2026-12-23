@@ -33,7 +33,7 @@ This repository holds two things:
   - users and roles (with a super admin above the other admins, and an audit log of every change and login), and a profile with a passport photo for everyone
   - announcements (with formatting, pictures and PDFs) and email
   - classes and student records
-  - results, report cards (with class teacher and principal remarks, downloadable as PDFs one at a time or a whole class at once, and an email telling parents when they are ready) and a class marks report
+  - results (marks typed in or uploaded from a spreadsheet), report cards (with class teacher and principal remarks, downloadable as PDFs one at a time or a whole class at once, and an email telling parents when they are ready) and a class marks report
   - year-end promotion
   - timetable and attendance
   - school calendar and to-do list

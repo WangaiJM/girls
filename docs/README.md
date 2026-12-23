@@ -273,6 +273,8 @@ _Built after Phase 9 and the UI pass. M-Pesa was added next (8b) and runs in tes
 
 **Billing** (`/api/fees/invoices`)
 - **Bill Students** makes one invoice per student per term for every current student placed in a class for that year, from the structure for her grade and day/boarding. A **preview** shows each student and amount first, and lists students with no matching structure and students not placed in a class.
+- **Invoice emails:** every new invoice is emailed to her parents (active parents with an email address): the term's items, any bursary, the term's total and her whole balance now due, with a button to the fee statement. Billing the whole school is one mailing in the Email Log (sent after single emails such as receipts); billing one student from her fee page emails at once. The preview sends nothing.
+- **Email invoice:** each invoice on a student's fee page has an **Email invoice** button (bottom right) to send it to her parents again, e.g. after editing it. It shows when the invoice was last emailed and waits an hour before the same invoice can be sent again, so repeated presses don't flood the parents.
 - Students already billed for the term are skipped, so billing can be run again after new students join. One student can also be billed from her fee page.
 - The items are copied onto the invoice, so later changes to a structure don't change invoices already made. The bursar can edit an invoice (add a trip, remove boarding, change the bursary, add a note) or delete one made by mistake.
 - **Bursary:** a percentage set on the student's fee page and taken off each new invoice (rounded to whole shillings). It isn't shown on the student record, which teachers can see.
@@ -368,7 +370,7 @@ _Built after Phase 8, so email works well before the portal goes live._
 - Clicking an email opens it in a **side panel**: its details, the full error for a failed or bounced one, the email as sent (or its plain text), and **Send again** for a failed one. **Send test email** checks the mailbox settings straight away; it goes to `MAIL_TEST_TO` when that is set in the backend settings, otherwise to the super admin's own address.
 - **Manage Announcements** shows each mailing's progress: how many are waiting, failed or bounced.
 - In development (no `SMTP_HOST`), emails are still printed in the backend terminal and nothing is sent.
-- Emails carry the school crest beside the name **Petal Girls Senior School** (the crest is the website's `logo.png`, so it shows once the site is live).
+- Emails carry the school crest beside the name **Petal Girls Senior School**. The crest travels inside each email as a small attached picture (`backend/assets/email-logo.png`, made by `npm run images:shrink` and kept out of Git like the other school images), so it shows even in mail programs that block pictures from the web. Without that file, the website's `logo.png` is used instead.
 
 ### ✅ Principal's Email
 _The principal's own mailbox (principal@), inside the portal under Communication._

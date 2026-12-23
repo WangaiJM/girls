@@ -7,6 +7,7 @@
 import nodemailer from "nodemailer";
 import { env } from "../config/env.js";
 import { EmailLog } from "../modules/email/emailLog.model.js";
+import { emailLogo, LOGO_CID } from "./emailTemplate.js";
 
 export const smtpConfigured = env.SMTP_HOST !== "";
 
@@ -59,7 +60,14 @@ function isServerProblem(err: SmtpError) {
 }
 
 async function transmit(email: QueuedEmail) {
+  // The crest the HTML points at (cid:…), attached as an inline picture.
+  const logo = emailLogo();
+  const attachments =
+    logo && email.html?.includes(`cid:${LOGO_CID}`)
+      ? [{ filename: "logo.png", content: logo, contentType: "image/png", cid: LOGO_CID }]
+      : undefined;
   await transporter!.sendMail({
+    attachments,
     from: env.MAIL_FROM,
     to: email.to,
     replyTo: email.replyTo ?? defaultReplyTo(),

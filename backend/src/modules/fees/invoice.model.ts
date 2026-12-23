@@ -17,6 +17,9 @@ const invoiceSchema = new Schema(
     bursaryAmount: { type: Number, default: 0 }, // taken off the items' sum
     total: { type: Number, required: true }, // what she owes for the term
     note: { type: String, trim: true },
+    // When the invoice was last emailed to her parents (on billing, or by the bursar's
+    // "Email invoice" button, which then waits an hour before it can send it again).
+    emailedAt: { type: Date },
     createdBy: { type: Schema.Types.ObjectId, ref: "User" },
   },
   { timestamps: true },

@@ -16,6 +16,7 @@ import { Invoice, invoiceTotals } from "./invoice.model.js";
 import {
   type NamedStudent,
   balanceOf,
+  emailInvoice,
   checkCanSee,
   emailReceipt,
   escapeRegex,
@@ -105,8 +106,13 @@ type InvoiceLike = {
   bursaryAmount: number;
   total: number;
   note?: string | null;
+  emailedAt?: Date | null;
   createdAt: Date;
 };
+
+// The bursar's "Email invoice" button can send the same invoice again only after this long,
+// so pressing it repeatedly doesn't flood the parents (or use up the hourly email limit).
+const INVOICE_EMAIL_WAIT = 60 * 60 * 1000;
 
 function invoiceView(i: InvoiceLike) {
   return {
@@ -121,6 +127,12 @@ function invoiceView(i: InvoiceLike) {
     total: i.total,
     note: i.note ?? undefined,
     date: kenyaDate(i.createdAt),
+    emailedAt: i.emailedAt?.toISOString(),
+    // Set while the button must wait: when the invoice can be emailed again.
+    canEmailAt:
+      i.emailedAt && Date.now() - i.emailedAt.getTime() < INVOICE_EMAIL_WAIT
+        ? new Date(i.emailedAt.getTime() + INVOICE_EMAIL_WAIT).toISOString()
+        : undefined,
   };
 }
 
@@ -261,10 +273,15 @@ router.post("/invoices/generate", requireFinance, async (req, res) => {
     });
   }
 
+  // Every new invoice is emailed to her parents. A whole-school billing is one mailing in the Email Log.
+  let emailed = 0;
+  const batch = data.studentId ? undefined : `invoices-${data.year}-${data.term}-${Date.now()}`;
+  const studentById = new Map(students.map((s) => [String(s._id), s]));
   if (!data.dryRun) {
     for (const invoice of toCreate) {
+      let saved;
       try {
-        await Invoice.create(invoice);
+        saved = await Invoice.create(invoice);
       } catch {
         // Most likely someone billed her a moment ago (one invoice per term is enforced).
         const row = rows.find((r) => r.studentId === String(invoice.student) && r.action === "create");
@@ -272,7 +289,12 @@ router.post("/invoices/generate", requireFinance, async (req, res) => {
           row.action = "skip";
           row.message = "Not saved: she may have just been billed. Check her statement.";
         }
+        continue;
       }
+      const student = studentById.get(String(saved.student))!;
+      const sentTo = await emailInvoice(student, saved, await balanceOf(student._id), batch);
+      if (sentTo > 0) await Invoice.updateOne({ _id: saved._id }, { emailedAt: new Date() });
+      emailed += sentTo;
     }
   }
 
@@ -285,6 +307,7 @@ router.post("/invoices/generate", requireFinance, async (req, res) => {
       skip: rows.filter((r) => r.action === "skip").length,
       missing: rows.filter((r) => r.action === "missing").length,
       unplaced,
+      emailed,
       totalAmount: created.reduce((sum, r) => sum + (r.total ?? 0), 0),
     },
   });
@@ -301,6 +324,40 @@ router.patch("/invoices/:id", requireFinance, async (req, res) => {
   invoice.set("note", data.note || undefined);
   await invoice.save();
   res.json({ invoice: invoiceView(invoice) });
+});
+
+// POST /api/fees/invoices/:id/email — email the invoice to her parents again (at most once an hour).
+router.post("/invoices/:id/email", requireFinance, async (req, res) => {
+  const invoice = await Invoice.findById(req.params.id).catch(() => null);
+  if (!invoice) throw new ApiError(404, "Invoice not found.");
+  const student = await Student.findById(invoice.student).lean();
+  if (!student) throw new ApiError(404, "Student not found.");
+
+  // Claim the send in one step, so two quick presses can't both send.
+  const now = new Date();
+  const claimed = await Invoice.findOneAndUpdate(
+    {
+      _id: invoice._id,
+      $or: [{ emailedAt: { $exists: false } }, { emailedAt: null }, { emailedAt: { $lte: new Date(now.getTime() - INVOICE_EMAIL_WAIT) } }],
+    },
+    { emailedAt: now },
+  );
+  if (!claimed) {
+    // Read it again: another press may have sent it a moment ago.
+    const latest = (await Invoice.findById(invoice._id).select("emailedAt").lean())?.emailedAt ?? now;
+    const again = new Date(latest.getTime() + INVOICE_EMAIL_WAIT);
+    const time = again.toLocaleTimeString("en-GB", { timeZone: "Africa/Nairobi", hour: "2-digit", minute: "2-digit" });
+    throw new ApiError(429, `This invoice was emailed less than an hour ago. You can send it again after ${time}.`);
+  }
+
+  const sentTo = await emailInvoice(student, invoice, await balanceOf(student._id));
+  if (sentTo === 0) {
+    // Nothing went out, so don't make the bursar wait.
+    await Invoice.updateOne({ _id: invoice._id }, invoice.emailedAt ? { emailedAt: invoice.emailedAt } : { $unset: { emailedAt: 1 } });
+    throw new ApiError(400, "She has no parent with an email address (and a login switched on), so there is no one to email.");
+  }
+  res.locals.auditLabel = `Term ${invoice.term} ${invoice.year}: ${fullName(student)}`;
+  res.json({ message: `Term ${invoice.term} ${invoice.year} invoice emailed to ${sentTo} parent${sentTo === 1 ? "" : "s"}.` });
 });
 
 // DELETE /api/fees/invoices/:id — e.g. billed by mistake. Payments are kept (they stay as credit).

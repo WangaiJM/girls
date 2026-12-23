@@ -6,7 +6,7 @@ import { sendEmail } from "../../services/mailer.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { formatSchoolDate } from "../attendance/attendance.model.js";
 import { Student } from "../students/student.model.js";
-import type { UserDoc } from "../users/user.model.js";
+import { User, type UserDoc } from "../users/user.model.js";
 import { Invoice } from "./invoice.model.js";
 import { type PaymentMethod, Payment, nextReceiptNo } from "./payment.model.js";
 
@@ -171,4 +171,50 @@ export async function emailReceipt(
     });
   }
   return list.length;
+}
+
+// Emails each active parent with an email address the invoice for a newly billed term:
+// its items, any bursary, the term's total and the whole balance now due. Returns how many it went to.
+// A whole-school billing passes a batch, so its emails are one mailing in the Email Log and wait
+// behind single emails (receipts, absences) in the queue.
+export async function emailInvoice(
+  student: { firstName: string; middleName?: string | null; lastName: string; admissionNo: string; parents?: unknown[] },
+  invoice: { year: number; term: number; items: { name: string; amount: number }[]; bursaryPercent: number; bursaryAmount: number; total: number },
+  balance: number,
+  batch?: string,
+) {
+  const parents = await User.find({ _id: { $in: student.parents ?? [] }, isActive: true, email: { $exists: true, $ne: "" } })
+    .select("firstName email")
+    .lean();
+  const name = fullName(student);
+  const lines: [string, string][] = invoice.items.map((item) => [item.name, ksh(item.amount)]);
+  if (invoice.bursaryAmount > 0) lines.push([`Bursary (${invoice.bursaryPercent}%)`, `- ${ksh(invoice.bursaryAmount)}`]);
+  lines.push([`Total for Term ${invoice.term}`, ksh(invoice.total)]);
+  const balanceLine =
+    balance > 0
+      ? `Total balance now due, including any earlier balance: ${ksh(balance)}`
+      : balance < 0
+        ? `Your earlier payments cover this term. Credit left: ${ksh(-balance)}`
+        : "Your earlier payments cover this term in full.";
+
+  for (const parent of parents) {
+    await sendEmail({
+      to: parent.email!,
+      subject: `Term ${invoice.term} ${invoice.year} fee invoice: ${name}`,
+      category: "fee-invoice",
+      bulk: Boolean(batch),
+      batch,
+      content: {
+        greeting: `Dear ${parent.firstName},`,
+        paragraphs: [
+          `Here are the fees for ${name} (${student.admissionNo}) for Term ${invoice.term} ${invoice.year}.`,
+          lines,
+          balanceLine,
+          "You can pay by M-Pesa and see the full fee statement in the school portal. Please use her admission number as the account number.",
+        ],
+        button: { label: "See the fee statement", path: "/portal/my-fees" },
+      },
+    });
+  }
+  return parents.length;
 }

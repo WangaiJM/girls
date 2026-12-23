@@ -37,7 +37,7 @@ This repository holds two things:
   - year-end promotion
   - timetable and attendance
   - school calendar and to-do list
-  - fees, with M-Pesa payments
+  - fees, with M-Pesa payments and invoices and receipts emailed to parents
   - website page editing and the photo gallery
 
 The website and portal are built with React, TypeScript, Vite and SCSS. The API is built with Node.js, Express and MongoDB.
@@ -90,7 +90,7 @@ To try the portal with sample data, `npm run seed:demo` adds demo classes, stude
 Useful backend commands: `npm run typecheck`, `npm run build` (compiles to `dist/`), `npm start` (runs the compiled build).
 
 In development the backend needs no outside services:
-- **Email:** with `SMTP_HOST` left empty, emails are printed in the backend terminal instead of being sent. Every email still appears in the portal's Email Log. With the school mailbox set, emails go out through a queue that keeps under the hosting's hourly limit (`MAIL_MAX_PER_HOUR`), and bounces are read back from the mailbox over IMAP (`IMAP_HOST`). The **Principal's Email** page (principal@ in the portal) needs `PRINCIPAL_MAIL_USER` and `PRINCIPAL_MAIL_PASS`; it is off while the password is empty.
+- **Email:** with `SMTP_HOST` left empty, emails are printed in the backend terminal instead of being sent. Every email still appears in the portal's Email Log. With the school mailbox set, emails go out through a queue that keeps under the hosting's hourly limit (`MAIL_MAX_PER_HOUR`), and bounces are read back from the mailbox over IMAP (`IMAP_HOST`). The **Principal's Email** page (principal@ in the portal) needs `PRINCIPAL_MAIL_USER` and `PRINCIPAL_MAIL_PASS`; it is off while the password is empty. The crest inside emails is `backend/assets/email-logo.png` (made by `npm run images:shrink`).
 - **M-Pesa:** runs in a test mode (`MPESA_ENV=simulate`, the default in development) that makes no calls to Safaricom. Payment prompts succeed after a few seconds, and the bursar can fake a paybill payment.
 - **Safaricom's Daraja API:** using its sandbox or the school's real paybill needs Daraja keys and an HTTPS address for the API. The settings are listed in `.env.example`.
 

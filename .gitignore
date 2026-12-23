@@ -17,6 +17,8 @@ dist-ssr
 backend/uploads/
 # The school letterhead used on PDFs (copy of frontend/src/assets/images/letterhead.jpg)
 backend/assets/letterhead.jpg
+# The crest inside emails (made by npm run images:shrink)
+backend/assets/email-logo.png
 
 # Private admin notes (password recovery etc.), kept on this computer only
 docs/private/

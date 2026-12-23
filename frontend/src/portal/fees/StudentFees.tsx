@@ -6,7 +6,7 @@ import { api } from "../../api/client";
 import type { BillingResult, FeeStatement, Invoice, Payment, PaymentMethod, Student } from "../../api/types";
 import FeeItemsEditor from "./FeeItemsEditor";
 import { itemsFromRows, rowsFromItems, type ItemRow } from "./feeItems";
-import { ksh, methodNames, terms, todayInKenya } from "./feeOptions";
+import { formatTime, formatWhen, ksh, methodNames, terms, todayInKenya } from "./feeOptions";
 import PrintButton from "../PrintButton";
 import MpesaPayForm from "./MpesaPayForm";
 import StudentStatement from "./StudentStatement";
@@ -30,6 +30,7 @@ const StudentFees = () => {
   const [billTerm, setBillTerm] = useState("1");
 
   // The invoice being edited, with its items as editable rows.
+  const [sendingInvoice, setSendingInvoice] = useState(""); // the invoice being emailed
   const [editing, setEditing] = useState<{ invoice: Invoice; rows: ItemRow[]; bursary: string; note: string } | null>(null);
 
   useEffect(() => {
@@ -107,7 +108,11 @@ const StudentFees = () => {
         body: { year: Number(billYear), term: Number(billTerm), studentId: student.id, dryRun: false },
       });
       const row = result.rows[0];
-      if (row?.action === "create") return { message: `Billed ${ksh(row.total ?? 0)} for Term ${billTerm} ${billYear}.` };
+      if (row?.action === "create") return {
+          message:
+            `Billed ${ksh(row.total ?? 0)} for Term ${billTerm} ${billYear}.` +
+            (result.summary.emailed > 0 ? " The invoice was emailed to her parents." : " No parent with an email address to send the invoice to."),
+        };
       throw new Error(row?.message ?? "She could not be billed.");
     });
   };
@@ -134,6 +139,12 @@ const StudentFees = () => {
   const deleteInvoice = (invoice: Invoice) => {
     if (!window.confirm(`Delete the Term ${invoice.term} ${invoice.year} invoice of ${ksh(invoice.total)}?`)) return;
     run(() => api(`/fees/invoices/${invoice.id}`, { method: "DELETE" }));
+  };
+
+  const emailInvoice = (invoice: Invoice) => {
+    if (!window.confirm(`Email the Term ${invoice.term} ${invoice.year} invoice to her parents?`)) return;
+    setSendingInvoice(invoice.id);
+    run(() => api(`/fees/invoices/${invoice.id}/email`, { method: "POST" })).finally(() => setSendingInvoice(""));
   };
 
   const voidPayment = (p: Payment) => {
@@ -308,6 +319,24 @@ const StudentFees = () => {
             </button>
             <button type="button" className="link-button" onClick={() => deleteInvoice(invoice)}>
               Delete
+            </button>
+          </>
+        )}
+        invoiceFooter={(invoice) => (
+          <>
+            {invoice.emailedAt && (
+              <span className="portal-muted">
+                Emailed to parents {formatWhen(invoice.emailedAt)}
+                {invoice.canEmailAt && ` · can be sent again after ${formatTime(invoice.canEmailAt)}`}
+              </span>
+            )}
+            <button
+              type="button"
+              className="portal-button"
+              onClick={() => emailInvoice(invoice)}
+              disabled={Boolean(invoice.canEmailAt) || sendingInvoice === invoice.id}
+            >
+              {sendingInvoice === invoice.id ? "Sending…" : "Email invoice"}
             </button>
           </>
         )}

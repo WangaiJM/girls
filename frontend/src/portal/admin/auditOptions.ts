@@ -97,6 +97,7 @@ const actionList: [string, string, string][] = [
   ["POST", "/api/fees/invoices/generate", "Billed students"],
   ["PATCH", "/api/fees/invoices/:id", "Edited an invoice"],
   ["DELETE", "/api/fees/invoices/:id", "Deleted an invoice"],
+  ["POST", "/api/fees/invoices/:id/email", "Emailed an invoice to parents"],
   ["PATCH", "/api/fees/students/:id/bursary", "Changed a bursary"],
   ["POST", "/api/fees/payments", "Recorded a payment"],
   ["POST", "/api/fees/payments/:id/void", "Voided a payment"],

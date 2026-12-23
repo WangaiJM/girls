@@ -60,3 +60,13 @@ export function formatDay(date: string) {
     timeZone: "UTC",
   });
 }
+
+// "24 Dec, 14:05" in Kenyan time, for when an invoice was emailed.
+export function formatWhen(iso: string) {
+  return new Date(iso).toLocaleString("en-GB", { timeZone: "Africa/Nairobi", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+// "15:05" in Kenyan time.
+export function formatTime(iso: string) {
+  return new Date(iso).toLocaleTimeString("en-GB", { timeZone: "Africa/Nairobi", hour: "2-digit", minute: "2-digit" });
+}

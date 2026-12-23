@@ -6,6 +6,7 @@
 // and in frontend/public/ (served as they are, at fixed addresses; see src/siteContent/seo.ts):
 //   og-image.jpg  1200 × 630, the picture in link previews (WhatsApp, Facebook, etc.)
 //   logo.png      512 × 512, the logo in Google's school details
+// and backend/assets/email-logo.png (128 × 128, the crest inside every email).
 // The pages import the copies from site/. Each copy is made from the full-size photo in
 // assets/images/originals (the photo in assets/images is copied there first if it isn't yet),
 // so running this again never loses quality.
@@ -102,6 +103,15 @@ if (fs.existsSync(logoOriginal)) {
     .toBuffer();
   fs.writeFileSync(path.join(PUBLIC, "logo.png"), logo);
   console.log(`public/logo.png: 512 x 512, ${kb(logo.length)}`);
+  // The crest travels inside every email (shown 64 px, 128 px for sharp phone screens), so keep it small.
+  const emailLogo = await sharp(fs.readFileSync(logoOriginal))
+    .resize({ width: 128, height: 128, fit: "contain", background: "#ffffff" })
+    .flatten({ background: "#ffffff" })
+    .png({ palette: true })
+    .toBuffer();
+  const emailLogoFile = path.resolve(FRONTEND, "../../backend/assets/email-logo.png");
+  fs.writeFileSync(emailLogoFile, emailLogo);
+  console.log(`backend/assets/email-logo.png: 128 x 128, ${kb(emailLogo.length)}`);
 }
 
 // The link-preview picture: the share photo cropped to 1200 × 630.

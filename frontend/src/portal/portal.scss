@@ -2961,6 +2961,17 @@ a.dash-fees__figure:hover {
   font-weight: 700;
 }
 
+// Under the invoice's table, at the card's bottom right: when it was emailed + "Email invoice".
+.fee-invoice__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem 1.2rem;
+  margin-top: 1rem;
+  text-align: right;
+}
+
 // Fee item rows: name, amount, remove.
 .fee-items__row {
   display: grid;

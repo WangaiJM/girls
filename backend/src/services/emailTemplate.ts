@@ -1,5 +1,7 @@
 // Builds every school email in two versions: plain text, and simple HTML with the school's colours.
 // The HTML uses tables and inline styles only, because email programs ignore style sheets.
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { env } from "../config/env.js";
 
 // A list of "label: value" lines, e.g. a receipt's amount and date.
@@ -34,10 +36,18 @@ function buttonUrl(path: string) {
   return env.FRONTEND_URL.replace(/\/$/, "") + path;
 }
 
-// The school crest, served by the website (frontend/public/logo.png, made by "npm run images:shrink").
-// Emails can only show pictures from a public web address, so it won't appear in emails sent while
-// FRONTEND_URL is a localhost address.
-const logoUrl = () => buttonUrl("/logo.png");
+// The school crest travels inside each email as an attached picture (backend/assets/email-logo.png,
+// made by "npm run images:shrink"), so it shows even before the website is online and in mail
+// programs that block pictures from the web. The HTML points at it as "cid:…"; mailQueue.ts attaches it.
+// Without the file, the website's copy is used instead (only works once FRONTEND_URL is public).
+export const LOGO_CID = "school-logo@petalgirlsschool.ac.ke";
+const LOGO_FILE = fileURLToPath(new URL("../../assets/email-logo.png", import.meta.url));
+let logoBytes: Buffer | null | undefined;
+export function emailLogo(): Buffer | null {
+  if (logoBytes === undefined) logoBytes = existsSync(LOGO_FILE) ? readFileSync(LOGO_FILE) : null;
+  return logoBytes;
+}
+const logoUrl = () => (emailLogo() ? `cid:${LOGO_CID}` : buttonUrl("/logo.png"));
 
 export function buildEmail(content: EmailContent): { text: string; html: string } {
   return { text: buildText(content), html: buildHtml(content) };

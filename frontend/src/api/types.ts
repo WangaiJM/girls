@@ -505,6 +505,8 @@ export type Invoice = {
   total: number;
   note?: string;
   date: string; // "YYYY-MM-DD", when it was made
+  emailedAt?: string; // when it was last emailed to her parents (finance users only see the button)
+  canEmailAt?: string; // set while "Email invoice" must wait: when it can be sent again
 };
 
 export type Payment = {
@@ -574,7 +576,7 @@ export type BillingRow = {
 export type BillingResult = {
   dryRun: boolean;
   rows: BillingRow[];
-  summary: { create: number; skip: number; missing: number; unplaced: number; totalAmount: number };
+  summary: { create: number; skip: number; missing: number; unplaced: number; emailed: number; totalAmount: number };
 };
 
 // M-Pesa (/api/mpesa). "off": hidden; "simulate": test mode, no real money moves.

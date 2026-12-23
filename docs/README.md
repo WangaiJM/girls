@@ -316,6 +316,7 @@ _Built before Phase 8, by choice: the website comes first, then a UI pass, then 
 
 **Website pages** (`/api/site`)
 - Admins edit the public pages from the portal (**Website → Website Pages**): Home, About Us, Admission, Programmes, Facilities, Donate, Contact Us, the Gallery's heading, and the header and footer shown on every page. The Gallery's albums and photos have their own pages (see Gallery below).
+- **Admission → How to pay fees** (added later): a highlighted box under the fees table with the school's bank, paybill, account number and account name, plus a short note. Admins edit the details and note on the Admission page; emptying the details hides the box.
 - Each page's editor follows the page from top to bottom: headings, paragraphs, bullet lists, pictures, links, and repeating items such as carousel slides, fee table rows, downloadable forms, programme cards and partners (add, remove and reorder them).
 - The original text stays in the website's code. Only the parts an admin changes are saved, so the site still shows its full content if the server can't be reached, and **Restore original page** puts the original back.
 - **A save goes live straight away.** The version before the last save is kept: **Undo last save** brings it back (pressing it again redoes the save). Changed fields are marked, each with a **Use the original** link.

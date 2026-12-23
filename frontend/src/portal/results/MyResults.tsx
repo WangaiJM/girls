@@ -1,5 +1,7 @@
 // Students see their own report card; parents pick one of their daughters.
+// The "report card ready" email links here with ?student=<id>&term=2027-1.
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { api } from "../../api/client";
 import type { Student } from "../../api/types";
 import { useAuth } from "../../auth/authContext";
@@ -9,6 +11,8 @@ import ReportCard from "./ReportCard";
 const MyResults = () => {
   const { user } = useAuth();
   const isParent = user?.role === "parent";
+  const [searchParams] = useSearchParams();
+  const linkedTerm = /^\d{4}-[1-3]$/.test(searchParams.get("term") ?? "") ? searchParams.get("term")! : "";
 
   const [students, setStudents] = useState<Student[]>([]);
   const [chosenId, setChosenId] = useState("");
@@ -22,8 +26,9 @@ const MyResults = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  // The first daughter until the parent picks another.
-  const studentId = chosenId || students[0]?.id;
+  // The daughter named in the link, else the first, until the parent picks another.
+  const linked = students.find((s) => s.id === searchParams.get("student"))?.id;
+  const studentId = chosenId || linked || students[0]?.id;
 
   return (
     <div>
@@ -49,7 +54,7 @@ const MyResults = () => {
             </div>
           )}
           {/* key: start fresh (latest term) when switching daughters */}
-          <ReportCard key={studentId} studentId={studentId} />
+          <ReportCard key={studentId} studentId={studentId} initialTerm={linkedTerm} />
         </>
       )}
     </div>

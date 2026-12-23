@@ -1251,6 +1251,25 @@
   font-size: 1.3rem;
 }
 
+// Email Report Cards: the students whose parents can't be emailed, folded away.
+.report-email__problems {
+  margin: 1rem 0;
+
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  ul {
+    margin: 0.5rem 0 0;
+    padding-left: 1.25rem;
+  }
+
+  li {
+    margin-bottom: 0.25rem;
+  }
+}
+
 // Signature, date and stamp spaces at the foot of a printed report card.
 .report-sign {
   display: flex;

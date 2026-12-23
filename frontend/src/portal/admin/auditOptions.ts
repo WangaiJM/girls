@@ -77,6 +77,7 @@ const actionList: [string, string, string][] = [
   ["DELETE", "/api/results/assessments/:id", "Deleted an assessment"],
   ["PUT", "/api/results/marks", "Entered marks"],
   ["PUT", "/api/results/remarks", "Wrote report-card remarks"],
+  ["POST", "/api/results/report-emails", "Emailed report cards to parents"],
   ["POST", "/api/promotion/run", "Ran the year-end promotion"],
   ["POST", "/api/promotion/runs/:id/undo", "Undid a promotion"],
   ["PUT", "/api/timetable/periods", "Changed the bell times"],

@@ -2,7 +2,7 @@
 
 This document explains **why** the school website is being extended with a backend, **what** has been decided, and **how** the work is broken into phases. Update it at the end of every phase.
 
-_Last updated: 23 December 2026 · Current status: fees with M-Pesa (test mode) built; email made ready for going live; announcements have formatting and attachments; the Gallery is managed in the portal; everyone has a profile with a passport photo; a super admin manages admin accounts and reads an audit log. Added 23 December: a fees card on the dashboard, printing with the school letterhead (receipts, statements, timetables, report cards), the Class Marks Report, class teacher and principal remarks on report cards, and PDF report cards (one student or a whole class). Next: connect the school's mailbox, try M-Pesa on the Daraja sandbox, then the school's paybill. Planned: card payments for fees and donations (Paystack)_
+_Last updated: 23 December 2026 · Current status: fees with M-Pesa (test mode) built; email made ready for going live; announcements have formatting and attachments; the Gallery is managed in the portal; everyone has a profile with a passport photo; a super admin manages admin accounts and reads an audit log. Added 23 December: a fees card on the dashboard, printing with the school letterhead (receipts, statements, timetables, report cards), the Class Marks Report, class teacher and principal remarks on report cards, PDF report cards (one student or a whole class), and emailing parents when report cards are ready. Next: connect the school's mailbox, try M-Pesa on the Daraja sandbox, then the school's paybill. Planned: card payments for fees and donations (Paystack)_
 
 ---
 
@@ -193,6 +193,12 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 - The PDFs use the standard PDF fonts: English and Western European letters, accents, curly quotes and dashes are fine; other characters lose their accent or are left out (e.g. emoji).
 - The letterhead on the PDFs is the image `backend/assets/letterhead.jpg`, a copy of the website's letterhead, kept out of Git like the other school images. Without it the PDF starts with the school's name and address in plain text. The server needs its own copy when it is set up.
 - These PDFs are the first step towards emailing report cards to parents.
+
+**Emailing report cards to parents** (`/api/results/report-emails`, admins only; added later)
+- Academics → **Email Report Cards**: pick a term and one class or the whole school. A preview shows each class, how many of its students' parents can be emailed, and the students whose parents can't be (no parent account, no email, account switched off, an address that bounced before, or a student who has left), so the office can fix those first.
+- The email says the term's report card is ready and links to **Results** in the portal, opening that daughter and term. The marks are not in the email, so they stay behind the login; parents can download the PDF there. A parent with two daughters gets one email naming both.
+- A class is only emailed once at least one of its term's assessments is released, because parents see released results only. Classes without released results are listed as skipped.
+- The emails go through the email queue as a mailing (under the hourly limit, after single emails such as receipts) and show as one mailing in the Email Log. The page lists earlier sendings with how far each has got, and warns when a class has already been emailed for that term.
 
 **Report remarks** (`/api/results/remarks`; added later)
 - Academics → **Report Remarks**: pick a class and a term. Each student shows her term mean, level and position, with a box for the **class teacher's remark** and one for the **principal's remark**. A whole class is saved at once; an empty box clears a remark.
@@ -427,7 +433,7 @@ These are known follow-ups, deliberately left simple for now:
 - **Gallery:** moving a photo to another album, dragging photos to reorder them, and showing an album's photos on other pages.
 - **Announcements:** pictures inside the text (today they show below it), and formatting in the HTML email (today the email gets plain text).
 - **Student import:** if the school's own spreadsheet uses different column names, add a column-matching step; optionally allow updating existing students from a file. Excel (.xlsx) upload if CSV proves awkward.
-- **Results and reports:** subject analysis (e.g. how each subject did across classes and terms); the letterhead editable by admins (today a fixed image); remark suggestions by level; emailing the PDF report cards to parents; a position in class on the report card (if the school wants it); uploading marks from a spreadsheet; later, one Reports page listing every report a user can open.
+- **Results and reports:** subject analysis (e.g. how each subject did across classes and terms); the letterhead editable by admins (today a fixed image); remark suggestions by level; a position in class on the report card (if the school wants it); uploading marks from a spreadsheet; later, one Reports page listing every report a user can open.
 - **Calendar and to-do:** repeating events, exporting to Google Calendar (iCal), email reminders for tasks due (needs a scheduled job on the server), and turning an event into a to-do.
 - **Timetable:** Saturday lessons (only Monday to Friday today), and a whole-school view to spot clashes.
 - **Attendance:** taking it per lesson instead of once a day; an email or SMS when an absence is corrected; SMS to parents instead of only email.

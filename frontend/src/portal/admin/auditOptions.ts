@@ -43,6 +43,8 @@ export const areaNames: Record<string, string> = {
 const actionList: [string, string, string][] = [
   ["", "login", "Logged in"],
   ["", "login-failed", "Failed login"],
+  ["", "password-link", "Asked for a password link"],
+  ["", "password-reset", "Chose a new password from an emailed link"],
   ["", "script", "Server script"],
   ["POST", "/api/auth/change-password", "Changed their password"],
   ["POST", "/api/users", "Created a user account"],
@@ -97,6 +99,7 @@ const actionList: [string, string, string][] = [
   ["POST", "/api/fees/invoices/generate", "Billed students"],
   ["PATCH", "/api/fees/invoices/:id", "Edited an invoice"],
   ["DELETE", "/api/fees/invoices/:id", "Deleted an invoice"],
+  ["POST", "/api/users/:id/password-link", "Emailed a password link"],
   ["POST", "/api/fees/invoices/:id/email", "Emailed an invoice to parents"],
   ["PATCH", "/api/fees/students/:id/bursary", "Changed a bursary"],
   ["POST", "/api/fees/payments", "Recorded a payment"],

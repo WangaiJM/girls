@@ -9,6 +9,8 @@ import GalleryAlbumPage from "../pages/Gallery/GalleryAlbumPage";
 import Home from "../pages/Home/Home";
 import Programs from "../pages/Programs/Programs";
 import ChangePassword from "../portal/ChangePassword";
+import ForgotPassword from "../portal/ForgotPassword";
+import ResetPassword from "../portal/ResetPassword";
 import MyProfile from "../portal/profile/MyProfile";
 import Dashboard from "../portal/Dashboard";
 import Login from "../portal/Login";
@@ -73,6 +75,8 @@ const AppRoutes = () => (
     <Route path="/donation" element={<Donation />} />
     <Route path="/contacts" element={<Contacts />} />
     <Route path="/login" element={<Login />} />
+    <Route path="/forgot-password" element={<ForgotPassword />} />
+    <Route path="/reset-password" element={<ResetPassword />} />
 
     {/* School portal: logged-in users only */}
     <Route

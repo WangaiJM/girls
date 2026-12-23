@@ -13,6 +13,7 @@ type FormValues = {
   phone: string;
   position: string;
   password: string; // only used when adding a new user
+  sendLink: boolean; // adding: email them a link to choose their password instead
 };
 
 type Props = {
@@ -35,10 +36,14 @@ const UserForm = ({ user, isSelf = false, canMakeAdmin = false, onSaved, onCance
     phone: user?.phone ?? "",
     position: user?.position ?? "",
     password: "",
+    sendLink: true,
   });
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
+
+  // A link needs an email address; without one a temporary password is the only way.
+  const usingLink = values.sendLink && values.email.trim() !== "";
 
   const update = (field: keyof FormValues, value: string) => {
     setValues({ ...values, [field]: value });
@@ -67,10 +72,15 @@ const UserForm = ({ user, isSelf = false, canMakeAdmin = false, onSaved, onCance
         });
         onSaved(data.user, `Saved changes to ${data.user.firstName} ${data.user.lastName}.`);
       } else {
-        const data = await api<{ user: User }>("/users", { method: "POST", body: values });
+        const data = await api<{ user: User }>("/users", {
+          method: "POST",
+          body: { ...values, sendLink: usingLink, password: usingLink ? undefined : values.password },
+        });
         onSaved(
           data.user,
-          `Account created for ${data.user.firstName} ${data.user.lastName}. Share the temporary password with them.`,
+          usingLink
+            ? `Account created for ${data.user.firstName} ${data.user.lastName}. A link to choose a password was emailed to ${data.user.email}.`
+            : `Account created for ${data.user.firstName} ${data.user.lastName}. Share the temporary password with them.`,
         );
       }
     } catch (err) {
@@ -130,7 +140,17 @@ const UserForm = ({ user, isSelf = false, canMakeAdmin = false, onSaved, onCance
         Phone
         <input value={values.phone} onChange={(e) => update("phone", e.target.value)} />
       </label>
-      {!isEditing && (
+      {!isEditing && values.email.trim() !== "" && (
+        <label className="portal-field portal-field--inline">
+          <input
+            type="checkbox"
+            checked={values.sendLink}
+            onChange={(e) => setValues({ ...values, sendLink: e.target.checked })}
+          />
+          Email them a link to choose their own password
+        </label>
+      )}
+      {!isEditing && !usingLink && (
         <label className="portal-field">
           Temporary password
           <input

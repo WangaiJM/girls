@@ -63,7 +63,7 @@ const PageSeo = () => {
 
   // An album's page uses the Gallery's text, at its own address.
   const page = publicPages.find((p) => p.path === path) ?? (path.startsWith("/gallery/") ? galleryPage : undefined);
-  const hidden = path === "/login" || path.startsWith("/portal");
+  const hidden = ["/login", "/forgot-password", "/reset-password"].includes(path) || path.startsWith("/portal");
 
   useEffect(() => {
     // The portal and login are private: ask search engines not to list them (robots.txt also blocks them).

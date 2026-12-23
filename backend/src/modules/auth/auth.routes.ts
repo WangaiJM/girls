@@ -1,4 +1,4 @@
-// Login, logout, "who am I" and change password.
+// Login, logout, "who am I", change password, and forgot password (an emailed link).
 import { Router, type Response } from "express";
 import bcrypt from "bcryptjs";
 import { rateLimit } from "express-rate-limit";
@@ -8,6 +8,7 @@ import { AUTH_COOKIE, createToken, requireAuth } from "../../middleware/auth.js"
 import { ApiError } from "../../utils/ApiError.js";
 import { auditEvent } from "../audit/audit.js";
 import { User, publicUser } from "../users/user.model.js";
+import { emailPasswordLink, hashToken } from "./passwordLink.js";
 
 const router = Router();
 
@@ -16,6 +17,13 @@ const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
   message: { error: "Too many login attempts. Please wait 15 minutes and try again." },
+});
+
+// At most 5 "forgot password" requests an hour from one address, so it can't be used to flood inboxes.
+const forgotLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  message: { error: "Too many requests. Please wait an hour and try again, or contact the school office." },
 });
 
 const loginSchema = z.object({
@@ -87,6 +95,51 @@ router.post("/change-password", requireAuth, async (req, res) => {
   await user.save();
 
   res.json({ user: publicUser(user) });
+});
+
+// POST /api/auth/forgot-password { login } — email or admission number.
+// Always gives the same answer, so it can't be used to find out which accounts exist.
+const FORGOT_REPLY = "If that account has an email address, a link to choose a new password is on its way. Check your inbox (and spam).";
+const LINK_AGAIN_AFTER = 5 * 60 * 1000; // a second link for the same account only after 5 minutes
+
+router.post("/forgot-password", forgotLimiter, async (req, res) => {
+  const { login } = z.object({ login: z.string().trim().min(1, "Enter your email or admission number") }).parse(req.body);
+  const user = await User.findOne({
+    $or: [{ email: login.toLowerCase() }, { admissionNo: login.toUpperCase() }],
+  }).select("+resetLinkSentAt");
+
+  // The super admin resets with the server script instead, so the school's top account can't be
+  // taken over through its mailbox alone.
+  const canSend = user && user.isActive && user.email && !user.isSuperAdmin;
+  const tooSoon = user?.resetLinkSentAt && Date.now() - user.resetLinkSentAt.getTime() < LINK_AGAIN_AFTER;
+  if (canSend && !tooSoon) {
+    await emailPasswordLink(user, "reset");
+    auditEvent({ action: "password-link", area: "auth", user, details: { login }, ip: req.ip });
+  }
+  res.json({ message: FORGOT_REPLY });
+});
+
+// POST /api/auth/reset-password { token, newPassword } — from the emailed link.
+router.post("/reset-password", async (req, res) => {
+  const { token, newPassword } = z
+    .object({
+      token: z.string().min(1, "This link is incomplete. Open it again from the email."),
+      newPassword: z.string().min(8, "New password must be at least 8 characters"),
+    })
+    .parse(req.body);
+
+  const user = await User.findOne({ resetTokenHash: hashToken(token), resetTokenExpires: { $gt: new Date() }, isActive: true });
+  if (!user) {
+    throw new ApiError(400, "This link has expired or was already used. Ask for a new one with \"Forgot your password?\" on the login page.");
+  }
+  user.passwordHash = await bcrypt.hash(newPassword, 10);
+  user.mustChangePassword = false;
+  user.set("resetTokenHash", undefined);
+  user.set("resetTokenExpires", undefined);
+  await user.save();
+
+  auditEvent({ action: "password-reset", area: "auth", user, ip: req.ip });
+  res.json({ message: "Your new password is saved. You can log in with it now." });
 });
 
 export default router;

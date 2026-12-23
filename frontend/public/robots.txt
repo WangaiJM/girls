@@ -6,6 +6,8 @@
 User-agent: *
 Disallow: /portal
 Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
 Disallow: /app.html
 
 # AI training crawlers: blocked from the whole site.
@@ -30,6 +32,8 @@ User-agent: Perplexity-User
 Allow: /
 Disallow: /portal
 Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
 Disallow: /app.html
 
 Sitemap: https://petalgirlsschool.ac.ke/sitemap.xml

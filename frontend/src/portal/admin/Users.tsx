@@ -118,6 +118,19 @@ const Users = () => {
     }
   };
 
+  // Emails a link to choose a password (a welcome email if they have never logged in).
+  const sendPasswordLink = async (user: User) => {
+    if (!window.confirm(`Email ${user.firstName} ${user.lastName} a link to choose a password, at ${user.email}?`)) return;
+    setMessage("");
+    setError("");
+    try {
+      const data = await api<{ message: string }>(`/users/${user.id}/password-link`, { method: "POST" });
+      setMessage(data.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send the link.");
+    }
+  };
+
   const deleteUser = async (user: User) => {
     if (!window.confirm(`Delete the account for ${user.firstName} ${user.lastName}? This cannot be undone.`)) {
       return;
@@ -245,6 +258,9 @@ const Users = () => {
                             {user.isActive ? "Deactivate" : "Activate"}
                           </button>
                           <button type="button" onClick={() => resetPassword(user)}>Reset password</button>
+                          {user.email && user.isActive && (
+                            <button type="button" onClick={() => sendPasswordLink(user)}>Send password link</button>
+                          )}
                           <button type="button" className="danger" onClick={() => deleteUser(user)}>Delete</button>
                         </>
                       )}

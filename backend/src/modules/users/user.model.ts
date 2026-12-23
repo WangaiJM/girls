@@ -33,6 +33,11 @@ const userSchema = new Schema(
     emailBounceReason: { type: String },
     // Passport photo (a ProfilePhoto). For a student login it is the same photo as on her school record.
     photo: { type: Schema.Types.ObjectId, ref: "ProfilePhoto" },
+    // An emailed "choose your password" link (forgot password, or a new account). Only the
+    // sha256 of the link's token is kept, so the database alone can't be used to reset a password.
+    resetTokenHash: { type: String, select: false },
+    resetTokenExpires: { type: Date, select: false },
+    resetLinkSentAt: { type: Date, select: false },
   },
   { timestamps: true },
 );

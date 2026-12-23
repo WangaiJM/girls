@@ -1,6 +1,6 @@
 import "./portal.scss";
 import { useState, type FormEvent } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/authContext";
 
 const Login = () => {
@@ -68,7 +68,8 @@ const Login = () => {
         </button>
 
         <p className="portal-muted login-card__help">
-          Forgot your password? Contact the school office to have it reset.
+          <Link to="/forgot-password">Forgot your password?</Link> We'll email you a link to choose a new one.
+          Students without an email address: ask the school office.
         </p>
       </form>
     </div>

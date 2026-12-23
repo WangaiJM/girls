@@ -7,6 +7,8 @@ export const categoryNames: Record<string, string> = {
   attendance: "Absence",
   fees: "Fee receipt",
   "fee-invoice": "Fee invoice",
+  "password-reset": "Password reset link",
+  "account-welcome": "New account welcome",
   "report-card": "Report card ready",
   "contact-office": "Contact form → office",
   "contact-autoreply": "Contact form auto-reply",

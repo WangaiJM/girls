@@ -1,6 +1,7 @@
 // Admin-only management of user accounts: list, view, create, edit, reset password, delete.
 import { Router } from "express";
 import bcrypt from "bcryptjs";
+import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { isSuperAdmin, requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
@@ -9,6 +10,7 @@ import { deletePhotoIfUnused } from "../profile/profilePhoto.model.js";
 import { Student } from "../students/student.model.js";
 import { TeachingAssignment } from "../subjects/teachingAssignment.model.js";
 import { Todo } from "../todos/todo.model.js";
+import { emailPasswordLink } from "../auth/passwordLink.js";
 import { ROLES, User, publicUser, type UserDoc } from "./user.model.js";
 
 const router = Router();
@@ -25,7 +27,13 @@ const createUserSchema = z
     phone: z.string().trim().optional(),
     role: z.enum(ROLES),
     position: z.string().trim().optional(),
-    password: z.string().min(8, "Temporary password must be at least 8 characters"),
+    // Either a temporary password to hand over, or sendLink: email them a link to choose their own.
+    password: z.string().optional(),
+    sendLink: z.boolean().optional(),
+  })
+  .refine((data) => (data.sendLink ? Boolean(data.email) : (data.password ?? "").length >= 8), {
+    message: "Temporary password must be at least 8 characters (or email them a link, which needs an email address)",
+    path: ["password"],
   })
   .refine((data) => data.role === "student" || data.email, {
     message: "Email is required for staff, parents and admins",
@@ -119,12 +127,14 @@ router.post("/", async (req, res) => {
     phone: data.phone,
     role: data.role,
     position: data.role === "staff" ? data.position : undefined,
-    passwordHash: await bcrypt.hash(data.password, 10),
-    mustChangePassword: true,
+    // With a link, the account gets a random password nobody knows until they choose their own.
+    passwordHash: await bcrypt.hash(data.sendLink ? randomBytes(24).toString("hex") : data.password!, 10),
+    mustChangePassword: !data.sendLink,
   });
+  if (data.sendLink) await emailPasswordLink(user, "welcome");
 
   res.locals.auditLabel = fullName(user);
-  res.status(201).json({ user: publicUser(user) });
+  res.status(201).json({ user: publicUser(user), linkSent: Boolean(data.sendLink) });
 });
 
 router.patch("/:id", async (req, res) => {
@@ -189,6 +199,18 @@ router.post("/:id/reset-password", async (req, res) => {
   await user.save();
 
   res.json({ message: "Password reset. The user must choose a new password at next login." });
+});
+
+// POST /api/users/:id/password-link — email them a link to choose a password: a welcome email
+// if they have never logged in, otherwise a reset link.
+router.post("/:id/password-link", async (req, res) => {
+  const user = await findUserOr404(req.params.id);
+  checkCanManage(req.user!, user);
+  if (!user.email) throw new ApiError(400, "This account has no email address. Set a temporary password with Reset password instead.");
+  if (!user.isActive) throw new ApiError(400, "This account is switched off. Switch it on first.");
+  res.locals.auditLabel = fullName(user);
+  await emailPasswordLink(user, user.lastLoginAt ? "reset" : "welcome");
+  res.json({ message: `A link to choose a password was emailed to ${user.email}.` });
 });
 
 router.delete("/:id", async (req, res) => {

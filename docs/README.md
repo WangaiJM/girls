@@ -47,7 +47,7 @@ Build **one feature at a time**, starting with the parts that are easiest to con
 | Portal location | Same React app, under `/portal/...` | Shares styles and one deployment; public site stays as it is |
 | Login | Email **or** student admission number + password. Session kept in a secure httpOnly cookie for 7 days | Students may not have email; the cookie can't be stolen by page scripts |
 | Roles | `admin`, `staff` (with a position such as Teacher or Bursar), `student`, `parent` | Matches the school's users; staff positions allow finer access later |
-| New accounts | Admin sets a temporary password; the user must change it at first login | No passwords are emailed, and only the user knows their final password |
+| New accounts | Admin emails a one-use link to choose a password (or sets a temporary password the user must change at first login) | No passwords are ever emailed, and only the user knows their final password |
 | Code style | Simple, straightforward code; one folder per feature; descriptive commit messages | Easy for the school's developer to read and maintain |
 
 ### Hosting
@@ -274,6 +274,7 @@ _Built after Phase 9 and the UI pass. M-Pesa was added next (8b) and runs in tes
 **Billing** (`/api/fees/invoices`)
 - **Bill Students** makes one invoice per student per term for every current student placed in a class for that year, from the structure for her grade and day/boarding. A **preview** shows each student and amount first, and lists students with no matching structure and students not placed in a class.
 - **Invoice emails:** every new invoice is emailed to her parents (active parents with an email address): the term's items, any bursary, the term's total and her whole balance now due, with a button to the fee statement. Billing the whole school is one mailing in the Email Log (sent after single emails such as receipts); billing one student from her fee page emails at once. The preview sends nothing.
+- **Forgot password and new-account links:** "Forgot your password?" on the login page (email or admission number) emails a link to choose a new password, valid for one hour and one use. The page answers the same whether or not the account exists, at most 5 requests an hour per visitor and one link per account every 5 minutes. Accounts without an email (some students) still ask the office. The super admin's account can't be reset this way (only by the server script). When adding a user with an email, admins can email a welcome link (valid 3 days) instead of a temporary password, and **Send password link** on the Users list sends one at any time. Only a fingerprint (hash) of each link is stored.
 - **Email invoice:** each invoice on a student's fee page has an **Email invoice** button (bottom right) to send it to her parents again, e.g. after editing it. It shows when the invoice was last emailed and waits an hour before the same invoice can be sent again, so repeated presses don't flood the parents.
 - Students already billed for the term are skipped, so billing can be run again after new students join. One student can also be billed from her fee page.
 - The items are copied onto the invoice, so later changes to a structure don't change invoices already made. The bursar can edit an invoice (add a trip, remove boarding, change the bursary, add a note) or delete one made by mistake.

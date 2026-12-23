@@ -12,7 +12,7 @@ const defaults = {
     "Science laboratories, ICT labs, classrooms with interactive boards, and sports and arts facilities at Petal Girls Senior School in Naivasha, Kenya.",
 
   bannerImage: classroomImage,
-  bannerAlt: "Learning at Petal Girls School",
+  bannerAlt: "Learning at Petal Girls Senior School",
   eyebrow: "Our school",
   sections: [
     {
@@ -24,7 +24,7 @@ const defaults = {
         "Classrooms with interactive Promethean Boards",
       ].join("\n"),
       image: labImage,
-      imageAlt: "Science laboratory facilities at Petal Girls School",
+      imageAlt: "Science laboratory facilities at Petal Girls Senior School",
     },
     {
       title: "Sports Facilities",

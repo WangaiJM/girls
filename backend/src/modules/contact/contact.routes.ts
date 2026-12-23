@@ -81,11 +81,11 @@ router.post("/", contactLimiter, async (req, res) => {
     sendEmail({
       to: saved.email,
       category: "contact-autoreply",
-      subject: "We received your message – Petal Girls School",
+      subject: "We received your message – Petal Girls Senior School",
       content: {
         greeting: `Dear ${saved.firstName},`,
         paragraphs: [
-          `Thank you for contacting Petal Girls School. We have received your message "${saved.subject}" ` +
+          `Thank you for contacting Petal Girls Senior School. We have received your message "${saved.subject}" ` +
             "and will get back to you as soon as possible.",
           "If your enquiry is urgent, please call the school office on +254 768 455 739.",
         ],

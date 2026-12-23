@@ -1,15 +1,15 @@
-# Petal Girls School – Management System: Project Plan
+# Petal Girls Senior School – Management System: Project Plan
 
 This document explains **why** the school website is being extended with a backend, **what** has been decided, and **how** the work is broken into phases. Update it at the end of every phase.
 
-_Last updated: 23 December 2026 · Current status: fees with M-Pesa (test mode) built; email made ready for going live; announcements have formatting and attachments; the Gallery is managed in the portal; everyone has a profile with a passport photo; a super admin manages admin accounts and reads an audit log. Added 23 December: a fees card on the dashboard, printing with the school letterhead (receipts, statements, timetables, report cards), the Class Marks Report, class teacher and principal remarks on report cards, PDF report cards (one student or a whole class), emailing parents when report cards are ready, lighter website photos with phone-sized copies, the 2027 Admission page, announcements to parents and the public limited to the principal and admins, and a letterhead and logo admins can change. Next: connect the school's mailbox, try M-Pesa on the Daraja sandbox, then the school's paybill. Planned: card payments for fees and donations (Paystack)_
+_Last updated: 23 December 2026 · Current status: fees with M-Pesa (test mode) built; email made ready for going live; announcements have formatting and attachments; the Gallery is managed in the portal; everyone has a profile with a passport photo; a super admin manages admin accounts and reads an audit log. Added 23 December: a fees card on the dashboard, printing with the school letterhead (receipts, statements, timetables, report cards), the Class Marks Report, class teacher and principal remarks on report cards, PDF report cards (one student or a whole class), emailing parents when report cards are ready, lighter website photos with phone-sized copies, the 2027 Admission page, announcements to parents and the public limited to the principal and admins, and a letterhead and logo admins can change. The school's mailbox is tested (sending, and bounce reports read back); it is switched on with the live server. Next: try M-Pesa on the Daraja sandbox, then the school's paybill. Planned: card payments for fees and donations (Paystack)_
 
 ---
 
 ## 1. Context summary
 
 ### The school
-Petal Girls School (Naivasha) is a girls' senior school following the Competency-Based Curriculum (CBC), serving **Grades 10, 11 and 12**. The first Grade 10 intake is in 2026.
+Petal Girls Senior School (Naivasha) is a girls' senior school following the Competency-Based Curriculum (CBC), serving **Grades 10, 11 and 12**. The first Grade 10 intake is in 2026.
 
 ### Where we started
 - A public website built with **React + TypeScript + Vite + SCSS**: Home, About, Admission, Programmes, Facilities, Gallery, Donate and Contact pages.
@@ -362,7 +362,7 @@ _Built after Phase 8, so email works well before the portal goes live._
 - Every email has an HTML version with the school's name and colours, the details in a neat table (e.g. a receipt's number, amount and date) and a button to the right portal page, plus a plain-text version for simple mail programs. Everything put into an email is escaped, never treated as HTML.
 
 **Delivery checks**
-- Every 15 minutes the server reads the noreply mailbox for **bounce reports** ("could not deliver"). The bounced email is marked in the Email Log, and the person's address is flagged on the Users page so an admin can correct it. Changing the address, or "Address is right", clears the flag.
+- Every 15 minutes the server reads the noreply mailbox for **bounce reports** ("could not deliver"). The bounced email is marked in the Email Log, and the person's address is flagged on the Users page so an admin can correct it. The receiving server's reason is shown in full, on one line. Changing the address, or "Address is right", clears the flag.
 - The **Email Log** has tiles for what is waiting, how many were sent in the last hour (against the limit), and failed and bounced emails in the last 7 days, plus when the bounce check last ran.
 - A mailing (e.g. an announcement emailed to every parent) is **one row** with its counts ("36 sent · 3 failed"), which opens to list each email. Status tabs with counts, a search by address or subject, a type filter and dates help find an email; older rows load 50 at a time.
 - Clicking an email opens it in a **side panel**: its details, the full error for a failed or bounced one, the email as sent (or its plain text), and **Send again** for a failed one. **Send test email** checks the mailbox settings straight away.
@@ -442,7 +442,7 @@ _Planned, not built yet. Some parents pay fees by card, and donors (many abroad)
 
 These are known follow-ups, deliberately left simple for now:
 
-- **Email:** connect the school's real mailbox (settings only, see above). Later: an unsubscribe option for announcement emails, email templates editable in the portal, and SMS for urgent messages.
+- **Email:** switch the school's mailbox on in the live server's settings (already tested). Later: an unsubscribe option for announcement emails, email templates editable in the portal, and SMS for urgent messages.
 - **Gallery:** moving a photo to another album, and showing an album's photos on other pages.
 - **Announcements:** pictures inside the text (today they show below it), and formatting in the HTML email (today the email gets plain text).
 - **Student import:** if the school's own spreadsheet uses different column names, add a column-matching step; optionally allow updating existing students from a file. Excel (.xlsx) upload if CSV proves awkward.

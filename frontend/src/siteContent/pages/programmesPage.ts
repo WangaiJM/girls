@@ -8,7 +8,7 @@ const defaults = {
     "The Competency-Based Curriculum at Petal Girls Senior School, Naivasha: Grades 10, 11 and 12, STEM, talent development, and life skills and values.",
 
   bannerImage: graduationImage,
-  bannerAlt: "A Petal Girls School graduation celebration",
+  bannerAlt: "A Petal Girls Senior School graduation celebration",
 
   eyebrow: "Learn, grow, thrive",
   heading: "Academic Programs",

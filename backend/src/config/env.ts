@@ -16,7 +16,7 @@ const envSchema = z.object({
   SMTP_SECURE: z.enum(["true", "false"]).default("true"),
   SMTP_USER: z.string().default(""),
   SMTP_PASS: z.string().default(""),
-  MAIL_FROM: z.string().default("Petal Girls School <noreply@petalgirlsschool.ac.ke>"),
+  MAIL_FROM: z.string().default("Petal Girls Senior School <noreply@petalgirlsschool.ac.ke>"),
   // Where contact form messages are sent
   SCHOOL_OFFICE_EMAIL: z.string().default("principal@petalgirlsschool.ac.ke"),
   // Where "Reply" goes on school emails (the noreply mailbox isn't read by people). Empty = SCHOOL_OFFICE_EMAIL.

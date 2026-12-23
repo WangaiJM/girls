@@ -9,7 +9,7 @@ const defaults = {
     "Help a girl stay in school: support fees, daily meals, books, uniforms and better classrooms at Petal Girls Senior School, a community school in Naivasha.",
 
   bannerImage: donationBannerImage,
-  bannerAlt: "Support education at Petal Girls School",
+  bannerAlt: "Support education at Petal Girls Senior School",
 
   introEyebrow: "Give her a chance",
   introHeading: "Give Her a Chance—Transform a Life Today",

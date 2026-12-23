@@ -67,7 +67,7 @@ export async function sendTestEmail(to: string): Promise<{ ok: boolean; mode: "s
     content: {
       greeting: "Hello,",
       paragraphs: [
-        "This is a test email from the Petal Girls School portal. If you can read it, the school's email settings work.",
+        "This is a test email from the Petal Girls Senior School portal. If you can read it, the school's email settings work.",
         "You don't need to reply.",
       ],
       button: { label: "Open the portal", path: "/portal" },

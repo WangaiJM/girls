@@ -28,6 +28,15 @@ const looksLikeBounceSubject =
   /undeliver|delivery status notification|delivery (failure|has failed|failed)|mail delivery failed|returned mail|failure notice|could not be delivered|not delivered/i;
 const looksLikeDelaySubject = /delay|still undelivered|warning:/i;
 
+// Puts a mail server's answer on one line. Servers repeat the code on every line of a long
+// answer ("550-5.1.1 The email ... 550-5.1.1 double-checking ..."), so only the first is kept.
+function cleanReason(text: string) {
+  const oneLine = text.replace(/\s+/g, " ").trim();
+  const code = /^[45]\d\d[- ]\d\.\d{1,3}\.\d{1,3}/.exec(oneLine)?.[0] ?? "";
+  const rest = oneLine.slice(code.length).replace(/ [45]\d\d[- ]\d\.\d{1,3}\.\d{1,3}\b/g, "");
+  return (code.replace("-", " ") + rest).replace(/\s+/g, " ").trim();
+}
+
 // Reads one raw email and says whether it is a bounce report, and if so for what.
 // Works with standard reports (multipart/report, with "Action: failed" lines) and with
 // older plain-text bounces such as Exim's, which cPanel servers use.
@@ -65,11 +74,12 @@ export async function readBounceReport(raw: Buffer | string): Promise<BounceRepo
     for (const address of failedHeader.split(",")) if (address.includes("@")) recipients.add(address.trim().toLowerCase());
   }
 
-  const reason =
-    /^Diagnostic-Code:\s*(?:smtp;\s*)?(.+)$/im.exec(allText)?.[1] ??
-    /said:\s*(.+)$/im.exec(allText)?.[1] ??
-    /^\s*(5\d\d[ -].+)$/m.exec(allText)?.[1] ??
-    "The receiving mail server reported that the email could not be delivered.";
+  // "(.+ followed by indented lines)": long answers are folded over several lines.
+  const found =
+    /^Diagnostic-Code:\s*(?:smtp;\s*)?(.+(?:\r?\n[ \t]+.+)*)/im.exec(allText)?.[1] ??
+    /said:\s*(.+(?:\r?\n[ \t]+.+)*)/im.exec(allText)?.[1] ??
+    /^\s*(5\d\d[ -].+)$/m.exec(allText)?.[1];
+  const reason = found ? cleanReason(found) : "The receiving mail server reported that the email could not be delivered.";
 
   if (logIds.length === 0 && recipients.size === 0) return { kind: "other" };
   return { kind: "failed", logIds, recipients: [...recipients], reason: reason.trim().slice(0, 300) };

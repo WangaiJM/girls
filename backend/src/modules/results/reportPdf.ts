@@ -1,17 +1,13 @@
 // Report cards as PDF files (A4, one or more pages per student), drawn with pdfkit.
 // The same figures as the report card page: both come from reportCard() in report.ts.
 //
-// The letterhead is backend/assets/letterhead.jpg, a copy of the website's
-// frontend/src/assets/images/letterhead.jpg (kept out of Git like the other school
-// images). Without it the PDF starts with the school's name in plain text.
-import { existsSync, readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+// The letterhead is the one admins chose on Header & Footer, else backend/assets/letterhead.jpg
+// (see site/letterhead.ts). Without either the PDF starts with the school's name in plain text.
 import PDFDocument from "pdfkit";
 import type { Types } from "mongoose";
 import { ProfilePhoto } from "../profile/profilePhoto.model.js";
+import { loadLetterhead } from "../site/letterhead.js";
 import type { ReportCardResult } from "./report.js";
-
-const LETTERHEAD_FILE = fileURLToPath(new URL("../../../assets/letterhead.jpg", import.meta.url));
 
 const PAGE = { width: 595.28, height: 841.89 }; // A4 in points
 const MARGIN = 40;
@@ -48,8 +44,9 @@ const drawableCard = (card: ReportCardResult): ReportCardResult =>
 // Her passport photo's bytes (JPEG), if she has one.
 export async function photoBytes(id: Types.ObjectId | null | undefined) {
   if (!id) return undefined;
-  const photo = await ProfilePhoto.findById(id).select("data").lean();
-  return photo?.data ? Buffer.from(photo.data as unknown as Uint8Array) : undefined;
+  // Not .lean(): a lean document gives the bytes as a database Binary, not a Buffer.
+  const photo = await ProfilePhoto.findById(id).select("data");
+  return photo?.data?.length ? photo.data : undefined;
 }
 
 // The letterhead, read once per PDF and embedded once however many pages use it.
@@ -272,9 +269,10 @@ function drawFooters(doc: PDFKit.PDFDocument, footers: string[]) {
 const today = () => new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Nairobi" });
 
 // Builds one PDF holding every given report card, each starting on a new page.
-export function reportCardsPdf(pages: ReportPage[]): Promise<Buffer> {
+export async function reportCardsPdf(pages: ReportPage[]): Promise<Buffer> {
+  const letterheadBytes = await loadLetterhead();
   const doc = new PDFDocument({ size: "A4", margin: MARGIN, bufferPages: true, info: { Title: "Report cards", Author: "Petal Girls Senior School" } });
-  const letterhead = existsSync(LETTERHEAD_FILE) ? openImage(doc, readFileSync(LETTERHEAD_FILE)) : null;
+  const letterhead = letterheadBytes ? openImage(doc, letterheadBytes) : null;
   if (pages.length === 1) {
     const { student, report } = pages[0].card;
     doc.info.Title = `Report card: ${student.name}${report ? `, Term ${report.term} ${report.year}` : ""}`;

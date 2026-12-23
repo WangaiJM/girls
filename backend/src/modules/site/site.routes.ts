@@ -9,6 +9,7 @@ import { SchoolClass } from "../classes/schoolClass.model.js";
 import { Student } from "../students/student.model.js";
 import { Subject } from "../subjects/subject.model.js";
 import { User } from "../users/user.model.js";
+import { checkLetterhead } from "./letterhead.js";
 import { PageContent, SITE_PAGES } from "./pageContent.model.js";
 
 const router = Router();
@@ -82,6 +83,7 @@ router.get("/pages", requireAuth, requireRole("admin"), async (_req, res) => {
 router.put("/pages/:page", requireAuth, requireRole("admin"), async (req, res) => {
   const page = pageId(req.params.page);
   const { content } = saveSchema.parse(req.body);
+  if (page === "site") await checkLetterhead(content.letterhead); // it goes on the PDFs too
   const existing = (await PageContent.findOne({ page }).lean()) as unknown as PageRecord | null;
   // Throwing away all of a page's changes at once is for the super admin only.
   const isRestore = Object.keys(content).length === 0 && Object.keys(existing?.content ?? {}).length > 0;

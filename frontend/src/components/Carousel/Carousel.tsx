@@ -1,6 +1,6 @@
 import "./carousel.scss";
 import { useEffect, useState } from "react";
-import { mediaUrl, safeHref } from "../../siteContent/contentHelpers";
+import { imageSources, safeHref } from "../../siteContent/contentHelpers";
 
 // The slides and the college button are set in the portal (Website Pages → Home).
 type CarouselProps = {
@@ -53,7 +53,7 @@ const Carousel = ({ slides, linkLabel, linkUrl }: CarouselProps) => {
         {slides.map((slide, i) => (
           <img
             key={i}
-            src={shouldLoad(i) ? mediaUrl(slide.image) : undefined}
+            {...(shouldLoad(i) ? imageSources(slide.image, "100vw") : {})}
             alt={slide.alt}
             onLoad={() => markLoaded(i)}
             onError={() => markLoaded(i)}

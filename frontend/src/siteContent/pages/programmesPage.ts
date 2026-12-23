@@ -1,4 +1,4 @@
-import graduationImage from "../../assets/images/graduate_4.jpg";
+import graduationImage from "../../assets/images/site/graduate_4.jpg";
 import type { SitePage } from "../siteContentTypes";
 
 const defaults = {

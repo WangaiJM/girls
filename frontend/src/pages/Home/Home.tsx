@@ -6,7 +6,7 @@ import Carousel from "../../components/Carousel/Carousel";
 import EventsSection from "../../components/EventsSection/EventsSection";
 import NewsSection from "../../components/NewsSection/NewsSection";
 import ParallaxImage from "../../components/ParallaxImage/ParallaxImage";
-import { mediaUrl, schoolFigures, splitLines } from "../../siteContent/contentHelpers";
+import { imageSources, mediaUrl, schoolFigures, splitLines } from "../../siteContent/contentHelpers";
 import PageLoading from "../../siteContent/PageLoading";
 import { homePage } from "../../siteContent/pages/homePage";
 import { Inline, Paragraphs } from "../../siteContent/RichText";
@@ -37,14 +37,23 @@ const Home = () => {
             <h2 id="welcome-heading">{c.welcomeHeading}</h2>
             <Paragraphs text={c.welcomeText} />
           </div>
-          <img className="welcome-section__image" src={mediaUrl(c.welcomeImage)} alt={c.welcomeImageAlt} />
+          <img
+            className="welcome-section__image"
+            {...imageSources(c.welcomeImage, "(max-width: 768px) 100vw, 40vw")}
+            alt={c.welcomeImageAlt}
+            decoding="async"
+          />
         </section>
 
         <NewsSection />
         <EventsSection />
+      </div>
 
-        <ParallaxImage image={c.parallaxOne} />
+      {/* The picture bands sit between containers, so they span the page without being
+          wider than it (100vw would include the scrollbar and scroll sideways). */}
+      <ParallaxImage image={c.parallaxOne} />
 
+      <div className="container">
         <section className="donation-section" aria-labelledby="donation-heading">
           <h2 id="donation-heading">{c.donationHeading}</h2>
           <Paragraphs text={c.donationIntro} />
@@ -65,9 +74,11 @@ const Home = () => {
             <p>{c.donationThanks}</p>
           </div>
         </section>
+      </div>
 
-        <ParallaxImage image={c.parallaxTwo} />
+      <ParallaxImage image={c.parallaxTwo} />
 
+      <div className="container">
         <section className="principal-section" aria-labelledby="principal-heading">
           <div className="principal-section__portrait">
             <img src={mediaUrl(c.principalImage)} alt={c.principalImageAlt} loading="lazy" />
@@ -79,9 +90,11 @@ const Home = () => {
             <Paragraphs text={c.principalMessage} />
           </div>
         </section>
+      </div>
 
-        <ParallaxImage image={c.parallaxThree} />
+      <ParallaxImage image={c.parallaxThree} />
 
+      <div className="container">
         {figures.length > 0 && (
           <section className="school-numbers" aria-labelledby="school-numbers-heading">
             <h2 id="school-numbers-heading">{c.numbersHeading}</h2>

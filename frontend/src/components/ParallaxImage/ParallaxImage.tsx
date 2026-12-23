@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { mediaUrl } from "../../siteContent/contentHelpers";
+import { backgroundUrl } from "../../siteContent/contentHelpers";
 
 // A wide picture band between sections. Browsers can't lazy-load CSS backgrounds by
 // themselves, so the picture is only set once the visitor scrolls near it.
@@ -24,7 +24,7 @@ const ParallaxImage = ({ image }: { image: string }) => {
 
   // A light blue tint over the chosen picture.
   const style = isNear
-    ? { backgroundImage: `linear-gradient(rgb(26 35 126 / 15%), rgb(26 35 126 / 15%)), url("${mediaUrl(image)}")` }
+    ? { backgroundImage: `linear-gradient(rgb(26 35 126 / 15%), rgb(26 35 126 / 15%)), url("${backgroundUrl(image)}")` }
     : undefined;
 
   return <div ref={ref} className="parallax" style={style} role="presentation" />;

@@ -1,5 +1,5 @@
 import "./about.scss";
-import { mediaUrl } from "../../siteContent/contentHelpers";
+import { backgroundUrl, imageSources } from "../../siteContent/contentHelpers";
 import PageLoading from "../../siteContent/PageLoading";
 import { aboutPage } from "../../siteContent/pages/aboutPage";
 import { Paragraphs } from "../../siteContent/RichText";
@@ -14,7 +14,7 @@ const About = () => {
     <div className="about-page">
       <section
         className="about-page__banner"
-        style={{ backgroundImage: `url("${mediaUrl(c.bannerImage)}")` }}
+        style={{ backgroundImage: `url("${backgroundUrl(c.bannerImage)}")` }}
         role="img"
         aria-label={c.bannerAlt}
       />
@@ -25,7 +25,7 @@ const About = () => {
             <h2>{c.introHeading}</h2>
             <Paragraphs text={c.introText} />
           </div>
-          <img className="about-section__image" src={mediaUrl(c.introImage)} alt={c.introImageAlt} />
+          <img className="about-section__image" {...imageSources(c.introImage, "(max-width: 760px) 100vw, 50vw")} alt={c.introImageAlt} loading="lazy" decoding="async" />
         </section>
 
         <section className="about-section about-section--mission">
@@ -37,7 +37,7 @@ const About = () => {
             <h2>{c.objectivesHeading}</h2>
             <Paragraphs text={c.objectivesText} />
           </div>
-          <img className="about-section__image" src={mediaUrl(c.missionImage)} alt={c.missionImageAlt} />
+          <img className="about-section__image" {...imageSources(c.missionImage, "(max-width: 760px) 100vw, 50vw")} alt={c.missionImageAlt} loading="lazy" decoding="async" />
         </section>
 
         <section className="about-section about-section--bursary">
@@ -52,8 +52,10 @@ const About = () => {
             <h2>{c.parentsHeading}</h2>
             <img
               className="about-section__image about-section__image--inline"
-              src={mediaUrl(c.parentsImage)}
+              {...imageSources(c.parentsImage, "(max-width: 760px) 100vw, 50vw")}
               alt={c.parentsImageAlt}
+              loading="lazy"
+              decoding="async"
             />
             <Paragraphs text={c.parentsIntro} />
             {c.parentTopics.map(({ title, text }, i) => (

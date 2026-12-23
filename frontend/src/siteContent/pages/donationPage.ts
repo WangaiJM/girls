@@ -1,5 +1,5 @@
-import donationStudentImage from "../../assets/images/donate1.jpg";
-import donationBannerImage from "../../assets/images/donate2.jpg";
+import donationStudentImage from "../../assets/images/site/donate1.jpg";
+import donationBannerImage from "../../assets/images/site/donate2.jpg";
 import type { SitePage } from "../siteContentTypes";
 
 const defaults = {

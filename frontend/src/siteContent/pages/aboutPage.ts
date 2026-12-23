@@ -1,7 +1,7 @@
-import agricultureImage from "../../assets/images/agri_10.jpg";
-import communityImage from "../../assets/images/community_1.jpg";
-import assemblyImage from "../../assets/images/community_2.jpg";
-import graduateImage from "../../assets/images/graduate_3.jpg";
+import agricultureImage from "../../assets/images/site/agri_10.jpg";
+import communityImage from "../../assets/images/site/community_1.jpg";
+import assemblyImage from "../../assets/images/site/community_2.jpg";
+import graduateImage from "../../assets/images/site/graduate_3.jpg";
 import type { SitePage } from "../siteContentTypes";
 
 const defaults = {

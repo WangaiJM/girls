@@ -1,5 +1,5 @@
-import studentsImage from "../../assets/images/girls_1.jpg";
-import groundsImage from "../../assets/images/layout.jpg";
+import studentsImage from "../../assets/images/site/girls_1.jpg";
+import groundsImage from "../../assets/images/site/layout.jpg";
 import type { SitePage } from "../siteContentTypes";
 
 const defaults = {

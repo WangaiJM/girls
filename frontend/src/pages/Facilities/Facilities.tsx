@@ -1,5 +1,5 @@
 import "./facilities.scss";
-import { mediaUrl, splitLines } from "../../siteContent/contentHelpers";
+import { backgroundUrl, imageSources, splitLines } from "../../siteContent/contentHelpers";
 import PageLoading from "../../siteContent/PageLoading";
 import { facilitiesPage } from "../../siteContent/pages/facilitiesPage";
 import { Paragraphs } from "../../siteContent/RichText";
@@ -14,7 +14,7 @@ const Facilities = () => {
     <div className="facilities-page">
       <div
         className="facilities-page__banner"
-        style={{ backgroundImage: `url("${mediaUrl(c.bannerImage)}")` }}
+        style={{ backgroundImage: `url("${backgroundUrl(c.bannerImage)}")` }}
         role="img"
         aria-label={c.bannerAlt}
       />
@@ -36,7 +36,7 @@ const Facilities = () => {
                 ))}
               </ul>
             </div>
-            {image && <img className="facility-section__image" src={mediaUrl(image)} alt={imageAlt} />}
+            {image && <img className="facility-section__image" {...imageSources(image, "(max-width: 760px) 100vw, 50vw")} alt={imageAlt} loading="lazy" decoding="async" />}
           </section>
         ))}
       </div>

@@ -1,5 +1,5 @@
 import "./donation.scss";
-import { contactHref, isEmail, mediaUrl, safeHref } from "../../siteContent/contentHelpers";
+import { backgroundUrl, contactHref, imageSources, isEmail, safeHref } from "../../siteContent/contentHelpers";
 import PageLoading from "../../siteContent/PageLoading";
 import { donationPage } from "../../siteContent/pages/donationPage";
 import { Paragraphs } from "../../siteContent/RichText";
@@ -14,7 +14,7 @@ const Donation = () => {
     <div className="donation-page">
       <div
         className="donation-page__banner"
-        style={{ backgroundImage: `url("${mediaUrl(c.bannerImage)}")` }}
+        style={{ backgroundImage: `url("${backgroundUrl(c.bannerImage)}")` }}
         role="img"
         aria-label={c.bannerAlt}
       />
@@ -26,7 +26,7 @@ const Donation = () => {
             <h2 id="donation-title">{c.introHeading}</h2>
             <Paragraphs text={c.introText} />
           </div>
-          <img className="donation-intro__image" src={mediaUrl(c.introImage)} alt={c.introImageAlt} />
+          <img className="donation-intro__image" {...imageSources(c.introImage, "(max-width: 760px) 100vw, 50vw")} alt={c.introImageAlt} loading="lazy" decoding="async" />
         </section>
 
         <section className="donation-impact" aria-labelledby="donation-impact-title">

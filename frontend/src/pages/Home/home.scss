@@ -45,8 +45,8 @@
 
 .parallax {
   min-height: clamp(36rem, 45vw, 56rem);
-  width: 100vw;
-  margin: 2rem calc(50% - 50vw) 4rem;
+  width: 100%;
+  margin: 2rem 0 4rem;
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;

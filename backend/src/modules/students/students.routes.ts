@@ -8,6 +8,7 @@ import { Attendance } from "../attendance/attendance.model.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { GRADES, SchoolClass } from "../classes/schoolClass.model.js";
 import { Mark } from "../results/mark.model.js";
+import { ReportRemark } from "../results/reportRemark.model.js";
 import { matchSubjects } from "../subjects/subject.model.js";
 import { User } from "../users/user.model.js";
 import { importStudents } from "./studentImport.js";
@@ -223,6 +224,7 @@ router.delete("/:id", requireRole("admin"), async (req, res) => {
   }
   await Mark.deleteMany({ student: student._id });
   await Attendance.deleteMany({ student: student._id });
+  await ReportRemark.deleteMany({ student: student._id });
   await student.deleteOne();
   await deletePhotoIfUnused(student.photo); // her login keeps it, if she has one
   res.json({

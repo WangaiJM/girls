@@ -253,6 +253,30 @@ export type Broadsheet = {
   bands: Band[];
 };
 
+// Report-card remarks for one class and term, as the remarks page loads them.
+export type RemarkKind = "classTeacher" | "principal";
+export type SavedRemark = { text: string; by?: string; at?: string };
+
+export type RemarkSheet = {
+  className: string;
+  year: number;
+  term: number;
+  canClassTeacher: boolean;
+  canPrincipal: boolean;
+  hasResults: boolean;
+  students: {
+    id: string;
+    admissionNo: string;
+    name: string;
+    mean: number | null;
+    level?: string;
+    position: number | null;
+    ranked: number;
+    classTeacher?: SavedRemark;
+    principal?: SavedRemark;
+  }[];
+};
+
 export type ReportCardData = {
   // className: her class in the report's year (e.g. "Grade 10 Rose (2026)"), not necessarily today's.
   student: { id: string; admissionNo: string; name: string; grade: number; className?: string; pathway?: string; photo?: string };
@@ -264,6 +288,7 @@ export type ReportCardData = {
     subjects: ReportSubject[];
     overall: { percent: number | null; level?: string; levelLabel?: string; meanPoints: number | null; subjectsGraded: number };
     bands: Band[];
+    remarks: { classTeacher?: string; principal?: string };
   } | null;
 };
 

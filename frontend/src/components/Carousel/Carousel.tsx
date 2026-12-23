@@ -11,6 +11,8 @@ type CarouselProps = {
 
 const Carousel = ({ slides, linkLabel, linkUrl }: CarouselProps) => {
   const [index, setIndex] = useState(0);
+  // Slides whose picture has arrived (or failed), by position.
+  const [loaded, setLoaded] = useState<number[]>([]);
 
   useEffect(() => {
     if (slides.length < 2) return;
@@ -25,6 +27,12 @@ const Carousel = ({ slides, linkLabel, linkUrl }: CarouselProps) => {
   // If slides were removed while showing a later one, start again from the first.
   const current = index < slides.length ? index : 0;
   const href = safeHref(linkUrl);
+
+  // Only the slide on screen is downloaded at first, then the one after it, so visitors who
+  // don't stay for the whole slideshow don't pay for every picture.
+  const next = (current + 1) % slides.length;
+  const shouldLoad = (i: number) => i === current || loaded.includes(i) || (i === next && loaded.includes(current));
+  const markLoaded = (i: number) => setLoaded((list) => (list.includes(i) ? list : [...list, i]));
 
   const showPrevious = () => {
     setIndex(
@@ -43,7 +51,13 @@ const Carousel = ({ slides, linkLabel, linkUrl }: CarouselProps) => {
         style={{ transform: `translateX(-${current * 100}%)` }}
       >
         {slides.map((slide, i) => (
-          <img key={i} src={mediaUrl(slide.image)} alt={slide.alt} />
+          <img
+            key={i}
+            src={shouldLoad(i) ? mediaUrl(slide.image) : undefined}
+            alt={slide.alt}
+            onLoad={() => markLoaded(i)}
+            onError={() => markLoaded(i)}
+          />
         ))}
       </div>
       {/* Arrows only make sense with two or more slides. */}

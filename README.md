@@ -106,4 +106,4 @@ The website now needs the backend for several features: the contact form, login 
 
 M-Pesa payments need the backend on HTTPS, because Safaricom sends payment results to it.
 
-> **Image assets:** Large school photos under `frontend/src/assets/images/` are excluded by `.gitignore` to keep Git pushes small. Keep the local assets available when building, or arrange separate image hosting before building from a fresh clone.
+> **Image assets:** Large school photos under `frontend/src/assets/images/` are excluded by `.gitignore` to keep Git pushes small. Keep the local assets available when building, or arrange separate image hosting before building from a fresh clone. After adding a large photo to a page's file, run `npm run images:shrink` in `backend/`: it makes a website-sized copy and keeps the full-size photo in `originals/`.

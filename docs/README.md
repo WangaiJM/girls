@@ -325,6 +325,7 @@ _Built before Phase 8, by choice: the website comes first, then a UI pass, then 
 - Pictures (JPG, PNG, WebP, GIF, up to 5 MB) and PDFs (up to 10 MB), uploaded from the **Media Library** or straight from a page's editor.
 - Files are stored **in the database**, so they move and are backed up with the rest of the data, whichever host the API ends up on. The file's first bytes are checked against its type, and SVG and HTML are refused.
 - Large JPG and WebP photos are shrunk in the browser to at most 2000 pixels wide before upload (a 5 MB phone photo becomes under 1 MB).
+- The built-in photos (the original pictures of each page) are shrunk to 1920 pixels wide with `npm run images:shrink`, which keeps the full-size ones in `assets/images/originals/`. On the Home page, slides and the wide picture bands load only when they are about to be seen. The whole page is about 2.5 MB of pictures, down from about 29 MB.
 - The library shows which pages use each file. A file in use, or kept for undo, can't be deleted.
 
 ---

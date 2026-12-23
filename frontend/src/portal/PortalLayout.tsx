@@ -6,7 +6,6 @@ import "./portal.scss";
 import { useEffect, useState, type ComponentType, type FormEvent, type SVGProps } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api/client";
-import logoImage from "../assets/images/site/logo.jpg";
 import { useAuth, type Role } from "../auth/authContext";
 import {
   BellIcon,
@@ -26,6 +25,9 @@ import {
   UsersIcon,
   WalletIcon,
 } from "./icons";
+import { mediaUrl } from "../siteContent/contentHelpers";
+import { sitePage } from "../siteContent/pages/sitePage";
+import { usePageContent } from "../siteContent/usePageContent";
 import { canManageFees } from "./fees/feeOptions";
 import Avatar from "./profile/Avatar";
 
@@ -148,6 +150,7 @@ const roleNames: Record<Role, string> = {
 
 const PortalLayout = () => {
   const { user, logout } = useAuth();
+  const site = usePageContent(sitePage); // the logo admins chose on Header & Footer
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
@@ -236,7 +239,7 @@ const PortalLayout = () => {
         <nav className={`portal__menu${mobileMenuOpen ? " is-open" : ""}`} aria-label="Portal menu">
           <div className="portal__brand">
             <Link to="/" title="Go to the school website">
-              <img src={logoImage} alt="" />
+              {site && <img src={mediaUrl(site.logo)} alt="" />}
               <span>
                 Petal Girls
                 <small>School Portal</small>

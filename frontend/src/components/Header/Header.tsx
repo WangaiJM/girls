@@ -1,13 +1,13 @@
 import "./Header.scss";
 import { Link } from "react-router-dom";
 import armsImage from "../../assets/images/arms.png";
-import logoImage from "../../assets/images/site/logo.jpg";
+import { mediaUrl } from "../../siteContent/contentHelpers";
 import { sitePage } from "../../siteContent/pages/sitePage";
 import { usePageContent } from "../../siteContent/usePageContent";
 import Nav from "../Nav/Nav";
 
-// The school name and motto can be changed in the portal (Website Pages → Header & Footer).
-// They stay empty for the moment it takes to load them.
+// The logo, school name and motto can be changed in the portal (Website Pages → Header & Footer).
+// They stay empty for the moment it takes to load them (the logo keeps its space).
 const Header = () => {
   const c = usePageContent(sitePage);
 
@@ -16,7 +16,7 @@ const Header = () => {
       <div className="container">
         <div className="site-header__brand">
           <Link className="site-header__logo" to="/" aria-label={c ? `${c.schoolName} home` : "Home page"}>
-            <img src={logoImage} alt={c ? `${c.schoolName} logo` : "School logo"} />
+            {c && <img src={mediaUrl(c.logo)} alt={`${c.schoolName} logo`} />}
           </Link>
           <div className="site-header__title">
             <h1>

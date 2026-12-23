@@ -1,10 +1,18 @@
 // Helpers for the announcement form: the formatting toolbar's text changes, and file uploads.
 import { uploadFile } from "../../api/client";
 import type { AnnouncementAttachment } from "../../api/types";
+import type { User } from "../../auth/authContext";
 import { BULLET_LINE, HEADING_LINE, NUMBER_LINE } from "../../utils/formatText";
 import { shrinkPhoto } from "../site/siteOptions";
 
 export const MAX_ATTACHMENTS = 5; // same as the backend
+
+// Admins and the principal may post to anyone; other teachers to staff and students only
+// (mirrors isPrincipal() in the backend's middleware/auth.ts).
+export function canAnnounceToEveryone(user: User | null) {
+  if (!user) return false;
+  return user.role === "admin" || (user.role === "staff" && (user.position ?? "").trim().toLowerCase() === "principal");
+}
 export const ATTACHMENT_TYPES = "image/jpeg,image/png,image/webp,image/gif,application/pdf";
 
 // The text after a toolbar button, and what to select afterwards.

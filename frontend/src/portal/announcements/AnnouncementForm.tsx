@@ -2,9 +2,10 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { api, ApiRequestError } from "../../api/client";
 import type { Announcement, AnnouncementAttachment, Audience } from "../../api/types";
+import { useAuth } from "../../auth/authContext";
 import { toDateInput } from "../../utils/date";
 import { announcementFileUrl, formatSize } from "../../utils/files";
-import { ATTACHMENT_TYPES, MAX_ATTACHMENTS, uploadAttachment } from "./announcementOptions";
+import { ATTACHMENT_TYPES, MAX_ATTACHMENTS, canAnnounceToEveryone, uploadAttachment } from "./announcementOptions";
 import FormattedTextarea from "./FormattedTextarea";
 
 const audienceOptions: { value: Audience; label: string }[] = [
@@ -20,10 +21,21 @@ type Props = {
   onCancel: () => void;
 };
 
+// Audiences only the principal and admins may choose.
+const schoolWide: Audience[] = ["public", "parent"];
+
 const AnnouncementForm = ({ announcement, onSaved, onCancel }: Props) => {
+  const { user } = useAuth();
+  const everyone = canAnnounceToEveryone(user);
+  const choices = everyone ? audienceOptions : audienceOptions.filter((o) => !schoolWide.includes(o.value));
+  // A teacher editing an older announcement to parents or the public: those are taken off.
+  const droppedAudience = !everyone && (announcement?.audience ?? []).some((a) => schoolWide.includes(a));
+
   const [title, setTitle] = useState(announcement?.title ?? "");
   const [body, setBody] = useState(announcement?.body ?? "");
-  const [audience, setAudience] = useState<Audience[]>(announcement?.audience ?? []);
+  const [audience, setAudience] = useState<Audience[]>(
+    (announcement?.audience ?? []).filter((a) => everyone || !schoolWide.includes(a)),
+  );
   const [pinned, setPinned] = useState(announcement?.pinned ?? false);
   const [publishAt, setPublishAt] = useState(toDateInput(announcement?.publishAt));
   const [expiresAt, setExpiresAt] = useState(toDateInput(announcement?.expiresAt));
@@ -142,7 +154,7 @@ const AnnouncementForm = ({ announcement, onSaved, onCancel }: Props) => {
 
       <fieldset className="portal-checkboxes">
         <legend>Who should see it?</legend>
-        {audienceOptions.map((option) => (
+        {choices.map((option) => (
           <label key={option.value}>
             <input
               type="checkbox"
@@ -152,6 +164,15 @@ const AnnouncementForm = ({ announcement, onSaved, onCancel }: Props) => {
             {option.label}
           </label>
         ))}
+        {!everyone && (
+          <small className="portal-muted">Announcements to parents and the public are posted by the principal or an admin.</small>
+        )}
+        {droppedAudience && (
+          <p className="portal-notice">
+            This announcement was for parents or the public. Only the principal or an admin can post to them, so those
+            have been taken off; choose Staff or Students to save it.
+          </p>
+        )}
       </fieldset>
 
       <div className="portal-form__row">

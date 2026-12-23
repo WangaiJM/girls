@@ -9,9 +9,10 @@ type Props = {
   roles?: Role[]; // leave out to allow any logged-in user
   finance?: boolean; // only admins and finance staff (bursar, principal)
   superAdmin?: boolean; // only the super admin
+  mailbox?: boolean; // only those who may open the principal@ mailbox
 };
 
-const ProtectedRoute = ({ children, roles, finance, superAdmin }: Props) => {
+const ProtectedRoute = ({ children, roles, finance, superAdmin, mailbox }: Props) => {
   const { user, loading } = useAuth();
   const location = useLocation();
 
@@ -26,7 +27,12 @@ const ProtectedRoute = ({ children, roles, finance, superAdmin }: Props) => {
     return <Navigate to="/portal/change-password" replace />;
   }
 
-  if ((roles && !roles.includes(user.role)) || (finance && !canManageFees(user)) || (superAdmin && !user.isSuperAdmin)) {
+  if (
+    (roles && !roles.includes(user.role)) ||
+    (finance && !canManageFees(user)) ||
+    (superAdmin && !user.isSuperAdmin) ||
+    (mailbox && !user.canUseMailbox)
+  ) {
     return (
       <div className="portal-card">
         <h2>Not allowed</h2>

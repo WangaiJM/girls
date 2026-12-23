@@ -11,6 +11,7 @@ export type User = {
   phone?: string;
   role: Role;
   isSuperAdmin?: boolean; // the school's developer: manages admin accounts and system settings
+  canUseMailbox?: boolean; // may open the Principal's Email page (principal@ login or super admin)
   position?: string;
   isActive: boolean;
   mustChangePassword: boolean;

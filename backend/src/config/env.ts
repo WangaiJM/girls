@@ -31,6 +31,14 @@ const envSchema = z.object({
   IMAP_USER: z.string().default(""),
   IMAP_PASS: z.string().default(""),
 
+  // Principal's Email page: the principal@ mailbox, read and answered from the portal by the person
+  // who logs in with that address and by the super admin. Off while the user or password is empty.
+  // The server defaults to IMAP_HOST, then SMTP_HOST (IMAP on 993, sending on 465, both SSL).
+  PRINCIPAL_MAIL_USER: z.string().default(""),
+  PRINCIPAL_MAIL_PASS: z.string().default(""),
+  PRINCIPAL_MAIL_HOST: z.string().default(""),
+  PRINCIPAL_MAIL_NAME: z.string().default("Principal, Petal Girls Senior School"),
+
   // M-Pesa (Safaricom Daraja). MPESA_ENV is one of:
   //   off        M-Pesa payments are hidden (the default in production)
   //   simulate   no Safaricom calls: prompts "succeed" after a few seconds (the default in development)

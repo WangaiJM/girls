@@ -368,6 +368,17 @@ _Built after Phase 8, so email works well before the portal goes live._
 - Clicking an email opens it in a **side panel**: its details, the full error for a failed or bounced one, the email as sent (or its plain text), and **Send again** for a failed one. **Send test email** checks the mailbox settings straight away.
 - **Manage Announcements** shows each mailing's progress: how many are waiting, failed or bounced.
 - In development (no `SMTP_HOST`), emails are still printed in the backend terminal and nothing is sent.
+- Emails carry the school crest beside the name **Petal Girls Senior School** (the crest is the website's `logo.png`, so it shows once the site is live).
+
+### ✅ Principal's Email
+_The principal's own mailbox (principal@), inside the portal under Communication._
+- Only for the person who logs in with the principal@ address, and the super admin. Nobody else sees the menu link or can open the page.
+- It is the **same mailbox as in webmail**: nothing is copied into the school database, so reading, starring or deleting in one shows in the other.
+- Folders (Inbox, Sent, Junk, Trash…) with unread counts, newest first, 50 at a time, and a search by sender, recipient or subject. The list checks for new mail every minute.
+- Opening an email marks it read. HTML emails are shown in a closed-off frame (no scripts; links open in a new tab), and pictures from the internet stay hidden until **Show pictures** is pressed, because loading them tells the sender the email was opened. Attachments are downloaded, never opened in the portal.
+- **Reply**, **Reply all** (everyone except principal@), **Forward** (the attachments go along), **New email**, with files attached (up to 10 MB together). Emails are sent from principal@ straight away, not through the school's email queue, and a copy is kept in Sent. A reply is threaded with the original, which is marked "replied".
+- Star, mark unread, move to Trash, back to the Inbox, or delete for good from Trash.
+- Every send and change is in the Audit Log. The mailbox password is a server setting (`PRINCIPAL_MAIL_PASS`); with it empty the page is off.
 
 ### ✅ Announcements: formatting and attachments
 **Formatting**

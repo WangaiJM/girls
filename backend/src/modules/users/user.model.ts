@@ -1,4 +1,5 @@
 import { Schema, model, type InferSchemaType, type HydratedDocument } from "mongoose";
+import { canUseMailbox } from "../mailbox/mailboxAccess.js";
 
 export const ROLES = ["admin", "staff", "student", "parent"] as const;
 export type Role = (typeof ROLES)[number];
@@ -52,6 +53,7 @@ export function publicUser(user: UserDoc) {
     phone: user.phone,
     role: user.role,
     isSuperAdmin: user.isSuperAdmin || undefined,
+    canUseMailbox: canUseMailbox(user) || undefined, // the Principal's Email page
     position: user.position,
     isActive: user.isActive,
     mustChangePassword: user.mustChangePassword,

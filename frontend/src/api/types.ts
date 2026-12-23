@@ -642,3 +642,43 @@ export type ReportEmailPreview = {
   totals: { students: number; emails: number };
   earlier: ReportMailing[];
 };
+
+// Principal's Email (the principal@ mailbox, read over IMAP by the backend).
+export type MailAddress = { name: string; address: string };
+
+export type MailFolder = {
+  path: string; // the server's name, e.g. "INBOX.Sent"; sent back to the API as `folder`
+  label: string; // e.g. "Sent"
+  specialUse: string; // "\\Inbox", "\\Sent", "\\Trash", "\\Junk"… or ""
+  messages: number;
+  unseen: number;
+};
+
+export type MailSummary = {
+  uid: number;
+  subject: string;
+  from: MailAddress[];
+  to: MailAddress[];
+  date?: string;
+  seen: boolean;
+  flagged: boolean;
+  answered: boolean;
+  attachments: boolean;
+  size: number;
+};
+
+export type MailMessage = {
+  uid: number;
+  folder: string;
+  subject: string;
+  from: MailAddress[];
+  to: MailAddress[];
+  cc: MailAddress[];
+  replyTo: MailAddress[];
+  date?: string;
+  text: string;
+  html: string;
+  messageId: string;
+  flagged: boolean;
+  attachments: { index: number; filename: string; contentType: string; size: number }[];
+};

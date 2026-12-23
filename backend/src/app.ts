@@ -19,6 +19,7 @@ import mpesaRoutes from "./modules/mpesa/mpesa.routes.js";
 import payhookRoutes from "./modules/mpesa/payhooks.routes.js";
 import eventRoutes from "./modules/events/events.routes.js";
 import emailRoutes from "./modules/email/email.routes.js";
+import mailboxRoutes from "./modules/mailbox/mailbox.routes.js";
 import promotionRoutes from "./modules/promotion/promotion.routes.js";
 import mediaRoutes from "./modules/site/media.routes.js";
 import galleryRoutes from "./modules/gallery/gallery.routes.js";
@@ -39,6 +40,8 @@ if (isProduction) app.set("trust proxy", 1);
 app.use(helmet());
 // exposedHeaders: lets the site read a download's file name when the API is on another address.
 app.use(cors({ origin: env.FRONTEND_URL, credentials: true, exposedHeaders: ["Content-Disposition"] }));
+// Emails from the Principal's Email page carry attachments (up to 10 MB, a third more as base64).
+app.use("/api/mailbox/send", express.json({ limit: "15mb" }));
 app.use(express.json({ limit: "2mb" }));
 app.use(cookieParser());
 app.use(morgan(isProduction ? "combined" : "dev"));
@@ -55,6 +58,7 @@ app.use("/api/users", userRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/announcements", announcementRoutes);
 app.use("/api/email-log", emailRoutes);
+app.use("/api/mailbox", mailboxRoutes);
 app.use("/api/classes", classRoutes);
 app.use("/api/students", studentRoutes);
 app.use("/api/subjects", subjectRoutes);

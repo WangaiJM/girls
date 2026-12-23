@@ -33,7 +33,8 @@ import Avatar from "./profile/Avatar";
 
 // finance: shown to admins and to staff whose position is Bursar or Principal (see feeOptions.ts).
 // superAdmin: shown only to the super admin.
-type MenuLink = { to: string; label: string; roles: Role[]; finance?: boolean; superAdmin?: boolean };
+// mailbox: shown to whoever may open the principal@ mailbox (user.canUseMailbox).
+type MenuLink = { to: string; label: string; roles: Role[]; finance?: boolean; superAdmin?: boolean; mailbox?: boolean };
 type MenuSection = { title: string; icon: ComponentType<SVGProps<SVGSVGElement>>; links: MenuLink[] };
 
 const everyone: Role[] = ["admin", "staff", "student", "parent"];
@@ -48,6 +49,7 @@ const menuSections: MenuSection[] = [
       { to: "/portal/announcements", label: "Announcements", roles: everyone },
       { to: "/portal/announcements/manage", label: "Manage Announcements", roles: ["admin", "staff"] },
       { to: "/portal/messages", label: "Website Messages", roles: ["admin"] },
+      { to: "/portal/mailbox", label: "Principal's Email", roles: [], mailbox: true },
       { to: "/portal/email-log", label: "Email Log", roles: [], superAdmin: true },
     ],
   },
@@ -184,7 +186,13 @@ const PortalLayout = () => {
     .map((section) => ({
       ...section,
       links: section.links.filter((link) =>
-        link.superAdmin ? Boolean(user.isSuperAdmin) : link.finance ? canManageFees(user) : link.roles.includes(user.role),
+        link.mailbox
+          ? Boolean(user.canUseMailbox)
+          : link.superAdmin
+            ? Boolean(user.isSuperAdmin)
+            : link.finance
+              ? canManageFees(user)
+              : link.roles.includes(user.role),
       ),
     }))
     .filter((section) => section.links.length > 0);
@@ -241,7 +249,7 @@ const PortalLayout = () => {
             <Link to="/" title="Go to the school website">
               {site && <img src={mediaUrl(site.logo)} alt="" />}
               <span>
-                Petal Girls
+                Petal Girls Senior School
                 <small>School Portal</small>
               </span>
             </Link>

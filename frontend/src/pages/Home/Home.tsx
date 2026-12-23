@@ -5,18 +5,14 @@ import { api } from "../../api/client";
 import Carousel from "../../components/Carousel/Carousel";
 import EventsSection from "../../components/EventsSection/EventsSection";
 import NewsSection from "../../components/NewsSection/NewsSection";
-import { mediaUrl, schoolFigures, splitLines } from "../../siteContent/contentHelpers";
+import ParallaxImage from "../../components/ParallaxImage/ParallaxImage";
+import { imageSources, mediaUrl, schoolFigures, splitLines } from "../../siteContent/contentHelpers";
 import PageLoading from "../../siteContent/PageLoading";
 import { homePage } from "../../siteContent/pages/homePage";
 import { Inline, Paragraphs } from "../../siteContent/RichText";
 import { usePageContent } from "../../siteContent/usePageContent";
 
 // The text and pictures can be changed in the portal (Website Pages → Home).
-
-// The same light blue tint as before, over the chosen picture.
-const parallaxStyle = (image: string) => ({
-  backgroundImage: `linear-gradient(rgb(26 35 126 / 15%), rgb(26 35 126 / 15%)), url("${mediaUrl(image)}")`,
-});
 
 const Home = () => {
   const c = usePageContent(homePage);
@@ -41,14 +37,23 @@ const Home = () => {
             <h2 id="welcome-heading">{c.welcomeHeading}</h2>
             <Paragraphs text={c.welcomeText} />
           </div>
-          <img className="welcome-section__image" src={mediaUrl(c.welcomeImage)} alt={c.welcomeImageAlt} />
+          <img
+            className="welcome-section__image"
+            {...imageSources(c.welcomeImage, "(max-width: 768px) 100vw, 40vw")}
+            alt={c.welcomeImageAlt}
+            decoding="async"
+          />
         </section>
 
         <NewsSection />
         <EventsSection />
+      </div>
 
-        <div className="parallax" style={parallaxStyle(c.parallaxOne)} role="presentation" />
+      {/* The picture bands sit between containers, so they span the page without being
+          wider than it (100vw would include the scrollbar and scroll sideways). */}
+      <ParallaxImage image={c.parallaxOne} />
 
+      <div className="container">
         <section className="donation-section" aria-labelledby="donation-heading">
           <h2 id="donation-heading">{c.donationHeading}</h2>
           <Paragraphs text={c.donationIntro} />
@@ -69,12 +74,14 @@ const Home = () => {
             <p>{c.donationThanks}</p>
           </div>
         </section>
+      </div>
 
-        <div className="parallax" style={parallaxStyle(c.parallaxTwo)} role="presentation" />
+      <ParallaxImage image={c.parallaxTwo} />
 
+      <div className="container">
         <section className="principal-section" aria-labelledby="principal-heading">
           <div className="principal-section__portrait">
-            <img src={mediaUrl(c.principalImage)} alt={c.principalImageAlt} />
+            <img src={mediaUrl(c.principalImage)} alt={c.principalImageAlt} loading="lazy" />
             <p className="center">{c.principalCaption}</p>
           </div>
           <div className="principal-section__message">
@@ -83,9 +90,11 @@ const Home = () => {
             <Paragraphs text={c.principalMessage} />
           </div>
         </section>
+      </div>
 
-        <div className="parallax" style={parallaxStyle(c.parallaxThree)} role="presentation" />
+      <ParallaxImage image={c.parallaxThree} />
 
+      <div className="container">
         {figures.length > 0 && (
           <section className="school-numbers" aria-labelledby="school-numbers-heading">
             <h2 id="school-numbers-heading">{c.numbersHeading}</h2>

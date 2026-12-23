@@ -14,6 +14,7 @@
     "seed:demo": "tsx scripts/seed-demo.ts",
     "mpesa:register": "tsx scripts/mpesa-register-urls.ts",
     "gallery:import": "tsx scripts/import-gallery.ts",
+    "images:shrink": "tsx scripts/shrink-site-images.ts",
     "superadmin": "tsx scripts/super-admin.ts"
   },
   "dependencies": {

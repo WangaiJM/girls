@@ -7,6 +7,32 @@ export function mediaUrl(value: string) {
   return value.startsWith("media:") ? `${API_BASE}/media/${value.slice(6)}` : value;
 }
 
+// Phone-sized copies of the built-in photos, made with "npm run images:shrink" (in backend/)
+// next to each photo in assets/images/site/: full-size address → phone copy's address.
+// Pictures uploaded in the portal have no phone copy and are always shown as they are.
+const builtInPhotos = import.meta.glob<string>("../assets/images/site/*.jpg", { eager: true, import: "default" });
+const withoutQuery = (url: string) => url.split("?")[0]; // the dev server may add "?t=…"
+const phoneCopies = new Map<string, string>();
+for (const [file, url] of Object.entries(builtInPhotos)) {
+  const phone = builtInPhotos[file.replace(/\.jpg$/, "-phone.jpg")];
+  if (phone && !file.endsWith("-phone.jpg")) phoneCopies.set(withoutQuery(url), phone);
+}
+
+// For an <img>: the browser picks the phone copy on small screens. `sizes` says how wide
+// the picture shows, e.g. "100vw" for a full-width one.
+export function imageSources(value: string, sizes: string) {
+  const src = mediaUrl(value);
+  const phone = phoneCopies.get(withoutQuery(value));
+  return phone ? { src, srcSet: `${phone} 960w, ${src} 1600w`, sizes } : { src };
+}
+
+// For a CSS background picture, which can't choose a size by itself: the phone copy on
+// phone-sized screens.
+export function backgroundUrl(value: string) {
+  const onPhone = typeof window !== "undefined" && window.matchMedia("(max-width: 760px)").matches;
+  return (onPhone && phoneCopies.get(withoutQuery(value))) || mediaUrl(value);
+}
+
 // Only ordinary links are allowed, never "javascript:" ones.
 export function safeHref(value: string) {
   const href = value.trim();

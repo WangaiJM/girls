@@ -17,9 +17,9 @@ export function pageTitle(id: string) {
 export { formatSize } from "../../utils/files";
 
 // Phone photos are often 4–8 MB, which makes the website slow. Large JPG and WebP photos are
-// shrunk to at most 2000 pixels wide before upload. PNG and GIF are sent as they are
-// (they may have see-through parts or animation).
-const MAX_WIDTH = 2000;
+// shrunk to at most 1600 pixels wide before upload, the size of the site's own photos.
+// PNG and GIF are sent as they are (they may have see-through parts or animation).
+const MAX_WIDTH = 1600;
 const SHRINK_OVER_BYTES = 1024 * 1024;
 
 // Also used for announcement attachments.

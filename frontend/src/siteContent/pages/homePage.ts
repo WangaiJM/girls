@@ -1,13 +1,13 @@
-import agriParallax from "../../assets/images/agri_3.jpg";
-import agriImage from "../../assets/images/agri_5.jpg";
-import classParallax from "../../assets/images/class_4.jpg";
-import gamesParallax from "../../assets/images/games_3.jpg";
-import gamesImage from "../../assets/images/games_6.jpg";
-import girlsImage from "../../assets/images/girls1.jpg";
-import labSecondImage from "../../assets/images/lab_2.jpg";
-import labImage from "../../assets/images/lab_5.jpg";
-import principalImage from "../../assets/images/principal.jpg";
-import staffImage from "../../assets/images/staff_3.jpg";
+import agriParallax from "../../assets/images/site/agri_3.jpg";
+import agriImage from "../../assets/images/site/agri_5.jpg";
+import classParallax from "../../assets/images/site/class_4.jpg";
+import gamesParallax from "../../assets/images/site/games_3.jpg";
+import gamesImage from "../../assets/images/site/games_6.jpg";
+import girlsImage from "../../assets/images/site/girls1.jpg";
+import labSecondImage from "../../assets/images/site/lab_2.jpg";
+import labImage from "../../assets/images/site/lab_5.jpg";
+import principalImage from "../../assets/images/site/principal.jpg";
+import staffImage from "../../assets/images/site/staff_3.jpg";
 import type { SitePage } from "../siteContentTypes";
 
 const defaults = {

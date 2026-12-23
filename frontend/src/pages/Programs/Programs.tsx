@@ -1,5 +1,5 @@
 import "./programs.scss";
-import { mediaUrl, splitLines } from "../../siteContent/contentHelpers";
+import { backgroundUrl, splitLines } from "../../siteContent/contentHelpers";
 import PageLoading from "../../siteContent/PageLoading";
 import { programmesPage } from "../../siteContent/pages/programmesPage";
 import { Inline, Paragraphs } from "../../siteContent/RichText";
@@ -14,7 +14,7 @@ const Programs = () => {
     <div className="programs-page">
       <div
         className="programs-page__banner"
-        style={{ backgroundImage: `url("${mediaUrl(c.bannerImage)}")` }}
+        style={{ backgroundImage: `url("${backgroundUrl(c.bannerImage)}")` }}
         role="img"
         aria-label={c.bannerAlt}
       />

@@ -6,7 +6,7 @@ import "./portal.scss";
 import { useEffect, useState, type ComponentType, type FormEvent, type SVGProps } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api/client";
-import logoImage from "../assets/images/logo.jpg";
+import logoImage from "../assets/images/site/logo.jpg";
 import { useAuth, type Role } from "../auth/authContext";
 import {
   BellIcon,

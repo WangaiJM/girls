@@ -1,6 +1,6 @@
-import classroomImage from "../../assets/images/class_4.jpg";
-import gamesImage from "../../assets/images/games_7.jpg";
-import labImage from "../../assets/images/lab_8.jpg";
+import classroomImage from "../../assets/images/site/class_4.jpg";
+import gamesImage from "../../assets/images/site/games_7.jpg";
+import labImage from "../../assets/images/site/lab_8.jpg";
 import type { SitePage } from "../siteContentTypes";
 
 const intro = "Our students have access to facilities that support learning, creativity, and wellbeing:";

@@ -1,7 +1,7 @@
 import "./Header.scss";
 import { Link } from "react-router-dom";
 import armsImage from "../../assets/images/arms.png";
-import logoImage from "../../assets/images/logo.jpg";
+import logoImage from "../../assets/images/site/logo.jpg";
 import { sitePage } from "../../siteContent/pages/sitePage";
 import { usePageContent } from "../../siteContent/usePageContent";
 import Nav from "../Nav/Nav";

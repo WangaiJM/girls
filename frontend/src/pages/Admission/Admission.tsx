@@ -1,5 +1,5 @@
 import "./admission.scss";
-import { mediaUrl } from "../../siteContent/contentHelpers";
+import { backgroundUrl, imageSources, mediaUrl } from "../../siteContent/contentHelpers";
 import PageLoading from "../../siteContent/PageLoading";
 import { admissionPage } from "../../siteContent/pages/admissionPage";
 import { Paragraphs } from "../../siteContent/RichText";
@@ -14,7 +14,7 @@ const Admission = () => {
     <div className="admission-page">
       <div
         className="admission-page__banner"
-        style={{ backgroundImage: `url("${mediaUrl(c.bannerImage)}")` }}
+        style={{ backgroundImage: `url("${backgroundUrl(c.bannerImage)}")` }}
         role="img"
         aria-label={c.bannerAlt}
       />
@@ -54,7 +54,7 @@ const Admission = () => {
 
             <Paragraphs text={c.feesText} />
           </div>
-          <img className="admission-overview__image" src={mediaUrl(c.image)} alt={c.imageAlt} />
+          <img className="admission-overview__image" {...imageSources(c.image, "(max-width: 760px) 100vw, 50vw")} alt={c.imageAlt} loading="lazy" decoding="async" />
         </section>
 
         <section className="admission-downloads" aria-label="Admission documents">

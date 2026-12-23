@@ -15,6 +15,7 @@ import { TeachingAssignment } from "../subjects/teachingAssignment.model.js";
 import { ASSESSMENT_TYPES, Assessment } from "./assessment.model.js";
 import { DEFAULT_BANDS, GradingScale, getBands } from "./gradingScale.model.js";
 import { Mark } from "./mark.model.js";
+import { buildBroadsheet } from "./broadsheet.js";
 import { buildReport, classInYear, termsWithAssessments } from "./report.js";
 
 const router = Router();
@@ -259,6 +260,32 @@ router.put("/marks", requireRole("admin", "staff"), async (req, res) => {
   }
 
   res.json({ message: `Saved ${saved} mark${saved === 1 ? "" : "s"}${cleared ? `, cleared ${cleared}` : ""}.` });
+});
+
+// ---------- Class marks report (broadsheet) ----------
+
+const broadsheetQuerySchema = z
+  .object({
+    classId: z.string().min(1, "Pick a class"),
+    assessmentId: z.string().optional(),
+    term: z.coerce.number().int().min(1, "Term must be 1, 2 or 3").max(3, "Term must be 1, 2 or 3").optional(),
+  })
+  .refine((q) => q.assessmentId || q.term, "Pick an assessment or a whole term");
+
+// GET /api/results/broadsheet?classId=...&term=2 (whole term) or &assessmentId=... (one assessment).
+router.get("/broadsheet", requireRole("admin", "staff"), async (req, res) => {
+  const query = broadsheetQuerySchema.parse(req.query);
+  const schoolClass = await SchoolClass.findById(query.classId).lean().catch(() => null);
+  if (!schoolClass) throw new ApiError(404, "Class not found.");
+
+  if (query.assessmentId) {
+    const assessment = await findAssessmentOr404(query.assessmentId);
+    if (assessment.year !== schoolClass.year || !assessment.grades.includes(schoolClass.grade)) {
+      throw new ApiError(400, `${assessment.name} is not for ${className(schoolClass)} (${schoolClass.year}).`);
+    }
+  }
+
+  res.json(await buildBroadsheet(schoolClass, { assessmentId: query.assessmentId, term: query.assessmentId ? undefined : query.term }));
 });
 
 // ---------- Report cards ----------

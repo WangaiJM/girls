@@ -186,6 +186,14 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 - The header shows the class she was in **that year**, not her class today (added later). A student record keeps only her current class, so for a past year it comes from the year-end promotion log (her class before she moved up), else that year's attendance registers, else that year's fee bills (grade only). If none of them knows, the header says "Not recorded".
 - Last year's results stay visible after a student moves up a grade.
 
+**Class Marks Report** (`/api/results/broadsheet`, admins and staff; added later)
+- Pick a class, then a whole term or one assessment. Every student is a row and every subject a column, showing each subject's % and level. A term shows the weighted term %, the same figures as each student's report card.
+- Each student gets the number of subjects with a result, her total, mean %, level, mean points and **position**. Positions go by mean %, not total, so students taking different electives compare fairly. Equal means share a position (1, 2, 2, 4).
+- Below the table: each subject's mean and level, and how many of its students have marks. Above it: the class mean and how many students got each level.
+- "–" means she takes the subject but has no mark; an empty box means she doesn't take it. Unreleased marks are included, with a note saying which assessments those are.
+- A past year's class still lists its students: those promoted out of it come from the year-end promotion log. A student who left during the term still shows if she has marks.
+- **Print** puts it on one landscape page under the letterhead; **Download CSV** gives a file for Excel.
+
 ### ✅ Phase 5: Year-end promotion
 **Year-End Promotion page** (`/api/promotion`, admin only)
 - The admin picks the school year that is ending. Every active student in that year's classes moves on: Grade 10 → 11, 11 → 12, and Grade 12 → graduated.
@@ -275,7 +283,7 @@ _Built after Phase 9 and the UI pass. M-Pesa was added next (8b) and runs in tes
 - **Receipts:** every receipt number on a statement and on Payments Received opens a printable receipt: the school header, receipt number, date, student and class, how it was paid, the amount, and her balance straight after that payment. Students and parents can print their own; the bursar can also print a voided receipt, which is stamped VOID.
 - **Statements:** a **Print statement** button on the bursar's student fee page and on My Fees prints the statement with a school header and her details, without the forms, the M-Pesa box and the buttons.
 - **Timetables:** a **Print** button on Class Timetables and My Timetable prints each timetable on one landscape page with a heading (a parent's daughters each get their own page). An admin's printout shows the subjects, not the dropdowns.
-- **Letterhead:** receipts, statements, timetables and report cards all print under the school's letterhead (logo, name, address, phones and email). It is one image, `frontend/src/assets/images/letterhead.jpg`, kept with the other school images outside Git (see the main README) and built into the site; letting admins change it from the portal is planned.
+- **Letterhead:** receipts, statements, timetables, report cards and the class marks report all print under the school's letterhead (logo, name, address, phones and email). It is one image, `frontend/src/assets/images/letterhead.jpg`, kept with the other school images outside Git (see the main README) and built into the site; letting admins change it from the portal is planned.
 
 **Dashboard fees card** (added later)
 - Admins, the bursar and the principal see a **Fees** card on the dashboard: the total owed across the school (students who have left included, since they may still owe), how many students owe, money held as credit, and the money received this term with the number of payments and the share of the term's bills paid. Other staff don't see it.
@@ -405,7 +413,7 @@ These are known follow-ups, deliberately left simple for now:
 - **Gallery:** moving a photo to another album, dragging photos to reorder them, and showing an album's photos on other pages.
 - **Announcements:** pictures inside the text (today they show below it), and formatting in the HTML email (today the email gets plain text).
 - **Student import:** if the school's own spreadsheet uses different column names, add a column-matching step; optionally allow updating existing students from a file. Excel (.xlsx) upload if CSV proves awkward.
-- **Results and reports:** a marks report per class (broadsheet: all subjects × students, with positions) and subject analysis; the letterhead editable by admins (today a fixed image); class teacher and principal remarks; PDF report cards, emailed to parents; uploading marks from a spreadsheet; later, one Reports page listing every report a user can open.
+- **Results and reports:** subject analysis (e.g. how each subject did across classes and terms); the letterhead editable by admins (today a fixed image); class teacher and principal remarks; PDF report cards, emailed to parents; uploading marks from a spreadsheet; later, one Reports page listing every report a user can open.
 - **Calendar and to-do:** repeating events, exporting to Google Calendar (iCal), email reminders for tasks due (needs a scheduled job on the server), and turning an event into a to-do.
 - **Timetable:** Saturday lessons (only Monday to Friday today), and a whole-school view to spot clashes.
 - **Attendance:** taking it per lesson instead of once a day; an email or SMS when an absence is corrected; SMS to parents instead of only email.

@@ -1,8 +1,13 @@
 import donationStudentImage from "../../assets/images/site/donate1.jpg";
 import donationBannerImage from "../../assets/images/site/donate2.jpg";
+import { seoSection } from "../seo";
 import type { SitePage } from "../siteContentTypes";
 
 const defaults = {
+  seoTitle: "Donate | Petal Girls Senior School, Naivasha",
+  seoDescription:
+    "Help a girl stay in school: support fees, daily meals, books, uniforms and better classrooms at Petal Girls Senior School, a community school in Naivasha.",
+
   bannerImage: donationBannerImage,
   bannerAlt: "Support education at Petal Girls School",
 
@@ -159,6 +164,7 @@ export const donationPage: SitePage<typeof defaults> = {
         },
       ],
     },
+    seoSection,
   ],
   defaults,
 };

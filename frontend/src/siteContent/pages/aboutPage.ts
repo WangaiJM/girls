@@ -2,9 +2,14 @@ import agricultureImage from "../../assets/images/site/agri_10.jpg";
 import communityImage from "../../assets/images/site/community_1.jpg";
 import assemblyImage from "../../assets/images/site/community_2.jpg";
 import graduateImage from "../../assets/images/site/graduate_3.jpg";
+import { seoSection } from "../seo";
 import type { SitePage } from "../siteContentTypes";
 
 const defaults = {
+  seoTitle: "About Us | Petal Girls Senior School, Naivasha",
+  seoDescription:
+    "The mission, vision and values of Petal Girls Senior School in Naivasha, Kenya, its bursary scheme, and how parents take part in school life.",
+
   bannerImage: agricultureImage,
   bannerAlt: "Students at Petal Girls Senior School",
 
@@ -119,6 +124,7 @@ export const aboutPage: SitePage<typeof defaults> = {
         { key: "parentsClosing", label: "Closing text", type: "paragraphs" },
       ],
     },
+    seoSection,
   ],
   defaults,
 };

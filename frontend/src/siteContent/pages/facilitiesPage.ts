@@ -1,11 +1,16 @@
 import classroomImage from "../../assets/images/site/class_4.jpg";
 import gamesImage from "../../assets/images/site/games_7.jpg";
 import labImage from "../../assets/images/site/lab_8.jpg";
+import { seoSection } from "../seo";
 import type { SitePage } from "../siteContentTypes";
 
 const intro = "Our students have access to facilities that support learning, creativity, and wellbeing:";
 
 const defaults = {
+  seoTitle: "Facilities | Petal Girls Senior School, Naivasha",
+  seoDescription:
+    "Science laboratories, ICT labs, classrooms with interactive boards, and sports and arts facilities at Petal Girls Senior School in Naivasha, Kenya.",
+
   bannerImage: classroomImage,
   bannerAlt: "Learning at Petal Girls School",
   eyebrow: "Our school",
@@ -64,6 +69,7 @@ export const facilitiesPage: SitePage<typeof defaults> = {
         },
       ],
     },
+    seoSection,
   ],
   defaults,
 };

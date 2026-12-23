@@ -1,0 +1,35 @@
+# Petal Girls Senior School: what search engines and AI crawlers may read.
+# The public website may be read and listed. The portal and login are private.
+# AI crawlers that collect text to train AI models are blocked; AI assistants that
+# search the web to answer someone's question (and link back to the school) are allowed.
+
+User-agent: *
+Disallow: /portal
+Disallow: /login
+Disallow: /app.html
+
+# AI training crawlers: blocked from the whole site.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: Meta-ExternalAgent
+User-agent: Bytespider
+User-agent: cohere-training-data-crawler
+Disallow: /
+
+# AI search and answer assistants: allowed on the public pages.
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+Allow: /
+Disallow: /portal
+Disallow: /login
+Disallow: /app.html
+
+Sitemap: https://petalgirlsschool.ac.ke/sitemap.xml

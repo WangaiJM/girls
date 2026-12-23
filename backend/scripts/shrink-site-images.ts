@@ -3,6 +3,9 @@
 //   <name>.jpg        at most 1600 px wide, for computers
 //   <name>-phone.jpg  960 px wide, which phones download instead (only for wider photos)
 //   favicon.png, apple-touch-icon.png  the logo as square icons for the browser tab and phones
+// and in frontend/public/ (served as they are, at fixed addresses; see src/siteContent/seo.ts):
+//   og-image.jpg  1200 × 630, the picture in link previews (WhatsApp, Facebook, etc.)
+//   logo.png      512 × 512, the logo in Google's school details
 // The pages import the copies from site/. Each copy is made from the full-size photo in
 // assets/images/originals (the photo in assets/images is copied there first if it isn't yet),
 // so running this again never loses quality.
@@ -16,6 +19,8 @@ const FRONTEND = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 const IMAGES = path.join(FRONTEND, "assets/images");
 const ORIGINALS = path.join(IMAGES, "originals");
 const SITE = path.join(IMAGES, "site");
+const PUBLIC = path.resolve(FRONTEND, "../public");
+const SHARE_PHOTO = "girls1.jpg"; // students in front of the school, with its name on the wall
 
 const MAX_WIDTH = 1600;
 const PHONE_WIDTH = 960; // sharp enough for a phone screen with 2–3× pixels
@@ -90,4 +95,23 @@ if (fs.existsSync(logoOriginal)) {
     fs.writeFileSync(path.join(SITE, file), icon);
     console.log(`${file}: ${size} x ${size}, ${kb(icon.length)}`);
   }
+  const logo = await sharp(fs.readFileSync(logoOriginal))
+    .resize({ width: 512, height: 512, fit: "contain", background: "#ffffff" })
+    .flatten({ background: "#ffffff" })
+    .png({ palette: true }) // fewer colours: a quarter of the size, looks the same
+    .toBuffer();
+  fs.writeFileSync(path.join(PUBLIC, "logo.png"), logo);
+  console.log(`public/logo.png: 512 x 512, ${kb(logo.length)}`);
+}
+
+// The link-preview picture: the share photo cropped to 1200 × 630.
+const shareOriginal = path.join(ORIGINALS, SHARE_PHOTO);
+if (fs.existsSync(shareOriginal)) {
+  const share = await sharp(fs.readFileSync(shareOriginal))
+    .rotate()
+    .resize({ width: 1200, height: 630, fit: "cover" })
+    .jpeg({ quality: 80, mozjpeg: true })
+    .toBuffer();
+  fs.writeFileSync(path.join(PUBLIC, "og-image.jpg"), share);
+  console.log(`public/og-image.jpg: 1200 x 630, ${kb(share.length)}`);
 }

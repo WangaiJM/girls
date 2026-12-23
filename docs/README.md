@@ -251,7 +251,7 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 - Each event has a title, type (term dates, exams, meeting, sports, holiday, other), a date or date range, optional times and place, details, and an **audience** like announcements: website, staff, students, parents.
 - Admins and staff add events. Staff change only their own; admins change any.
 - Staff and admins see every event, so they can plan around them. Students and parents see events for their role and public ones.
-- **Website:** the next 4 public events show as **Upcoming Events** on the Home page, below News & Announcements. The section is hidden when there are none.
+- **Website:** the next 4 public events show as **Upcoming Events** on the Home page, below News & Announcements, as cards with a date tile and a tag coloured by category (term dates, exams, meeting, sports, holiday, other), the time, place and up to four lines of description. The section is hidden when there are none.
 
 **To-do list** (`/api/todos`)
 - Every user has a private list: a task, an optional due date and note, ticked when done. Overdue and due-today tasks are highlighted; tasks are sorted by due date.

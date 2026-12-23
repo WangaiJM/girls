@@ -13,7 +13,7 @@ export function bandFor(percent: number, bands: Band[]) {
 }
 
 // One CSV value: quoted when it holds a comma, quote or line break.
-const csvValue = (value: string | number | null | undefined) => {
+export const csvValue = (value: string | number | null | undefined) => {
   const text = value === null || value === undefined ? "" : String(value);
   return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };

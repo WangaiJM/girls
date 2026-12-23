@@ -1,13 +1,17 @@
 // Summary figures for the portal dashboard. Read-only: it only counts and reads existing records.
 //
 // Admins and staff get school-wide figures (students, staff, classes, today's attendance,
-// enrolment per class and the latest marks entered). Students and parents get figures for
+// enrolment per class and the latest marks entered); finance users (admins, bursar, principal)
+// also get a fees summary. Students and parents get figures for
 // her / their daughters: attendance this year, the latest released term result and recent marks.
 import { Router } from "express";
 import type { Types } from "mongoose";
-import { requireAuth } from "../../middleware/auth.js";
+import { isFinanceUser, requireAuth } from "../../middleware/auth.js";
 import { Attendance, todayInKenya } from "../attendance/attendance.model.js";
 import { className, SchoolClass } from "../classes/schoolClass.model.js";
+import { totalsByStudent } from "../fees/feeHelpers.js";
+import { Invoice } from "../fees/invoice.model.js";
+import { Payment } from "../fees/payment.model.js";
 import { Assessment } from "../results/assessment.model.js";
 import { bandFor, getBands, type Band } from "../results/gradingScale.model.js";
 import { Mark } from "../results/mark.model.js";
@@ -117,6 +121,53 @@ async function schoolSummary() {
   };
 }
 
+// ---------- Fees (finance users only) ----------
+
+// What is owed across the school, and what has come in this term.
+// There are no term dates in the system, so "this term" is the latest term that has been billed,
+// counted from the day its first invoice was made (the school bills at the start of each term).
+async function feesSummary() {
+  // Every student, including those who have left: they may still owe.
+  const totals = await totalsByStudent();
+  let owing = 0;
+  let studentsOwing = 0;
+  let credit = 0;
+  for (const t of totals.values()) {
+    const balance = t.invoiced - t.paid;
+    if (balance > 0) {
+      owing += balance;
+      studentsOwing += 1;
+    } else credit -= balance;
+  }
+
+  const latest = await Invoice.findOne().sort({ year: -1, term: -1, createdAt: 1 }).lean();
+  if (!latest) return { owing, studentsOwing, credit, term: null };
+
+  const billed = await Invoice.aggregate<{ sum: number }>([
+    { $match: { year: latest.year, term: latest.term } },
+    { $group: { _id: null, sum: { $sum: "$total" } } },
+  ]);
+  const since = latest.createdAt.toLocaleDateString("en-CA", { timeZone: "Africa/Nairobi" });
+  const received = await Payment.aggregate<{ sum: number; count: number }>([
+    { $match: { isVoid: false, date: { $gte: since } } },
+    { $group: { _id: null, sum: { $sum: "$amount" }, count: { $sum: 1 } } },
+  ]);
+
+  return {
+    owing,
+    studentsOwing,
+    credit,
+    term: {
+      year: latest.year,
+      term: latest.term,
+      since,
+      billed: billed[0]?.sum ?? 0,
+      received: received[0]?.sum ?? 0,
+      payments: received[0]?.count ?? 0,
+    },
+  };
+}
+
 // ---------- Students and parents ----------
 
 type FamilyStudent = {
@@ -189,7 +240,12 @@ async function familySummary(user: UserDoc) {
 router.get("/stats", async (req, res) => {
   const user = req.user!;
   const isSchool = user.role === "admin" || user.role === "staff";
-  res.json(isSchool ? await schoolSummary() : await familySummary(user));
+  if (!isSchool) {
+    res.json(await familySummary(user));
+    return;
+  }
+  const summary = await schoolSummary();
+  res.json(isFinanceUser(user) ? { ...summary, fees: await feesSummary() } : summary);
 });
 
 export default router;

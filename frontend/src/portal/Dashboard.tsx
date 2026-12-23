@@ -7,10 +7,11 @@
 import { useEffect, useState, type ComponentType, type SVGProps } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
-import type { Announcement, AttendanceCounts, DashboardMark, DashboardStats, SchoolEvent, Todo } from "../api/types";
+import type { Announcement, AttendanceCounts, DashboardFees, DashboardMark, DashboardStats, SchoolEvent, Todo } from "../api/types";
 import { useAuth } from "../auth/authContext";
 import { formatDate } from "../utils/date";
 import Avatar from "./profile/Avatar";
+import { formatDay, ksh } from "./fees/feeOptions";
 import { dateKey, eventWhen, eventsOn, monthGrid, monthTitle, todayKey, weekdayNames } from "./calendar/calendarOptions";
 import {
   AlertIcon,
@@ -29,6 +30,7 @@ import {
   TeacherIcon,
   UserIcon,
   UsersIcon,
+  WalletIcon,
 } from "./icons";
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
@@ -232,6 +234,49 @@ const MarksTable = ({ marks, tabs }: { marks: DashboardMark[]; tabs: { label: st
         </div>
       )}
     </>
+  );
+};
+
+// Finance users only: what is owed across the school and what has come in this term.
+const FeesCard = ({ fees }: { fees: DashboardFees }) => {
+  const term = fees.term;
+  return (
+    <section className="dash-card">
+      <div className="dash-card__head">
+        <h3>Fees</h3>
+        <Link to="/portal/fees">Fee balances</Link>
+      </div>
+      <div className="dash-fees">
+        <div className="dash-fees__figure">
+          <span className="dash-fees__badge" aria-hidden="true">
+            <WalletIcon />
+          </span>
+          <span>
+            <small>Total owed</small>
+            <strong>{ksh(fees.owing)}</strong>
+            <small>
+              {fees.studentsOwing === 1 ? "1 student owes" : `${fees.studentsOwing} students owe`}
+              {fees.credit > 0 && ` · ${ksh(fees.credit)} in credit`}
+            </small>
+          </span>
+        </div>
+        <Link to="/portal/fees/payments" className="dash-fees__figure">
+          <span className="dash-fees__badge dash-fees__badge--in" aria-hidden="true">
+            <CheckCircleIcon />
+          </span>
+          <span>
+            <small>{term ? `Received in Term ${term.term}, ${term.year}` : "Received this term"}</small>
+            <strong>{term ? ksh(term.received) : "–"}</strong>
+            <small>
+              {term
+                ? `${term.payments === 1 ? "1 payment" : `${term.payments} payments`} since ${formatDay(term.since)}` +
+                  (term.billed > 0 ? ` · ${Math.round((term.received / term.billed) * 100)}% of ${ksh(term.billed)} billed` : "")
+                : "No term billed yet"}
+            </small>
+          </span>
+        </Link>
+      </div>
+    </section>
   );
 };
 
@@ -470,6 +515,8 @@ const Dashboard = () => {
             <StatTile key={tile.label} tile={tile} />
           ))}
         </div>
+
+        {stats?.kind === "school" && stats.fees && <FeesCard fees={stats.fees} />}
 
         <div className="dash-row">
           <section className="dash-card dash-card--chart">

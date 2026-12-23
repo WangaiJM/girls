@@ -1797,6 +1797,68 @@
   color: var(--portal-grey);
 }
 
+// The fees card (finance users): two figures side by side.
+.dash-fees {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6rem;
+}
+
+.dash-fees__figure {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.2rem 1.4rem;
+  border-radius: 12px;
+  background: #f7f6fc;
+  color: inherit;
+  text-decoration: none;
+
+  > span:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  strong {
+    font-size: 2.2rem;
+    color: var(--accent-color);
+    line-height: 1.2;
+  }
+
+  small {
+    font-size: 1.2rem;
+    color: var(--portal-grey);
+  }
+
+  small:first-child {
+    font-weight: 600;
+    font-size: 1.35rem;
+    color: #4a4760;
+  }
+}
+
+a.dash-fees__figure:hover {
+  background: #efedf9;
+}
+
+.dash-fees__badge {
+  flex: none;
+  width: 4.4rem;
+  height: 4.4rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fb8c00;
+  color: #fff;
+  font-size: 2rem;
+}
+
+.dash-fees__badge--in {
+  background: #43a047;
+}
+
 // White cards with a soft shadow and no heavy border.
 .dash-row {
   display: grid;
@@ -2442,6 +2504,10 @@
 @media (max-width: 900px) {
   .dash-tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dash-fees {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .dash-row {

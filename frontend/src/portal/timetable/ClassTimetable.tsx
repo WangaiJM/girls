@@ -1,10 +1,12 @@
 // A class's weekly timetable. Admins pick the subject for each lesson; staff can view.
 // Teachers come from the Subject Teachers page, so they are not picked here.
+// Printing: one landscape page with the class name; admins' dropdowns print as plain text.
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../api/client";
 import type { Period, SchoolClass, Subject, TimetableEntry } from "../../api/types";
 import { useAuth } from "../../auth/authContext";
+import PrintButton from "../PrintButton";
 import { currentYear } from "../students/studentOptions";
 import TimetableGrid from "./TimetableGrid";
 import { lessonsAt } from "./timetableOptions";
@@ -84,6 +86,7 @@ const ClassTimetable = () => {
               <option key={s.id} value={s.id}>{s.name}</option>
             ))}
           </select>
+          {lesson && <strong className="print-only">{lesson.subjectName}</strong>}
           {lesson && <small>{lesson.teacherName ?? "No teacher set"}</small>}
         </div>
       );
@@ -98,15 +101,20 @@ const ClassTimetable = () => {
     );
   };
 
+  const chosenClass = classes.find((c) => c.id === classId);
+
   return (
     <div>
-      <h2>Class Timetables</h2>
-      <p className="portal-muted">
+      <div className="portal-heading no-print">
+        <h2>Class Timetables</h2>
+        {data && <PrintButton />}
+      </div>
+      <p className="portal-muted no-print">
         Teachers come from <Link to="/portal/subject-teachers">Subject Teachers</Link>; the periods from{" "}
         <Link to="/portal/bell-times">Bell Times</Link>.
       </p>
 
-      <div className="portal-toolbar">
+      <div className="portal-toolbar no-print">
         <select value={classId} onChange={(e) => changeClass(e.target.value)} aria-label="Class">
           {classes.length === 0 && <option value="">No classes yet</option>}
           {classes.map((c) => (
@@ -115,11 +123,19 @@ const ClassTimetable = () => {
         </select>
       </div>
 
-      {error && <p className="portal-error" role="alert">{error}</p>}
-      {message && <p className="portal-success">{message}</p>}
-      {warning && <p className="portal-notice">{warning}</p>}
+      {error && <p className="portal-error no-print" role="alert">{error}</p>}
+      {message && <p className="portal-success no-print">{message}</p>}
+      {warning && <p className="portal-notice no-print">{warning}</p>}
 
-      {data && <TimetableGrid periods={data.periods} renderLesson={renderLesson} />}
+      {data && (
+        <section className="timetable-sheet">
+          <header className="print-head print-only">
+            <strong>Petal Girls School</strong>
+            <span>Timetable · {chosenClass ? `${chosenClass.name} (${chosenClass.year})` : data.className}</span>
+          </header>
+          <TimetableGrid periods={data.periods} renderLesson={renderLesson} />
+        </section>
+      )}
     </div>
   );
 };

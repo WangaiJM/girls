@@ -4,6 +4,7 @@ import { api } from "../../api/client";
 import type { FeeStatement } from "../../api/types";
 import { useAuth } from "../../auth/authContext";
 import { balanceText } from "./feeOptions";
+import PrintButton from "../PrintButton";
 import MpesaPayForm from "./MpesaPayForm";
 import StudentStatement from "./StudentStatement";
 
@@ -40,7 +41,10 @@ const MyFees = () => {
 
   return (
     <div>
-      <h2>{isParent ? "Fees" : "My Fees"}</h2>
+      <div className="portal-heading no-print">
+        <h2>{isParent ? "Fees" : "My Fees"}</h2>
+        {statement && <PrintButton label="Print statement" />}
+      </div>
       {error && <p className="portal-error" role="alert">{error}</p>}
       {loading ? (
         <p className="portal-muted">Loading…</p>
@@ -52,7 +56,7 @@ const MyFees = () => {
       ) : (
         <>
           {students.length > 1 && (
-            <div className="dash-tabs dash-tabs--pills" role="tablist" aria-label="Choose a daughter">
+            <div className="dash-tabs dash-tabs--pills no-print" role="tablist" aria-label="Choose a daughter">
               {students.map((s) => (
                 <button
                   key={s.id}
@@ -68,6 +72,7 @@ const MyFees = () => {
             </div>
           )}
           {chosen && (
+            <div className="no-print">
             <MpesaPayForm
               key={chosen.id}
               studentId={chosen.id}
@@ -76,11 +81,12 @@ const MyFees = () => {
               phones={user?.phone ? [user.phone] : []}
               onPaid={() => setVersion((v) => v + 1)}
             />
+            </div>
           )}
           {statement && statement.student.id === studentId && (
             <StudentStatement statement={statement} showName={isParent} />
           )}
-          <p className="portal-muted">
+          <p className="portal-muted no-print">
             Questions about fees? Please contact the school bursar. M-Pesa payments show here straight away; other
             payments can take a day or two after the school receives them.
           </p>

@@ -90,7 +90,7 @@ const Payments = () => {
                     <tr key={p.id} className={p.isVoid ? "is-void" : undefined}>
                       <td>{formatDay(p.date)}</td>
                       <td>
-                        {p.receiptNo}
+                        <Link to={`/portal/fees/receipts/${p.id}`} title="Open the receipt to print it">{p.receiptNo}</Link>
                         {p.isVoid && <small className="fee-void-note">Voided: {p.voidReason}</small>}
                       </td>
                       <td>

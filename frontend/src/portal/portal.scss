@@ -1188,6 +1188,159 @@
     box-shadow: none;
     border: none;
   }
+
+  // Shown only on paper: school headers, her details, timetable subjects in place of dropdowns.
+  .print-only {
+    display: block !important;
+  }
+
+  // Wide tables print whole instead of scrolling; links print as plain text.
+  .portal-table-wrap {
+    overflow: visible;
+  }
+
+  .portal__content a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  // Keep the coloured tiles and stamps (browsers drop backgrounds by default).
+  .dash-tile,
+  .receipt__void {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .fee-invoice,
+  .portal-table tr {
+    break-inside: avoid;
+  }
+
+  // Timetables: one landscape page each, small enough to fit the week.
+  .timetable-sheet {
+    page: timetable;
+  }
+
+  .timetable-sheet + .timetable-sheet {
+    break-before: page;
+  }
+
+  // Compact rows, so a full school day fits on one landscape page.
+  .timetable {
+    font-size: 9pt;
+    line-height: 1.25;
+
+    th,
+    td {
+      min-width: 0;
+      padding: 0.3rem 0.6rem;
+    }
+  }
+
+  .fee-statement td:first-child {
+    white-space: nowrap;
+  }
+
+  .timetable__edit select {
+    display: none;
+  }
+
+  .receipt {
+    max-width: none;
+    border: 1px solid #999 !important;
+  }
+}
+
+@page timetable {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+// Hidden on screen; see the print block above.
+.print-only {
+  display: none;
+}
+
+// The school header at the top of a printout (receipts show it on screen too).
+.print-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-bottom: 0.8rem;
+  margin-bottom: 1.2rem;
+  border-bottom: 2px solid var(--accent-color);
+
+  strong {
+    font-size: 1.8rem;
+    color: var(--accent-color);
+  }
+}
+
+@media print {
+  .print-head.print-only {
+    display: flex !important;
+  }
+}
+
+// ---------- Fee receipt ----------
+.receipt {
+  position: relative;
+  max-width: 60rem;
+  text-align: left;
+}
+
+// Label and value side by side on the receipt.
+.receipt__details {
+  display: grid;
+  grid-template-columns: 16rem 1fr;
+  gap: 0.6rem 1.2rem;
+
+  dt,
+  dd {
+    margin: 0;
+  }
+}
+
+.receipt__amount {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 1.6rem 0 0.6rem;
+  padding: 1rem 1.2rem;
+  border-radius: 8px;
+  background: #f7f6fc;
+
+  strong {
+    font-size: 2.2rem;
+    color: var(--accent-color);
+  }
+}
+
+.receipt__balance {
+  font-weight: 600;
+}
+
+.receipt__foot {
+  margin-top: 1.6rem;
+  font-size: 1.2rem;
+}
+
+// A voided receipt is stamped across, so a printed copy can't pass as proof of payment.
+.receipt__void {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-18deg);
+  padding: 0.2rem 2rem;
+  border: 4px solid #c62828;
+  border-radius: 8px;
+  color: #c62828;
+  font-size: 5rem;
+  font-weight: 800;
+  letter-spacing: 0.4rem;
+  opacity: 0.75;
+  pointer-events: none;
 }
 
 // ---------- Timetable ----------

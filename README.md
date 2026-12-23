@@ -100,7 +100,9 @@ The Contact page checks entries in the browser and sends them to the school's ba
 
 ### Deploy to Host Africa shared hosting
 
-Run `npm run build` inside `frontend/`, then upload the contents of the generated `frontend/dist` directory to the hosting account’s website document root.
+Run `npm run build` inside `frontend/`, then upload the contents of the generated `frontend/dist` directory to the hosting account’s website document root, **including the hidden `.htaccess` file**.
+
+The build also writes each public page as its own HTML file with its text, search title and description already in it (`about.html`, `admission.html`, …), so search engines, AI assistants and link previews see the real page even without running JavaScript. It also writes `sitemap.xml` and `llms.txt`; `robots.txt` lets AI search assistants read the public pages but blocks AI training crawlers and the portal. `.htaccess` sends `/about` to `about.html` and every other address to the app. The page text is the original text unless `PRERENDER_API_URL` is set to the live API's address (e.g. `PRERENDER_API_URL=https://<api address>/api npm run build`): then the edits saved in the portal are written in. Each page's search title and description are edited in the portal under **Website Pages → a page → Search engines**.
 
 The website now needs the backend for several features: the contact form, login and the portal, announcements, upcoming events, the photo gallery, edited page content and uploaded pictures. Host the backend before uploading a new website build; otherwise, the contact form shows "The school server is not responding". Pages fall back to their original text when the backend can't be reached.
 

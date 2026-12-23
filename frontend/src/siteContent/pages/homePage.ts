@@ -8,9 +8,14 @@ import labSecondImage from "../../assets/images/site/lab_2.jpg";
 import labImage from "../../assets/images/site/lab_5.jpg";
 import principalImage from "../../assets/images/site/principal.jpg";
 import staffImage from "../../assets/images/site/staff_3.jpg";
+import { seoSection } from "../seo";
 import type { SitePage } from "../siteContentTypes";
 
 const defaults = {
+  seoTitle: "Petal Girls Senior School, Naivasha | Girls' Senior School",
+  seoDescription:
+    "A community-based girls' senior school in Naivasha, Kenya: CBC Grades 10 to 12, day and boarding, with bursaries for girls from families in need.",
+
   slides: [
     { image: staffImage, alt: "Petal Girls Senior School staff" },
     { image: agriImage, alt: "Students learning through agriculture" },
@@ -170,6 +175,7 @@ export const homePage: SitePage<typeof defaults> = {
         { key: "parallaxThree", label: "Above the school figures", type: "image" },
       ],
     },
+    seoSection,
   ],
   defaults,
 };

@@ -1,0 +1,20 @@
+# Apache (HostAfrica shared hosting): how addresses map to the files "npm run build" makes.
+# - /about, /admission, ... → about.html, admission.html (pages written with their text,
+#   for search engines and AI crawlers; scripts/prerender.mjs)
+# - any other address that isn't a real file (the portal, login, album pages) → app.html,
+#   the plain app, which shows the right page in the browser.
+Options -MultiViews
+RewriteEngine On
+
+# Old address with a trailing slash: /about/ → /about
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+RewriteRule ^([a-z-]+)$ $1.html [L]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ app.html [L]
+

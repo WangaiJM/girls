@@ -1,9 +1,14 @@
+import { seoSection } from "../seo";
 import type { SitePage } from "../siteContentTypes";
 
 // Only Google Maps embed links are shown in the map frame (see Contacts.tsx).
 export const MAP_EMBED_PREFIX = "https://www.google.com/maps/embed?";
 
 const defaults = {
+  seoTitle: "Contact Us | Petal Girls Senior School, Naivasha",
+  seoDescription:
+    "Phone numbers, email, postal address and map for Petal Girls Senior School, P.O. Box 659 - 20117 Naivasha, Kenya, or send the school a message online.",
+
   mapUrl:
     "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3527.1142323527056!2d36.43433177435821!3d-0.798117335286151!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182925d70a2afc71%3A0xa189939d7b8b4ed8!2sPETAL%20GIRLS%20HIGH%20SCHOOL!5e1!3m2!1sen!2ske!4v1742299290072!5m2!1sen!2ske",
   eyebrow: "We’re here to help",
@@ -65,6 +70,7 @@ export const contactPage: SitePage<typeof defaults> = {
         },
       ],
     },
+    seoSection,
   ],
   defaults,
 };

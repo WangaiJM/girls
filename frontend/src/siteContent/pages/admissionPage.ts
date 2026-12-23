@@ -1,8 +1,13 @@
 import studentsImage from "../../assets/images/site/girls_1.jpg";
 import groundsImage from "../../assets/images/site/layout.jpg";
+import { seoSection } from "../seo";
 import type { SitePage } from "../siteContentTypes";
 
 const defaults = {
+  seoTitle: "Admission, Fees and Term Dates | Petal Girls Senior School",
+  seoDescription:
+    "Term dates and fees for day and boarding students, how to pay, bursaries, and the admission forms to download for Petal Girls Senior School, Naivasha.",
+
   bannerImage: studentsImage,
   bannerAlt: "Students at Petal Girls Senior School",
 
@@ -118,6 +123,7 @@ export const admissionPage: SitePage<typeof defaults> = {
         },
       ],
     },
+    seoSection,
   ],
   defaults,
 };

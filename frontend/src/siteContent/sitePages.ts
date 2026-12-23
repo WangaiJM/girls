@@ -22,3 +22,6 @@ export const sitePages = [
   contactPage,
   sitePage,
 ] as unknown as SitePage[];
+
+// The pages visitors see, each with its own address (everything except the header and footer).
+export const publicPages = sitePages.filter((page) => page.id !== "site");

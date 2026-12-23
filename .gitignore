@@ -25,6 +25,9 @@ docs/private/
 CLAUDE.md
 frontend/src/assets/images/
 frontend/public/documents/
+# Made by npm run images:shrink from the site photos (also git-ignored)
+frontend/public/og-image.jpg
+frontend/public/logo.png
 
 # Editor directories and files
 .vscode/*

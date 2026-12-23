@@ -1,7 +1,12 @@
 import graduationImage from "../../assets/images/site/graduate_4.jpg";
+import { seoSection } from "../seo";
 import type { SitePage } from "../siteContentTypes";
 
 const defaults = {
+  seoTitle: "Programmes (CBC Grades 10-12) | Petal Girls Senior School",
+  seoDescription:
+    "The Competency-Based Curriculum at Petal Girls Senior School, Naivasha: Grades 10, 11 and 12, STEM, talent development, and life skills and values.",
+
   bannerImage: graduationImage,
   bannerAlt: "A Petal Girls School graduation celebration",
 
@@ -95,6 +100,7 @@ export const programmesPage: SitePage<typeof defaults> = {
         { key: "closing", label: "Closing line", type: "text" },
       ],
     },
+    seoSection,
   ],
   defaults,
 };

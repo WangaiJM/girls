@@ -174,9 +174,10 @@ router.post("/:id/retry", async (req, res) => {
   res.json({ email: updated });
 });
 
-// POST /api/email-log/test — email the admin straight away and report what the mail server said.
+// POST /api/email-log/test — send a test email straight away and report what the mail server said.
+// It goes to MAIL_TEST_TO when set, otherwise to the admin who pressed the button.
 router.post("/test", async (req, res) => {
-  const to = req.user!.email;
+  const to = env.MAIL_TEST_TO || req.user!.email;
   if (!to) throw new ApiError(400, "Your account has no email address to send the test to.");
   const result = await sendTestEmail(to);
   if (!result.ok) throw new ApiError(502, `The mail server refused the test email: ${result.error}`);

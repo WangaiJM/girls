@@ -23,6 +23,8 @@ const envSchema = z.object({
   MAIL_REPLY_TO: z.string().default(""),
   // The hosting's limit on emails sent per hour. Larger mailings wait in the queue and go out over several hours.
   MAIL_MAX_PER_HOUR: z.coerce.number().int().min(1).default(100),
+  // Where the Email Log's "Send test email" goes. Empty = the address of the admin who presses it.
+  MAIL_TEST_TO: z.string().default(""),
 
   // Bounce check: reads the sending mailbox over IMAP for "could not deliver" reports.
   // Leave IMAP_HOST empty to turn it off. User and password default to the SMTP ones.

@@ -1,11 +1,12 @@
 // Admins: one Gallery album. Change its details, add photos, caption, reorder and delete them,
-// choose the cover, and publish or hide the album.
+// choose the cover, and publish or hide the album. Photos are reordered by dragging a photo onto
+// another one's place (computers), or with the arrow buttons (keyboards and phones).
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../../api/client";
 import type { GalleryAlbum, GalleryPhoto } from "../../api/types";
 import { galleryPhotoUrl } from "../../utils/files";
-import { GALLERY_TYPES, moveItem, uploadGalleryPhoto } from "./galleryOptions";
+import { GALLERY_TYPES, moveItem, moveItemTo, uploadGalleryPhoto } from "./galleryOptions";
 
 type AlbumResponse = { album: GalleryAlbum; photos: GalleryPhoto[] };
 
@@ -24,6 +25,8 @@ const GalleryAlbumEdit = () => {
   const [busy, setBusy] = useState(false);
   const [upload, setUpload] = useState<{ done: number; total: number } | null>(null);
   const [uploadErrors, setUploadErrors] = useState<string[]>([]);
+  const [dragFrom, setDragFrom] = useState<number | null>(null); // the photo being dragged
+  const [dragOver, setDragOver] = useState<number | null>(null); // where it would land
 
   const showAlbum = (data: GalleryAlbum) => {
     setAlbum(data);
@@ -123,8 +126,20 @@ const GalleryAlbumEdit = () => {
     });
   };
 
-  const move = (index: number, step: -1 | 1) => {
-    const reordered = moveItem(photos, index, step);
+  const move = (index: number, step: -1 | 1) => saveOrder(moveItem(photos, index, step));
+
+  const endDrag = () => {
+    setDragFrom(null);
+    setDragOver(null);
+  };
+
+  const drop = (index: number) => {
+    if (dragFrom !== null) saveOrder(moveItemTo(photos, dragFrom, index));
+    endDrag();
+  };
+
+  // Shows the new order straight away, saves it, and puts the old order back if saving fails.
+  const saveOrder = (reordered: GalleryPhoto[]) => {
     if (reordered === photos) return;
     const before = photos;
     setPhotos(reordered);
@@ -240,7 +255,8 @@ const GalleryAlbumEdit = () => {
         </div>
         <p className="portal-muted">
           Choose several photos at once if you like. Big phone photos are made smaller before upload. Captions show
-          under each photo on the website; press Enter or click away to save one.
+          under each photo on the website; press Enter or click away to save one. To change the order, drag a photo
+          to its new place, or use the arrow buttons.
         </p>
         {uploadErrors.length > 0 && (
           <div className="portal-error" role="alert">
@@ -260,9 +276,46 @@ const GalleryAlbumEdit = () => {
             {photos.map((photo, index) => {
               const isCover = album.coverId === photo.id;
               return (
-                <li key={photo.id} className="photo-admin-card">
-                  <a href={galleryPhotoUrl(photo.id)} target="_blank" rel="noopener noreferrer" className="photo-admin-card__image">
-                    <img src={galleryPhotoUrl(photo.id, "thumb")} alt={photo.caption || `Photo ${index + 1}`} loading="lazy" />
+                <li
+                  key={photo.id}
+                  className={[
+                    "photo-admin-card",
+                    dragFrom === index ? "is-dragging" : "",
+                    dragOver === index && dragFrom !== index ? "is-drop-target" : "",
+                  ].join(" ")}
+                  onDragOver={(e) => {
+                    if (dragFrom === null) return; // not one of our photos (e.g. a file from the desktop)
+                    e.preventDefault();
+                    if (dragOver !== index) setDragOver(index);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    drop(index);
+                  }}
+                >
+                  {/* The photo is the drag handle, so typing in the caption box still works normally. */}
+                  <a
+                    href={galleryPhotoUrl(photo.id)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="photo-admin-card__image"
+                    draggable={!busy}
+                    title="Drag to move, click to open"
+                    onDragStart={(e) => {
+                      e.dataTransfer.effectAllowed = "move";
+                      e.dataTransfer.setData("text/plain", photo.id); // Firefox only drags with data set
+                      const card = e.currentTarget.closest("li");
+                      if (card) e.dataTransfer.setDragImage(card, 40, 40);
+                      setDragFrom(index);
+                    }}
+                    onDragEnd={endDrag}
+                  >
+                    <img
+                      src={galleryPhotoUrl(photo.id, "thumb")}
+                      alt={photo.caption || `Photo ${index + 1}`}
+                      loading="lazy"
+                      draggable={false}
+                    />
                     {isCover && <span className="portal-badge">Cover</span>}
                   </a>
                   <input

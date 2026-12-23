@@ -50,6 +50,15 @@ export async function uploadGalleryPhoto(albumId: string, file: File, caption = 
 }
 
 // Moves one item in a list up (-1) or down (+1).
+// Drag and drop: take the item at `from` out and put it in at `to` (the others shift up or down).
+export function moveItemTo<T>(list: T[], from: number, to: number) {
+  if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return list;
+  const copy = [...list];
+  const [item] = copy.splice(from, 1);
+  copy.splice(to, 0, item);
+  return copy;
+}
+
 export function moveItem<T>(list: T[], index: number, step: -1 | 1) {
   const target = index + step;
   if (target < 0 || target >= list.length) return list;

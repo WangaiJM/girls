@@ -3502,6 +3502,23 @@ label.portal-button.is-disabled {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
+  border-radius: 8px;
+  transition:
+    opacity 0.15s ease,
+    box-shadow 0.15s ease;
+
+  // While dragging: the photo being moved fades, and the place it would land is outlined.
+  &.is-dragging {
+    opacity: 0.4;
+  }
+
+  &.is-drop-target {
+    box-shadow: 0 0 0 3px var(--primary-color);
+  }
+}
+
+.photo-admin-card__image {
+  cursor: grab;
 }
 
 .photo-admin-card__image {

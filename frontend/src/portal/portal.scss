@@ -477,8 +477,10 @@
 
 .portal-heading {
   display: flex;
+  flex-wrap: wrap; // on phones the buttons go under the title instead of off the screen
   justify-content: space-between;
   align-items: center;
+  gap: 1rem;
   margin-bottom: 1.5rem;
 }
 
@@ -1024,8 +1026,9 @@
 
 .portal-heading__side {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1rem 1.5rem;
 }
 
 .portal-badge--grey {
@@ -1060,6 +1063,11 @@
     padding: 0.6rem 0;
     border-bottom: 1px solid var(--line-color);
   }
+}
+
+// Editing a linked parent, under their line on the student record.
+.parent-edit {
+  margin-top: 1rem;
 }
 
 // A button that looks like a small text link, e.g. "Unlink".

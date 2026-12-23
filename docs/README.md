@@ -145,7 +145,7 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 - Changing a student's status away from Active (transferred, graduated or left) switches her login off; setting it back to Active switches it on again. A login created for, or linked to, a student who has left starts switched off. Parent accounts are not changed.
 - A student's class must be for her grade.
 - **Login account:** an admin can create one from her record (she logs in with her admission number). An existing student account with the same admission number is linked instead of duplicated. Editing the record keeps the login's name and admission number in step.
-- **Parents:** link existing parent accounts, or create a new parent account from her record. One parent can be linked to several daughters.
+- **Parents:** link existing parent accounts, or create a new parent account from her record (emailing them a link to choose a password, or with a temporary password). **Edit** beside a linked parent changes their name, email (also their login) and phone; it is their account, so the change shows for all their daughters. One parent can be linked to several daughters.
 - Deleting a user account removes it from any student record and class.
 
 **Who sees what**

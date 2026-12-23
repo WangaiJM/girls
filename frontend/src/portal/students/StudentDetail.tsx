@@ -12,7 +12,7 @@ import { uploadStudentPhoto } from "../profile/profileOptions";
 import StudentForm from "./StudentForm";
 import { fullName, statusNames } from "./studentOptions";
 
-const emptyParent = { firstName: "", lastName: "", email: "", phone: "", password: "" };
+const emptyParent = { firstName: "", lastName: "", email: "", phone: "", password: "", sendLink: true };
 
 const StudentDetail = () => {
   const { id } = useParams();
@@ -35,6 +35,8 @@ const StudentDetail = () => {
   const [parentResults, setParentResults] = useState<User[] | null>(null);
   const [showNewParent, setShowNewParent] = useState(false);
   const [newParent, setNewParent] = useState(emptyParent);
+  // The linked parent being edited (their account's name, email and phone).
+  const [editingParent, setEditingParent] = useState<{ id: string; firstName: string; lastName: string; email: string; phone: string } | null>(null);
 
   const [loginPassword, setLoginPassword] = useState("");
 
@@ -104,13 +106,35 @@ const StudentDetail = () => {
     run(() => api(`/students/${student.id}/parents/${parentId}`, { method: "DELETE" }), `${name} unlinked.`);
   };
 
+  // Saves a linked parent's account details (Users API), then reloads the record to show them.
+  // Their login email changes too; a changed email also clears a bounce warning.
+  const saveParent = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!editingParent) return;
+    const { id: parentId, ...details } = editingParent;
+    const ok = await run(async () => {
+      await api(`/users/${parentId}`, {
+        method: "PATCH",
+        body: { firstName: details.firstName, lastName: details.lastName, email: details.email.trim(), phone: details.phone.trim() },
+      });
+      return api<{ student: Student }>(`/students/${student.id}`);
+    }, `Saved ${details.firstName} ${details.lastName}'s details.`);
+    if (ok) setEditingParent(null);
+  };
+
   // Creates the parent account on the Users API, then links it to this student.
   const createParent = async (event: FormEvent) => {
     event.preventDefault();
+    const { sendLink, password, ...details } = newParent;
     const ok = await run(async () => {
-      const created = await api<{ user: User }>("/users", { method: "POST", body: { ...newParent, role: "parent" } });
+      const created = await api<{ user: User }>("/users", {
+        method: "POST",
+        body: { ...details, role: "parent", ...(sendLink ? { sendLink: true } : { password }) },
+      });
       return api(`/students/${student.id}/parents`, { method: "POST", body: { parentId: created.user.id } });
-    }, `Parent account created and linked. They log in with ${newParent.email} and the temporary password.`);
+    }, sendLink
+      ? `Parent account created and linked. A link to choose a password was emailed to ${newParent.email}.`
+      : `Parent account created and linked. They log in with ${newParent.email} and the temporary password.`);
     if (ok) {
       setShowNewParent(false);
       setNewParent(emptyParent);
@@ -222,13 +246,53 @@ const StudentDetail = () => {
               <li key={p.id}>
                 <strong>{p.firstName} {p.lastName}</strong> · {p.email} {p.phone && `· ${p.phone}`}
                 {isAdmin && (
-                  <button
-                    type="button"
-                    className="link-button"
-                    onClick={() => unlinkParent(p.id, `${p.firstName} ${p.lastName}`)}
-                  >
-                    Unlink
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      className="link-button"
+                      onClick={() =>
+                        setEditingParent({ id: p.id, firstName: p.firstName, lastName: p.lastName, email: p.email ?? "", phone: p.phone ?? "" })
+                      }
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      className="link-button"
+                      onClick={() => unlinkParent(p.id, `${p.firstName} ${p.lastName}`)}
+                    >
+                      Unlink
+                    </button>
+                  </>
+                )}
+                {editingParent?.id === p.id && (
+                  <form className="portal-form portal-form--grid parent-edit" onSubmit={saveParent}>
+                    <label className="portal-field">
+                      First name
+                      <input value={editingParent.firstName} onChange={(e) => setEditingParent({ ...editingParent, firstName: e.target.value })} required />
+                    </label>
+                    <label className="portal-field">
+                      Last name
+                      <input value={editingParent.lastName} onChange={(e) => setEditingParent({ ...editingParent, lastName: e.target.value })} required />
+                    </label>
+                    <label className="portal-field">
+                      Email (used to log in)
+                      <input type="email" value={editingParent.email} onChange={(e) => setEditingParent({ ...editingParent, email: e.target.value })} required />
+                    </label>
+                    <label className="portal-field">
+                      Phone
+                      <input value={editingParent.phone} onChange={(e) => setEditingParent({ ...editingParent, phone: e.target.value })} />
+                    </label>
+                    <p className="portal-muted portal-form__note">
+                      This changes their account, so it shows for all their daughters. A new email is also their new login.
+                    </p>
+                    <div className="portal-form__actions">
+                      <button className="portal-button" type="submit">Save</button>
+                      <button className="portal-button portal-button--light" type="button" onClick={() => setEditingParent(null)}>
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
                 )}
               </li>
             ))}
@@ -285,10 +349,16 @@ const StudentDetail = () => {
                   Phone
                   <input value={newParent.phone} onChange={(e) => setNewParent({ ...newParent, phone: e.target.value })} />
                 </label>
-                <label className="portal-field">
-                  Temporary password
-                  <input value={newParent.password} onChange={(e) => setNewParent({ ...newParent, password: e.target.value })} minLength={8} required />
+                <label className="portal-field portal-field--inline">
+                  <input type="checkbox" checked={newParent.sendLink} onChange={(e) => setNewParent({ ...newParent, sendLink: e.target.checked })} />
+                  Email them a link to choose their own password
                 </label>
+                {!newParent.sendLink && (
+                  <label className="portal-field">
+                    Temporary password
+                    <input value={newParent.password} onChange={(e) => setNewParent({ ...newParent, password: e.target.value })} minLength={8} required />
+                  </label>
+                )}
                 <div className="portal-form__actions">
                   <button className="portal-button" type="submit">Create and link</button>
                   <button className="portal-button portal-button--light" type="button" onClick={() => setShowNewParent(false)}>

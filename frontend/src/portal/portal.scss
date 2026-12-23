@@ -1160,6 +1160,48 @@
   font-style: italic;
 }
 
+// ---------- Class marks report (broadsheet) ----------
+.broadsheet {
+  th,
+  td {
+    padding: 0.6rem 0.8rem;
+  }
+
+  tfoot th {
+    border-top: 2px solid var(--border-color);
+  }
+}
+
+// Long subject names wrap in the header, so the columns stay narrow.
+.broadsheet thead th {
+  white-space: normal;
+  vertical-align: bottom;
+  max-width: 9rem;
+}
+
+// Numbers right-aligned, so the columns line up.
+.broadsheet .broadsheet__num {
+  text-align: right;
+}
+
+.broadsheet td.broadsheet__num,
+.broadsheet tfoot th,
+.broadsheet__nowrap {
+  white-space: nowrap;
+}
+
+// The level under each percentage.
+.broadsheet__level {
+  display: block;
+  font-size: 0.85em;
+  font-weight: normal;
+  color: #666;
+}
+
+.broadsheet__summary {
+  margin-bottom: 1rem;
+}
+
 .report-key {
   font-size: 1.3rem;
 }
@@ -1216,9 +1258,10 @@
     break-inside: avoid;
   }
 
-  // Timetables: one landscape page each, small enough to fit the week.
-  .timetable-sheet {
-    page: timetable;
+  // Timetables (one page each) and the class marks report print on landscape pages.
+  .timetable-sheet,
+  .broadsheet-sheet {
+    page: landscape;
   }
 
   .timetable-sheet + .timetable-sheet {
@@ -1251,7 +1294,7 @@
   }
 }
 
-@page timetable {
+@page landscape {
   size: A4 landscape;
   margin: 10mm;
 }
@@ -1300,8 +1343,19 @@
     width: auto;
   }
 
-  .timetable-sheet .letterhead img {
+  .timetable-sheet .letterhead img,
+  .broadsheet-sheet .letterhead img {
     max-height: 26mm;
+  }
+
+  // Marks report: small type, so a dozen subjects fit across the page.
+  .broadsheet {
+    font-size: 8pt;
+
+    th,
+    td {
+      padding: 0.25rem 0.4rem;
+    }
   }
 
   // Label and value side by side on paper (the screen layout stacks them on narrow widths).

@@ -10,7 +10,7 @@ import { Invoice } from "../fees/invoice.model.js";
 import { PromotionRun, type PromotionEntry } from "../promotion/promotionRun.model.js";
 import { Subject, takesSubject } from "../subjects/subject.model.js";
 import { Assessment } from "./assessment.model.js";
-import { bandFor, getBands } from "./gradingScale.model.js";
+import { type Band, bandFor, getBands } from "./gradingScale.model.js";
 import { Mark } from "./mark.model.js";
 
 type ReportStudent = { _id: Types.ObjectId; grade: number; subjects: string[] };
@@ -35,6 +35,48 @@ export async function termsWithAssessments(student: ReportStudent, releasedOnly:
   return [...seen.values()].sort((a, b) => b.year - a.year || b.term - a.term);
 }
 
+type AssessmentLike = { _id: unknown; outOf: number; weight: number };
+type MarkLike = { assessment: unknown; subject: unknown; score: number; comment?: string | null };
+
+// One subject's result for one student: her marks (already only hers) in the given assessments.
+// Shared by the report card and the class marks report, so both always agree.
+export function subjectResult(assessments: AssessmentLike[], marks: MarkLike[], subjectId: unknown, bands: Band[]) {
+  const scores: Record<string, { score: number; percent: number }> = {};
+  const comments: string[] = [];
+  let weighted = 0;
+  let weightUsed = 0;
+
+  for (const a of assessments) {
+    const mark = marks.find((m) => String(m.assessment) === String(a._id) && String(m.subject) === String(subjectId));
+    if (!mark) continue;
+    const percent = (mark.score / a.outOf) * 100;
+    scores[String(a._id)] = { score: mark.score, percent: round1(percent) };
+    weighted += percent * a.weight;
+    weightUsed += a.weight;
+    if (mark.comment) comments.push(mark.comment);
+  }
+
+  const percent = weightUsed > 0 ? weighted / weightUsed : null;
+  return {
+    scores,
+    comments,
+    percent: percent === null ? null : round1(percent),
+    band: percent === null ? null : bandFor(percent, bands),
+  };
+}
+
+// Overall: average of the subjects that have a result (subject percents are already rounded to 1 dp).
+export function overallResult(subjects: { percent: number | null; points?: number }[], bands: Band[]) {
+  const graded = subjects.filter((s) => s.percent !== null);
+  const percent = graded.length > 0 ? graded.reduce((sum, s) => sum + (s.percent ?? 0), 0) / graded.length : null;
+  return {
+    percent: percent === null ? null : round1(percent),
+    band: percent === null ? null : bandFor(percent, bands),
+    meanPoints: graded.length > 0 ? round1(graded.reduce((sum, s) => sum + (s.points ?? 0), 0) / graded.length) : null,
+    subjectsGraded: graded.length,
+  };
+}
+
 export async function buildReport(student: ReportStudent, year: number, term: number, releasedOnly: boolean) {
   const bands = await getBands();
 
@@ -51,40 +93,21 @@ export async function buildReport(student: ReportStudent, year: number, term: nu
   );
 
   const subjectRows = subjects.map((subject) => {
-    const scores: Record<string, { score: number; percent: number }> = {};
-    const comments: string[] = [];
-    let weighted = 0;
-    let weightUsed = 0;
-
-    for (const a of assessments) {
-      const mark = marks.find((m) => String(m.assessment) === String(a._id) && String(m.subject) === String(subject._id));
-      if (!mark) continue;
-      const percent = (mark.score / a.outOf) * 100;
-      scores[String(a._id)] = { score: mark.score, percent: round1(percent) };
-      weighted += percent * a.weight;
-      weightUsed += a.weight;
-      if (mark.comment) comments.push(mark.comment);
-    }
-
-    const percent = weightUsed > 0 ? weighted / weightUsed : null;
-    const band = percent === null ? null : bandFor(percent, bands);
+    const result = subjectResult(assessments, marks, subject._id, bands);
     return {
       subjectId: String(subject._id),
       name: subject.name,
       isCore: Boolean(subject.isCore),
-      scores,
-      percent: percent === null ? null : round1(percent),
-      level: band?.code,
-      levelLabel: band?.label ?? undefined,
-      points: band?.points,
-      comments,
+      scores: result.scores,
+      percent: result.percent,
+      level: result.band?.code,
+      levelLabel: result.band?.label ?? undefined,
+      points: result.band?.points,
+      comments: result.comments,
     };
   });
 
-  // Overall: average of the subjects that have a term result.
-  const graded = subjectRows.filter((s) => s.percent !== null);
-  const overallPercent = graded.length > 0 ? graded.reduce((sum, s) => sum + (s.percent ?? 0), 0) / graded.length : null;
-  const overallBand = overallPercent === null ? null : bandFor(overallPercent, bands);
+  const overall = overallResult(subjectRows, bands);
 
   return {
     year,
@@ -99,11 +122,11 @@ export async function buildReport(student: ReportStudent, year: number, term: nu
     })),
     subjects: subjectRows,
     overall: {
-      percent: overallPercent === null ? null : round1(overallPercent),
-      level: overallBand?.code,
-      levelLabel: overallBand?.label ?? undefined,
-      meanPoints: graded.length > 0 ? round1(graded.reduce((sum, s) => sum + (s.points ?? 0), 0) / graded.length) : null,
-      subjectsGraded: graded.length,
+      percent: overall.percent,
+      level: overall.band?.code,
+      levelLabel: overall.band?.label ?? undefined,
+      meanPoints: overall.meanPoints,
+      subjectsGraded: overall.subjectsGraded,
     },
     bands,
   };

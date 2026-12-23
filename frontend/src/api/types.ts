@@ -226,6 +226,33 @@ export type ReportSubject = {
   comments: string[];
 };
 
+// The class marks report (broadsheet). A cell is null where she doesn't take the subject,
+// and has percent null where she takes it but has no mark.
+export type BroadsheetCell = { percent: number | null; level?: string; points?: number } | null;
+
+export type Broadsheet = {
+  className: string;
+  year: number;
+  term?: number;
+  assessments: { id: string; name: string; type: AssessmentType; outOf: number; weight: number; released: boolean }[];
+  subjects: { id: string; name: string; code?: string; isCore: boolean; takers: number; graded: number; mean: number | null; level?: string }[];
+  rows: {
+    id: string;
+    admissionNo: string;
+    name: string;
+    status: StudentStatus;
+    cells: BroadsheetCell[];
+    subjectsGraded: number;
+    total: number | null;
+    mean: number | null;
+    level?: string;
+    meanPoints: number | null;
+    position: number | null;
+  }[];
+  summary: { students: number; ranked: number; mean: number | null; level?: string; levelCounts: { code: string; count: number }[] };
+  bands: Band[];
+};
+
 export type ReportCardData = {
   // className: her class in the report's year (e.g. "Grade 10 Rose (2026)"), not necessarily today's.
   student: { id: string; admissionNo: string; name: string; grade: number; className?: string; pathway?: string; photo?: string };

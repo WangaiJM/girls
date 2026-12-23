@@ -14,6 +14,16 @@ export function canManageFees(user: User | null) {
 
 export const terms = [1, 2, 3];
 
+// Where parents pay fees today: the school's bank account through the bank's own paybill.
+// A placeholder until the M-Pesa integration is switched on: these payments are not recorded
+// automatically, the bursar records each one by hand.
+export const schoolBank = {
+  bank: "Cooperative Bank of Kenya, Naivasha Branch",
+  paybill: "400200",
+  accountName: "PETAL GIRLS HIGH SCHOOL",
+  accountNumber: "01192835350900",
+};
+
 export const residenceNames: Record<Residence, string> = { day: "Day", boarding: "Boarding" };
 
 export const methodNames: Record<PaymentMethod, string> = {

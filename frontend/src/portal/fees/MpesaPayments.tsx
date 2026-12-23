@@ -5,7 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../api/client";
 import type { FeeBalanceRow, MpesaPrompt, MpesaStatus, PaybillPayment } from "../../api/types";
-import { formatDay, ksh } from "./feeOptions";
+import { formatDay, ksh, schoolBank } from "./feeOptions";
 
 type Tab = "paybill" | "prompts";
 
@@ -147,13 +147,12 @@ const MpesaPayments = () => {
           still listed below.
         </p>
       )}
-      {status?.paybill && (
-        <p className="portal-muted">
-          Parents pay to paybill <strong>{status.paybill}</strong> with the student's admission number as the account
-          number, or use Pay with M-Pesa in the portal. Both are recorded automatically, with a receipt emailed to the
-          parents.
-        </p>
-      )}
+      <p className="portal-muted">
+        Parents pay fees to {schoolBank.bank} through M-Pesa paybill <strong>{schoolBank.paybill}</strong>, account
+        number <strong>{schoolBank.accountNumber}</strong> (account name {schoolBank.accountName}). These payments are not
+        recorded automatically yet: record each one on the student's fee page, with the M-Pesa code from the bank
+        statement or the parent's SMS.
+      </p>
 
       {error && <p className="portal-error" role="alert">{error}</p>}
       {message && <p className="portal-success">{message}</p>}

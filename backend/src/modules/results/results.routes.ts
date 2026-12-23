@@ -3,7 +3,7 @@
 //   - Staff enter marks only for the subjects and classes they are assigned to teach,
 //     and only until the assessment is released.
 //   - Students and parents see report cards built from released assessments only.
-import { Router } from "express";
+import { Router, type Response } from "express";
 import { z } from "zod";
 import { isPrincipal, requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
@@ -16,7 +16,8 @@ import { ASSESSMENT_TYPES, Assessment } from "./assessment.model.js";
 import { DEFAULT_BANDS, GradingScale, getBands } from "./gradingScale.model.js";
 import { Mark } from "./mark.model.js";
 import { buildBroadsheet, classMembers } from "./broadsheet.js";
-import { buildReport, classInYear, termsWithAssessments } from "./report.js";
+import { reportCard } from "./report.js";
+import { photoBytes, reportCardsPdf } from "./reportPdf.js";
 import { REMARK_KINDS, REMARK_MAX, ReportRemark, type RemarkKind } from "./reportRemark.model.js";
 
 const router = Router();
@@ -406,49 +407,75 @@ router.put("/remarks", requireRole("admin", "staff"), async (req, res) => {
 
 // ---------- Report cards ----------
 
-// GET /api/results/report/:studentId?year=2027&term=1 — leave out year/term for the latest term.
-router.get("/report/:studentId", async (req, res) => {
-  const student = await Student.findById(req.params.studentId).populate("schoolClass", "grade stream year").lean().catch(() => null);
+// Loads the student for a report card and checks the user may see it. Students see their own,
+// parents their daughters', staff and admins everyone's (unreleased marks too).
+async function reportStudentFor(user: UserDoc, studentId: unknown) {
+  const student = await Student.findById(studentId).populate("schoolClass", "grade stream year").lean().catch(() => null);
   if (!student) throw new ApiError(404, "Student not found.");
 
-  // Students see their own; parents see their daughters'; staff and admins see everyone's.
-  const user = req.user!;
   const isStaff = user.role === "admin" || user.role === "staff";
   const isSelf = user.role === "student" && String(student.user) === String(user._id);
   const isParent = user.role === "parent" && (student.parents ?? []).some((p) => String(p) === String(user._id));
   if (!isStaff && !isSelf && !isParent) throw new ApiError(403, "You do not have permission to see this report.");
+  return { student, releasedOnly: !isStaff };
+}
 
-  const releasedOnly = !isStaff;
-  const reportStudent = { _id: student._id, grade: student.grade, subjects: student.subjects ?? [] };
-  const terms = await termsWithAssessments(reportStudent, releasedOnly);
-  const year = Number(req.query.year) || terms[0]?.year;
-  const term = Number(req.query.term) || terms[0]?.term;
+// Sends a PDF as a download. The file name keeps to plain characters so every browser accepts it.
+function sendPdf(res: Response, pdf: Buffer, fileName: string) {
+  const safeName = fileName
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "") // Zoë → Zoe
+    .replace(/[^A-Za-z0-9 ()._-]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  res.setHeader("Content-Type", "application/pdf");
+  res.setHeader("Content-Disposition", `attachment; filename="${safeName}"`);
+  res.setHeader("Cache-Control", "private, no-store");
+  res.send(pdf);
+}
 
-  // The class she was in that term's year, not necessarily her class today.
-  const schoolClass = student.schoolClass as unknown as { grade: number; stream: string; year: number } | null;
-  const reportClass = year ? await classInYear({ _id: student._id, grade: student.grade, schoolClass }, year) : undefined;
-  const studentInfo = {
-    id: String(student._id),
-    admissionNo: student.admissionNo,
-    name: [student.firstName, student.middleName, student.lastName].filter(Boolean).join(" "),
-    grade: student.grade,
-    className: year ? reportClass : schoolClass ? `${className(schoolClass)} (${schoolClass.year})` : undefined,
-    pathway: student.pathway ?? undefined,
-    photo: student.photo ? String(student.photo) : undefined,
-  };
+// GET /api/results/report/:studentId?year=2027&term=1 — leave out year/term for the latest term.
+router.get("/report/:studentId", async (req, res) => {
+  const { student, releasedOnly } = await reportStudentFor(req.user!, req.params.studentId);
+  res.json(await reportCard(student, { releasedOnly, year: Number(req.query.year), term: Number(req.query.term) }));
+});
 
-  if (!year || !term) {
-    res.json({ student: studentInfo, terms, report: null });
-    return;
+// GET /api/results/report/:studentId/pdf?year=2027&term=1 — the same report card as a PDF.
+router.get("/report/:studentId/pdf", async (req, res) => {
+  const { student, releasedOnly } = await reportStudentFor(req.user!, req.params.studentId);
+  const card = await reportCard(student, { releasedOnly, year: Number(req.query.year), term: Number(req.query.term) });
+  if (!card.report || card.report.assessments.length === 0) throw new ApiError(404, "There are no results to put on a report card yet.");
+
+  const pdf = await reportCardsPdf([{ card, photo: await photoBytes(student.photo) }]);
+  sendPdf(res, pdf, `Report card ${card.student.name} ${card.report.year} Term ${card.report.term}.pdf`);
+});
+
+const classCardsQuerySchema = z.object({
+  classId: z.string().min(1, "Pick a class"),
+  term: z.coerce.number().int().min(1, "Term must be 1, 2 or 3").max(3, "Term must be 1, 2 or 3"),
+});
+
+// GET /api/results/report-cards/pdf?classId=...&term=1 — one PDF with a page per student,
+// for printing a whole class. The students are those on the class marks report.
+router.get("/report-cards/pdf", requireRole("admin", "staff"), async (req, res) => {
+  const query = classCardsQuerySchema.parse(req.query);
+  const schoolClass = await findClassOr404(query.classId);
+  const sheet = await buildBroadsheet(schoolClass, { term: query.term });
+  if (sheet.assessments.length === 0) {
+    throw new ApiError(400, `There are no assessments for ${sheet.className} in Term ${query.term} yet.`);
+  }
+  if (sheet.rows.length === 0) throw new ApiError(400, `${sheet.className} has no students.`);
+
+  const pages = [];
+  for (const row of sheet.rows) {
+    const student = await Student.findById(row.id).populate("schoolClass", "grade stream year").lean();
+    if (!student) continue;
+    const card = await reportCard(student, { releasedOnly: false, year: schoolClass.year, term: query.term });
+    pages.push({ card, photo: await photoBytes(student.photo) });
   }
 
-  const report = await buildReport(reportStudent, year, term, releasedOnly);
-
-  // Remarks show with the term's results: students and parents see them only once at least
-  // one of that term's assessments is released.
-  const saved = isStaff || report.assessments.length > 0 ? await ReportRemark.findOne({ student: student._id, year, term }).lean() : null;
-  const remarks = { classTeacher: saved?.classTeacher?.text || undefined, principal: saved?.principal?.text || undefined };
-  res.json({ student: studentInfo, terms, report: { ...report, remarks } });
+  const pdf = await reportCardsPdf(pages);
+  sendPdf(res, pdf, `Report cards ${className(schoolClass)} ${schoolClass.year} Term ${query.term}.pdf`);
 });
 
 export default router;

@@ -12,6 +12,7 @@ import { Subject, takesSubject } from "../subjects/subject.model.js";
 import { Assessment } from "./assessment.model.js";
 import { type Band, bandFor, getBands } from "./gradingScale.model.js";
 import { Mark } from "./mark.model.js";
+import { ReportRemark } from "./reportRemark.model.js";
 
 type ReportStudent = { _id: Types.ObjectId; grade: number; subjects: string[] };
 
@@ -131,6 +132,56 @@ export async function buildReport(student: ReportStudent, year: number, term: nu
     bands,
   };
 }
+
+// ---------- The whole report card (web page and PDF) ----------
+
+type CardStudent = {
+  _id: Types.ObjectId;
+  admissionNo: string;
+  firstName: string;
+  middleName?: string | null;
+  lastName: string;
+  grade: number;
+  subjects?: string[] | null;
+  pathway?: string | null;
+  photo?: Types.ObjectId | null;
+  schoolClass?: unknown; // populated with grade, stream and year
+};
+
+// Her details, the terms she has results in, and one term's report with its remarks.
+// Without year/term it is the latest term. `releasedOnly` for students and parents.
+export async function reportCard(student: CardStudent, options: { releasedOnly: boolean; year?: number; term?: number }) {
+  const reportStudent = { _id: student._id, grade: student.grade, subjects: student.subjects ?? [] };
+  const terms = await termsWithAssessments(reportStudent, options.releasedOnly);
+  const year = options.year || terms[0]?.year;
+  const term = options.term || terms[0]?.term;
+
+  // The class she was in that term's year, not necessarily her class today.
+  const schoolClass = student.schoolClass as ClassLike | null | undefined;
+  const reportClass = year ? await classInYear({ _id: student._id, grade: student.grade, schoolClass }, year) : undefined;
+  const studentInfo = {
+    id: String(student._id),
+    admissionNo: student.admissionNo,
+    name: [student.firstName, student.middleName, student.lastName].filter(Boolean).join(" "),
+    grade: student.grade,
+    className: year ? reportClass : schoolClass ? `${className(schoolClass)} (${schoolClass.year})` : undefined,
+    pathway: student.pathway ?? undefined,
+    photo: student.photo ? String(student.photo) : undefined,
+  };
+
+  if (!year || !term) return { student: studentInfo, terms, report: null };
+
+  const report = await buildReport(reportStudent, year, term, options.releasedOnly);
+
+  // Remarks show with the term's results: students and parents see them only once at least
+  // one of that term's assessments is released.
+  const saved =
+    !options.releasedOnly || report.assessments.length > 0 ? await ReportRemark.findOne({ student: student._id, year, term }).lean() : null;
+  const remarks = { classTeacher: saved?.classTeacher?.text || undefined, principal: saved?.principal?.text || undefined };
+  return { student: studentInfo, terms, report: { ...report, remarks } };
+}
+
+export type ReportCardResult = Awaited<ReturnType<typeof reportCard>>;
 
 // ---------- Her class in a given year (for the report card's header) ----------
 

@@ -34,6 +34,28 @@ export async function uploadFile<T = unknown>(path: string, file: Blob): Promise
   return send<T>(path, { method: "POST", headers: { "Content-Type": file.type }, body: file });
 }
 
+// Downloads a file the server makes (e.g. a report card PDF) under the name the server gives it.
+// Errors come back as JSON like any other call, so they show as normal messages.
+export async function downloadApiFile(path: string): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, { credentials: "include" });
+  } catch {
+    throw new ApiRequestError(0, "Cannot reach the server. Check your connection and try again.");
+  }
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new ApiRequestError(response.status, data.error ?? "The file could not be made. Please try again.");
+  }
+
+  const name = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "")?.[1] ?? "download";
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(await response.blob());
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
 async function send<T>(path: string, init: RequestInit): Promise<T> {
   let response: Response;
   try {

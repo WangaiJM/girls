@@ -2,7 +2,7 @@
 
 This document explains **why** the school website is being extended with a backend, **what** has been decided, and **how** the work is broken into phases. Update it at the end of every phase.
 
-_Last updated: 22 December 2026 · Current status: fees with M-Pesa (test mode) built; email made ready for going live; announcements have formatting and attachments; the Gallery is managed in the portal; everyone has a profile with a passport photo; a super admin manages admin accounts and reads an audit log. Next: connect the school's mailbox, try M-Pesa on the Daraja sandbox, then the school's paybill. Planned: card payments for fees and donations (Paystack)_
+_Last updated: 23 December 2026 · Current status: fees with M-Pesa (test mode) built; email made ready for going live; announcements have formatting and attachments; the Gallery is managed in the portal; everyone has a profile with a passport photo; a super admin manages admin accounts and reads an audit log. Added 23 December: a fees card on the dashboard, printing with the school letterhead (receipts, statements, timetables, report cards), the Class Marks Report, and class teacher and principal remarks on report cards. Next: connect the school's mailbox, try M-Pesa on the Daraja sandbox, then the school's paybill. Planned: card payments for fees and donations (Paystack)_
 
 ---
 

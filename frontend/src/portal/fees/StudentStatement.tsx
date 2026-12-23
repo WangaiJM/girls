@@ -5,6 +5,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { FeeStatement, Invoice, Payment } from "../../api/types";
+import Letterhead from "../Letterhead";
 import { balanceText, formatDay, ksh, methodNames, residenceNames, todayInKenya } from "./feeOptions";
 
 type Props = {
@@ -19,10 +20,7 @@ const StudentStatement = ({ statement, showName = true, invoiceActions, paymentA
 
   return (
     <div className="fee-statement">
-      <header className="print-head print-only">
-        <strong>Petal Girls School</strong>
-        <span>Fee Statement · printed {formatDay(todayInKenya())}</span>
-      </header>
+      <Letterhead title="Fee Statement" note={`Printed ${formatDay(todayInKenya())}`} printOnly />
       {/* Her details always print, even where the page doesn't show them (My Fees for a student). */}
       {showName || (
         <p className="print-only">

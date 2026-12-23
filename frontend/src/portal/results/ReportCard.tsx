@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import type { ReportCardData } from "../../api/types";
+import Letterhead from "../Letterhead";
 import { profilePhotoUrl } from "../profile/profileOptions";
 import { typeNames } from "./resultOptions";
 
@@ -55,7 +56,7 @@ const ReportCard = ({ studentId }: Props) => {
       </div>
 
       <div className="portal-card">
-        <h3>Petal Girls School · Report Card</h3>
+        <Letterhead title="Report Card" />
         <div className="report-card__head">
           {student.photo && (
             <img className="report-card__photo" src={profilePhotoUrl(student.photo)} alt={`Passport photo of ${student.name}`} />

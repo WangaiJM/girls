@@ -1189,7 +1189,7 @@
     border: none;
   }
 
-  // Shown only on paper: school headers, her details, timetable subjects in place of dropdowns.
+  // Shown only on paper: the letterhead, her details, timetable subjects in place of dropdowns.
   .print-only {
     display: block !important;
   }
@@ -1261,25 +1261,53 @@
   display: none;
 }
 
-// The school header at the top of a printout (receipts show it on screen too).
-.print-head {
+// The school letterhead at the top of a printout (receipts and report cards show it on screen too).
+.letterhead {
+  margin-bottom: 1.4rem;
+
+  img {
+    display: block;
+    width: 100%;
+    max-width: 72rem;
+    height: auto;
+    margin: 0 auto;
+  }
+}
+
+.letterhead__title {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 1rem;
-  padding-bottom: 0.8rem;
-  margin-bottom: 1.2rem;
-  border-bottom: 2px solid var(--accent-color);
+  margin: 0.6rem 0 0;
 
   strong {
     font-size: 1.8rem;
+    letter-spacing: 0.05rem;
+    text-transform: uppercase;
     color: var(--accent-color);
+  }
+
+  span {
+    color: var(--portal-grey);
   }
 }
 
 @media print {
-  .print-head.print-only {
-    display: flex !important;
+  // About a sixth of an A4 page, so the content still fits; landscape timetables get less.
+  .letterhead img {
+    max-height: 34mm;
+    width: auto;
+  }
+
+  .timetable-sheet .letterhead img {
+    max-height: 26mm;
+  }
+
+  // Label and value side by side on paper (the screen layout stacks them on narrow widths).
+  .details-list {
+    grid-template-columns: max-content 1fr !important;
+    gap: 0.4rem 1.6rem !important;
   }
 }
 
@@ -3495,6 +3523,11 @@ img.avatar-photo {
   justify-content: space-between;
   align-items: flex-start;
   gap: 2rem;
+}
+
+// Her details fill the row, so they stay on the left when there is no photo.
+.report-card__head > .details-list {
+  flex: 1;
 }
 
 .report-card__photo {

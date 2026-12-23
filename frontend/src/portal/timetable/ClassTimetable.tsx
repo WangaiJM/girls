@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { api } from "../../api/client";
 import type { Period, SchoolClass, Subject, TimetableEntry } from "../../api/types";
 import { useAuth } from "../../auth/authContext";
+import Letterhead from "../Letterhead";
 import PrintButton from "../PrintButton";
 import { currentYear } from "../students/studentOptions";
 import TimetableGrid from "./TimetableGrid";
@@ -129,10 +130,7 @@ const ClassTimetable = () => {
 
       {data && (
         <section className="timetable-sheet">
-          <header className="print-head print-only">
-            <strong>Petal Girls School</strong>
-            <span>Timetable · {chosenClass ? `${chosenClass.name} (${chosenClass.year})` : data.className}</span>
-          </header>
+          <Letterhead title={`Timetable · ${chosenClass ? `${chosenClass.name} (${chosenClass.year})` : data.className}`} printOnly />
           <TimetableGrid periods={data.periods} renderLesson={renderLesson} />
         </section>
       )}

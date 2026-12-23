@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../../api/client";
 import type { FeeReceipt } from "../../api/types";
+import Letterhead from "../Letterhead";
 import PrintButton from "../PrintButton";
 import { balanceText, formatDay, ksh, methodNames } from "./feeOptions";
 
@@ -31,10 +32,7 @@ const Receipt = () => {
       </div>
 
       <section className={`portal-card receipt${payment.isVoid ? " is-void" : ""}`}>
-        <header className="print-head">
-          <strong>Petal Girls School</strong>
-          <span>Fee Receipt</span>
-        </header>
+        <Letterhead title="Fee Receipt" />
         {payment.isVoid && <p className="receipt__void">VOID</p>}
 
         <dl className="details-list receipt__details">

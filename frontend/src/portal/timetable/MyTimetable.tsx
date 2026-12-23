@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import type { Period, TimetableEntry } from "../../api/types";
 import { useAuth } from "../../auth/authContext";
+import Letterhead from "../Letterhead";
 import PrintButton from "../PrintButton";
 import TimetableGrid from "./TimetableGrid";
 import { lessonsAt } from "./timetableOptions";
@@ -43,10 +44,7 @@ const MyTimetable = () => {
       ) : (
         data.timetables.map((t) => (
           <section key={t.title} className="timetable-sheet">
-            <header className="print-head print-only">
-              <strong>Petal Girls School</strong>
-              <span>Timetable · {isStaff ? `${user?.firstName} ${user?.lastName}` : t.title}</span>
-            </header>
+            <Letterhead title={`Timetable · ${isStaff ? `${user?.firstName} ${user?.lastName}` : t.title}`} printOnly />
             {!isStaff && <h3 className="portal-heading--section no-print">{t.title}</h3>}
             {isStaff && t.entries.length === 0 && (
               <p className="portal-muted no-print">

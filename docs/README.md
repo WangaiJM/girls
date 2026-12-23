@@ -270,6 +270,11 @@ _Built after Phase 9 and the UI pass. M-Pesa was added next (8b) and runs in tes
 - **Modes** (`MPESA_ENV` in the backend settings): *off* (hidden); *simulate*, a test mode with no Safaricom calls, where prompts succeed after a few seconds and the bursar can fake a paybill payment; *sandbox*, Safaricom's test system; *production*, the school's paybill. Simulate is the default in development and can't be used in production; production defaults to off.
 - Safaricom posts results to the API, so the API must be on HTTPS for M-Pesa to work. The addresses include a secret so no one else can post fake payments.
 
+**Dashboard fees card** (added later)
+- Admins, the bursar and the principal see a **Fees** card on the dashboard: the total owed across the school (students who have left included, since they may still owe), how many students owe, money held as credit, and the money received this term with the number of payments and the share of the term's bills paid. Other staff don't see it.
+- There are no term dates in the system, so "this term" is the latest term that has been billed, counted from the day its first bill was made.
+- The demo data (`npm run seed:demo`, local only) now includes fee structures, Term 2 and 3 bills and payments, so the fees pages and the card can be tried out.
+
 ### ✅ Phase 9: Site management (CMS)
 _Built before Phase 8, by choice: the website comes first, then a UI pass, then fees._
 
@@ -399,7 +404,7 @@ These are known follow-ups, deliberately left simple for now:
 - **Attendance:** taking it per lesson instead of once a day; an email or SMS when an absence is corrected; SMS to parents instead of only email.
 - **Promotion:** report cards for a past year show the student's current class in the header; they could use the class she was in that year (it is in the promotion log).
 - **Website pages:** more than one undo step (a version history); a preview before publishing; new page sections or whole new pages (today each page's layout is fixed and only its content changes).
-- **Fees:** card payments through Paystack (planned in steps, see **Card payments** above); M-Pesa extras (a Till / Buy Goods number, Safaricom's transaction status check for disputed payments, refunds); printable receipts and statements; fee reminders to parents with a balance; payment plans; a fees summary on the dashboard; exporting balances to a spreadsheet.
+- **Fees:** card payments through Paystack (planned in steps, see **Card payments** above); M-Pesa extras (a Till / Buy Goods number, Safaricom's transaction status check for disputed payments, refunds); printable receipts and statements; fee reminders to parents with a balance; payment plans; exporting balances to a spreadsheet.
 - **Roles and permissions:** four roles plus a super admin today. Later: finer access for staff by position (e.g. Teacher, Bursar, Principal) and per-feature permissions.
 - **Audit log:** keeping rows for a set time only (today they are kept forever), exporting to a spreadsheet, and showing the old value next to the new one.
 
@@ -419,7 +424,7 @@ npm run dev
 # Terminal 2: website + portal
 cd frontend
 npm install
-npm run dev          # http://localhost:5173, portal login at /login
+npm run dev          # http://localhost:5300, portal login at /login
 ```
 
 In development, emails are printed in the backend terminal and M-Pesa runs in its test mode (simulate). Neither needs outside accounts.

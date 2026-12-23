@@ -62,7 +62,7 @@ npm install
 npm run dev
 ```
 
-In development, Vite forwards requests to `/api` to the backend at `http://localhost:5000`.
+The site runs on `http://localhost:5300`. (Not Vite's usual 5173: Windows can reserve a block of ports for Hyper-V/WSL that includes it, and Vite then fails with "listen EACCES".) In development, Vite forwards requests to `/api` to the backend at `http://localhost:5000`.
 
 Check the production build and lint the project (inside `frontend/`) with:
 
@@ -83,7 +83,9 @@ npm run seed:admin        # creates the first admin account (run once)
 npm run dev               # API on http://localhost:5000
 ```
 
-With both `frontend` and `backend` running, open `http://localhost:5173/login` and sign in with the admin account. You will be asked to choose a new password, then you can create staff, student and parent accounts under **Users**.
+With both `frontend` and `backend` running, open `http://localhost:5300/login` and sign in with the admin account. You will be asked to choose a new password, then you can create staff, student and parent accounts under **Users**.
+
+To try the portal with sample data, `npm run seed:demo` adds demo classes, students, parents, teachers, marks and fees (local databases only; `npm run seed:demo -- --remove` takes it out again).
 
 Useful backend commands: `npm run typecheck`, `npm run build` (compiles to `dist/`), `npm start` (runs the compiled build).
 

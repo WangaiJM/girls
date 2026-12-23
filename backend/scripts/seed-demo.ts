@@ -1,5 +1,5 @@
 // Adds demo data for trying out the portal locally: classes, subjects, teachers, students,
-// parents, assessments and marks.
+// parents, assessments and marks, and fees (fee structures, Term 2 and 3 bills, payments).
 //   npm run seed:demo             add the demo data (safe to run again: existing items are skipped)
 //   npm run seed:demo -- --remove delete the demo data again
 //
@@ -9,6 +9,9 @@ import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 import { connectDatabase } from "../src/config/db.js";
 import { SchoolClass } from "../src/modules/classes/schoolClass.model.js";
+import { FeeStructure, type FeeItem } from "../src/modules/fees/feeStructure.model.js";
+import { Invoice, invoiceTotals } from "../src/modules/fees/invoice.model.js";
+import { Payment, type PaymentMethod } from "../src/modules/fees/payment.model.js";
 import { Assessment } from "../src/modules/results/assessment.model.js";
 import { Mark } from "../src/modules/results/mark.model.js";
 import { PATHWAYS, STUDENT_STATUSES, Student } from "../src/modules/students/student.model.js";
@@ -97,6 +100,50 @@ const parents: Record<string, { first: string; last: string; phone: string }> = 
   wekesa: { first: "Agnes", last: "Wekesa", phone: "0712000006" },
 };
 
+// ---- Fees ----
+
+// Fees per term, the same for every grade. Used only where the school hasn't set its own
+// structure for that term, grade and day/boarding.
+const demoFeeItems: Record<"day" | "boarding", FeeItem[]> = {
+  day: [
+    { name: "Tuition", amount: 15000 },
+    { name: "Activity fee", amount: 2000 },
+    { name: "Lunch", amount: 6000 },
+  ],
+  boarding: [
+    { name: "Tuition", amount: 15000 },
+    { name: "Boarding", amount: 18000 },
+    { name: "Activity fee", amount: 2000 },
+  ],
+};
+
+// Day each term was billed (the dashboard counts "this term" from it), and when payments came in.
+const feeTerms = [
+  { term: 2, billed: "05-04", paidOn: ["05-06", "05-15", "06-02"] },
+  { term: 3, billed: "08-31", paidOn: ["09-02", "09-12", "10-01"] },
+];
+
+// Per student (by admission number): day or boarding, bursary %, and the share of each term's bill
+// paid (1 = all, 0 = nothing, more than 1 = overpaid). Sisters 001/009 and 002/012 share a parent.
+// 008 isn't in a class, so she isn't billed. 014 left after Term 2 still owes part of it.
+const demoFees: Record<string, { residence: "day" | "boarding"; bursary?: number; paid: Record<number, number> }> = {
+  "001": { residence: "boarding", paid: { 2: 1, 3: 1 } },
+  "002": { residence: "day", paid: { 2: 1, 3: 0.5 } },
+  "003": { residence: "boarding", bursary: 50, paid: { 2: 1, 3: 1 } },
+  "004": { residence: "day", paid: { 2: 1, 3: 0 } },
+  "005": { residence: "boarding", paid: { 2: 1, 3: 0.75 } },
+  "006": { residence: "day", paid: { 2: 1, 3: 1.1 } },
+  "007": { residence: "day", paid: { 2: 1, 3: 0.5 } },
+  "009": { residence: "boarding", paid: { 2: 1, 3: 0.5 } },
+  "010": { residence: "day", paid: { 2: 1, 3: 1 } },
+  "011": { residence: "day", bursary: 25, paid: { 2: 1, 3: 0.25 } },
+  "012": { residence: "boarding", paid: { 2: 1, 3: 1 } },
+  "013": { residence: "day", paid: { 2: 0.8, 3: 0 } },
+  "014": { residence: "day", paid: { 2: 0.6 } },
+};
+
+const paymentMethods: PaymentMethod[] = ["mpesa", "bank", "mpesa", "cash"];
+
 const parentEmail = (key: string) => `${key}.parent${EMAIL_DOMAIN}`;
 const teacherEmail = (key: string) => `${key}.teacher${EMAIL_DOMAIN}`;
 
@@ -111,6 +158,25 @@ function demoScore(text: string) {
 async function removeDemo() {
   const demoStudents = await Student.find({ admissionNo: /^DEMO-/ });
   const marks = await Mark.deleteMany({ student: { $in: demoStudents.map((s) => s._id) } });
+
+  // Fees: demo students' bills and payments (voided ones too), then the demo fee structures
+  // that no other student's bill came from. Structures the school typed in differ, so they stay.
+  const studentIds = demoStudents.map((s) => s._id);
+  const payments = await Payment.deleteMany({ student: { $in: studentIds } });
+  const invoices = await Invoice.deleteMany({ student: { $in: studentIds } });
+  let structureCount = 0;
+  for (const { term } of feeTerms) {
+    for (const structure of await FeeStructure.find({ year: YEAR, term })) {
+      const demoItems = demoFeeItems[structure.residence as "day" | "boarding"];
+      const sameItems = JSON.stringify(structure.items.map((i) => [i.name, i.amount])) === JSON.stringify(demoItems.map((i) => [i.name, i.amount]));
+      const inUse = await Invoice.exists({ year: YEAR, term, grade: structure.grade, residence: structure.residence });
+      if (sameItems && !inUse) {
+        await structure.deleteOne();
+        structureCount++;
+      }
+    }
+  }
+
   const demoUsers = await User.find({ email: { $regex: `${EMAIL_DOMAIN.replace(/\./g, "\\.")}$` } });
   await TeachingAssignment.deleteMany({ teacher: { $in: demoUsers.map((u) => u._id) } });
   const studentLogins = await User.deleteMany({ admissionNo: /^DEMO-/ });
@@ -140,9 +206,99 @@ async function removeDemo() {
   console.log(
     `Removed ${demoStudents.length} students, ${studentLogins.deletedCount} student logins, ` +
       `${demoUsers.length} teachers and parents, ${marks.deletedCount} marks, ` +
-      `${assessmentCount} assessments and ${classCount} classes.`,
+      `${assessmentCount} assessments, ${classCount} classes, ${invoices.deletedCount} bills, ` +
+      `${payments.deletedCount} payments and ${structureCount} fee structures.`,
   );
   console.log("Subjects were kept: they are the school's real subject list. Delete any you don't want on the Subjects page.");
+}
+
+// Fee structures for Terms 2 and 3, a bill per placed demo student per term, and payments.
+// Payments get "DEMO-RCT-..." receipt numbers instead of the school's counter (nextReceiptNo),
+// so the real receipts still start at RCT-00001.
+async function addDemoFees() {
+  // Fees settings go on a demo student only before her first bill, so changes made in the
+  // portal afterwards are kept when this runs again.
+  for (const [no, f] of Object.entries(demoFees)) {
+    const student = await Student.findOne({ admissionNo: `DEMO-${no}` });
+    if (!student || (await Invoice.exists({ student: student._id }))) continue;
+    student.set("residence", f.residence);
+    student.set("bursaryPercent", f.bursary ?? 0);
+    await student.save();
+  }
+
+  let invoiceCount = 0;
+  let paymentCount = 0;
+  for (const t of feeTerms) {
+    const billedAt = new Date(`${YEAR}-${t.billed}T09:00:00+03:00`);
+    for (const [no, f] of Object.entries(demoFees)) {
+      if (f.paid[t.term] === undefined) continue; // not billed this term (she had left)
+      const student = await Student.findOne({ admissionNo: `DEMO-${no}` }).populate("schoolClass", "grade year").lean();
+      const schoolClass = student?.schoolClass as unknown as { grade: number; year: number } | null;
+      if (!student || !schoolClass || schoolClass.year !== YEAR) continue;
+      const residence = (student.residence ?? "day") as "day" | "boarding";
+
+      // The school's own structure if it has one, otherwise the demo one.
+      const key = { year: YEAR, term: t.term, grade: schoolClass.grade, residence };
+      const structure = (await FeeStructure.findOne(key)) ?? (await FeeStructure.create({ ...key, items: demoFeeItems[residence] }));
+
+      let invoice = await Invoice.findOne({ student: student._id, year: YEAR, term: t.term });
+      if (!invoice) {
+        const items = structure.items.map((i) => ({ name: i.name, amount: i.amount }));
+        const bursaryPercent = student.bursaryPercent ?? 0;
+        // Saved without automatic timestamps, so the bill is dated the day the term was billed.
+        invoice = new Invoice({
+          student: student._id,
+          ...key,
+          items,
+          bursaryPercent,
+          ...invoiceTotals(items, bursaryPercent),
+          createdAt: billedAt,
+          updatedAt: billedAt,
+        });
+        await invoice.save({ timestamps: false });
+        invoiceCount++;
+      }
+
+      // One payment for the share she paid (none if she paid nothing); part payments in round hundreds.
+      const share = f.paid[t.term];
+      const amount = share === 1 ? invoice.total : Math.round((invoice.total * share) / 100) * 100;
+      const receiptNo = `DEMO-RCT-${no}-${t.term}`;
+      if (amount <= 0 || (await Payment.exists({ receiptNo }))) continue;
+      const n = Number(no);
+      const method = paymentMethods[n % paymentMethods.length];
+      await Payment.create({
+        receiptNo,
+        student: student._id,
+        amount,
+        method,
+        reference: method === "mpesa" ? `DEMO${no}T${t.term}` : method === "bank" ? `SLIP-${no}${t.term}` : undefined,
+        date: `${YEAR}-${t.paidOn[n % t.paidOn.length]}`,
+        recordedByName: "Demo data",
+      });
+      paymentCount++;
+    }
+  }
+
+  // One voided payment, to show how a mistake looks on the Payments page and her statement.
+  const voidNo = "DEMO-RCT-004-VOID";
+  const grace = await Student.findOne({ admissionNo: "DEMO-004" });
+  if (grace && (await Invoice.exists({ student: grace._id })) && !(await Payment.exists({ receiptNo: voidNo }))) {
+    await Payment.create({
+      receiptNo: voidNo,
+      student: grace._id,
+      amount: 5000,
+      method: "cash",
+      date: `${YEAR}-09-03`,
+      recordedByName: "Demo data",
+      isVoid: true,
+      voidedAt: new Date(`${YEAR}-09-03T15:00:00+03:00`),
+      voidedByName: "Demo data",
+      voidReason: "Recorded against the wrong student.",
+    });
+    paymentCount++;
+  }
+
+  return { invoiceCount, paymentCount };
 }
 
 async function addDemo() {
@@ -268,10 +424,13 @@ async function addDemo() {
     }
   }
 
+  const fees = await addDemoFees();
+
   console.log(
     `Demo data ready for ${YEAR}: ${classes.length} classes, ${allSubjects.length} subjects, ` +
       `${Object.keys(teachers).length} teachers, ${added} new students, ${Object.keys(parents).length} parents, ` +
-      `${assessments.length} assessments, ${markCount} new marks.`,
+      `${assessments.length} assessments, ${markCount} new marks, ` +
+      `${fees.invoiceCount} new bills, ${fees.paymentCount} new payments.`,
   );
   console.log(`Demo logins (password ${DEMO_PASSWORD}):`);
   console.log(`  teacher: ${teacherEmail("achieng")}  (Biology, Chemistry, Agriculture in every class)`);

@@ -402,6 +402,14 @@ export type DashboardChild = {
   latest: { year: number; term: number; percent: number; level?: string; subjects: { name: string; percent: number }[] } | null;
 };
 
+// "This term" is the latest billed term, counted from the day its first invoice was made.
+export type DashboardFees = {
+  owing: number; // all students, including those who have left
+  studentsOwing: number;
+  credit: number;
+  term: { year: number; term: number; since: string; billed: number; received: number; payments: number } | null;
+};
+
 export type DashboardStats =
   | {
       kind: "school";
@@ -411,6 +419,7 @@ export type DashboardStats =
       enrolment: { label: string; name: string; count: number }[];
       attendance: AttendanceCounts; // today's registers
       recentMarks: DashboardMark[];
+      fees?: DashboardFees; // finance users only
     }
   | { kind: "family"; year: number; children: DashboardChild[]; recentMarks: DashboardMark[] };
 

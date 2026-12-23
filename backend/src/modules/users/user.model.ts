@@ -1,4 +1,5 @@
 import { Schema, model, type InferSchemaType, type HydratedDocument } from "mongoose";
+import { canUseMailbox } from "../mailbox/mailboxAccess.js";
 
 export const ROLES = ["admin", "staff", "student", "parent"] as const;
 export type Role = (typeof ROLES)[number];
@@ -32,6 +33,11 @@ const userSchema = new Schema(
     emailBounceReason: { type: String },
     // Passport photo (a ProfilePhoto). For a student login it is the same photo as on her school record.
     photo: { type: Schema.Types.ObjectId, ref: "ProfilePhoto" },
+    // An emailed "choose your password" link (forgot password, or a new account). Only the
+    // sha256 of the link's token is kept, so the database alone can't be used to reset a password.
+    resetTokenHash: { type: String, select: false },
+    resetTokenExpires: { type: Date, select: false },
+    resetLinkSentAt: { type: Date, select: false },
   },
   { timestamps: true },
 );
@@ -52,6 +58,7 @@ export function publicUser(user: UserDoc) {
     phone: user.phone,
     role: user.role,
     isSuperAdmin: user.isSuperAdmin || undefined,
+    canUseMailbox: canUseMailbox(user) || undefined, // the Principal's Email page
     position: user.position,
     isActive: user.isActive,
     mustChangePassword: user.mustChangePassword,

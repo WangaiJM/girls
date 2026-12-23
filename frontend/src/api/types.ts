@@ -57,6 +57,7 @@ export type ContactMessage = {
   message: string;
   isRead: boolean;
   isSpam: boolean; // spam-trap field was filled (bot, or sometimes browser autofill)
+  repliedAt?: string; // answered from Principal's Email
   createdAt: string;
 };
 
@@ -505,6 +506,8 @@ export type Invoice = {
   total: number;
   note?: string;
   date: string; // "YYYY-MM-DD", when it was made
+  emailedAt?: string; // when it was last emailed to her parents (finance users only see the button)
+  canEmailAt?: string; // set while "Email invoice" must wait: when it can be sent again
 };
 
 export type Payment = {
@@ -574,7 +577,7 @@ export type BillingRow = {
 export type BillingResult = {
   dryRun: boolean;
   rows: BillingRow[];
-  summary: { create: number; skip: number; missing: number; unplaced: number; totalAmount: number };
+  summary: { create: number; skip: number; missing: number; unplaced: number; emailed: number; totalAmount: number };
 };
 
 // M-Pesa (/api/mpesa). "off": hidden; "simulate": test mode, no real money moves.
@@ -641,4 +644,53 @@ export type ReportEmailPreview = {
   problems: { id: string; name: string; className: string; reason: string }[];
   totals: { students: number; emails: number };
   earlier: ReportMailing[];
+};
+
+// Principal's Email (the principal@ mailbox, read over IMAP by the backend).
+export type MailAddress = { name: string; address: string };
+
+export type MailFolder = {
+  path: string; // the server's name, e.g. "INBOX.Sent"; sent back to the API as `folder`
+  label: string; // e.g. "Sent"
+  specialUse: string; // "\\Inbox", "\\Sent", "\\Trash", "\\Junk"… or ""
+  messages: number;
+  unseen: number;
+};
+
+export type MailSummary = {
+  uid: number;
+  subject: string;
+  from: MailAddress[];
+  to: MailAddress[];
+  date?: string;
+  seen: boolean;
+  flagged: boolean;
+  answered: boolean;
+  attachments: boolean;
+  size: number;
+};
+
+export type MailMessage = {
+  uid: number;
+  folder: string;
+  subject: string;
+  from: MailAddress[];
+  to: MailAddress[];
+  cc: MailAddress[];
+  replyTo: MailAddress[];
+  date?: string;
+  text: string;
+  html: string;
+  messageId: string;
+  flagged: boolean;
+  attachments: { index: number; filename: string; contentType: string; size: number }[];
+};
+
+// Fee reminders (/api/fees/reminders/preview)
+export type ReminderPreview = {
+  minBalance: number;
+  rows: { studentId: string; admissionNo: string; name: string; className: string; balance: number; parents: number }[];
+  emails: number; // parent emails that would be sent
+  last: { at: string; by: string; students: number; emails: number; minBalance: number } | null;
+  canSendAt?: string; // set while reminders must wait (7 days after the last sending)
 };

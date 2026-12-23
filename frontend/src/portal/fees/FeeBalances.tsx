@@ -54,6 +54,7 @@ const FeeBalances = () => {
         <h2>Fee Balances</h2>
         <div className="portal-heading__side">
           <Link to="/portal/fees/payments" className="portal-button portal-button--light">Payments received</Link>
+          <Link to="/portal/fees/reminders" className="portal-button portal-button--light">Send reminders</Link>
           <Link to="/portal/fees/billing" className="portal-button">Bill students</Link>
         </div>
       </div>

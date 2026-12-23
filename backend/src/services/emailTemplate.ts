@@ -1,5 +1,7 @@
 // Builds every school email in two versions: plain text, and simple HTML with the school's colours.
 // The HTML uses tables and inline styles only, because email programs ignore style sheets.
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { env } from "../config/env.js";
 
 // A list of "label: value" lines, e.g. a receipt's amount and date.
@@ -13,7 +15,7 @@ export type EmailContent = {
   button?: { label: string; path: string };
 };
 
-const SCHOOL_NAME = "Petal Girls School";
+const SCHOOL_NAME = "Petal Girls Senior School";
 const SCHOOL_ADDRESS = "P.O. Box 659 - 20117 Naivasha";
 const SCHOOL_PHONE = "+254 768 455 739";
 // Dark enough that white text on it is easy to read.
@@ -33,6 +35,19 @@ const htmlLines = (value: string) => escapeHtml(value).replace(/\n/g, "<br>");
 function buttonUrl(path: string) {
   return env.FRONTEND_URL.replace(/\/$/, "") + path;
 }
+
+// The school crest travels inside each email as an attached picture (backend/assets/email-logo.png,
+// made by "npm run images:shrink"), so it shows even before the website is online and in mail
+// programs that block pictures from the web. The HTML points at it as "cid:…"; mailQueue.ts attaches it.
+// Without the file, the website's copy is used instead (only works once FRONTEND_URL is public).
+export const LOGO_CID = "school-logo@petalgirlsschool.ac.ke";
+const LOGO_FILE = fileURLToPath(new URL("../../assets/email-logo.png", import.meta.url));
+let logoBytes: Buffer | null | undefined;
+export function emailLogo(): Buffer | null {
+  if (logoBytes === undefined) logoBytes = existsSync(LOGO_FILE) ? readFileSync(LOGO_FILE) : null;
+  return logoBytes;
+}
+const logoUrl = () => (emailLogo() ? `cid:${LOGO_CID}` : buttonUrl("/logo.png"));
 
 export function buildEmail(content: EmailContent): { text: string; html: string } {
   return { text: buildText(content), html: buildHtml(content) };
@@ -85,9 +100,14 @@ function buildHtml(content: EmailContent) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6eef3;">
 <tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:10px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;font-size:16px;color:#333333;">
-<tr><td style="background:${PINK};padding:20px 28px;color:#ffffff;">
-<div style="font-size:21px;font-weight:bold;">${SCHOOL_NAME}</div>
-<div style="font-size:13px;opacity:0.9;margin-top:2px;">With God We Triumph</div>
+<tr><td style="padding:18px 28px;border-bottom:4px solid ${PINK};">
+<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td style="padding-right:14px;vertical-align:middle;"><img src="${escapeHtml(logoUrl())}" width="64" height="64" alt="" style="display:block;border:0;width:64px;height:64px;"></td>
+<td style="vertical-align:middle;">
+<div style="font-size:21px;font-weight:bold;color:${PINK};">${SCHOOL_NAME}</div>
+<div style="font-size:13px;color:#6b6b76;margin-top:2px;">With God We Triumph</div>
+</td>
+</tr></table>
 </td></tr>
 <tr><td style="padding:28px;">
 ${body.join("\n")}

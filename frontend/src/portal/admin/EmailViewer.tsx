@@ -62,6 +62,10 @@ const EmailViewer = ({ id, live, onClose, onRetried }: Props) => {
     setRetrying(false);
   };
 
+  // The crest travels inside the sent email as an attached picture ("cid:…"), which a browser
+  // can't show here, so the preview uses the website's own copy.
+  const withLogo = (html?: string) => html?.replace(/cid:school-logo@[^"]+/g, "/logo.png");
+
   // Old emails (from before bodies were kept) have neither; plain-text only ones have no HTML.
   const showing = tab === "html" && email?.html ? "html" : "text";
 
@@ -151,7 +155,7 @@ const EmailViewer = ({ id, live, onClose, onRetried }: Props) => {
                 </div>
                 {showing === "html" ? (
                   // sandbox="" blocks scripts and forms; the HTML is built by the server with everything escaped.
-                  <iframe className="email-viewer__frame" title="The email as sent" sandbox="" srcDoc={email.html} />
+                  <iframe className="email-viewer__frame" title="The email as sent" sandbox="" srcDoc={withLogo(email.html)} />
                 ) : (
                   <pre className="email-viewer__text">{email.text}</pre>
                 )}

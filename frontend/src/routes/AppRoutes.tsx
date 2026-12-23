@@ -9,6 +9,8 @@ import GalleryAlbumPage from "../pages/Gallery/GalleryAlbumPage";
 import Home from "../pages/Home/Home";
 import Programs from "../pages/Programs/Programs";
 import ChangePassword from "../portal/ChangePassword";
+import ForgotPassword from "../portal/ForgotPassword";
+import ResetPassword from "../portal/ResetPassword";
 import MyProfile from "../portal/profile/MyProfile";
 import Dashboard from "../portal/Dashboard";
 import Login from "../portal/Login";
@@ -16,6 +18,7 @@ import PortalLayout from "../portal/PortalLayout";
 import ProtectedRoute from "../portal/ProtectedRoute";
 import AuditLog from "../portal/admin/AuditLog";
 import EmailLog from "../portal/admin/EmailLog";
+import Mailbox from "../portal/mailbox/Mailbox";
 import Messages from "../portal/admin/Messages";
 import Users from "../portal/admin/Users";
 import Announcements from "../portal/announcements/Announcements";
@@ -46,6 +49,7 @@ import StudentDetail from "../portal/students/StudentDetail";
 import Students from "../portal/students/Students";
 import ManageAnnouncements from "../portal/announcements/ManageAnnouncements";
 import BillStudents from "../portal/fees/BillStudents";
+import FeeReminders from "../portal/fees/FeeReminders";
 import FeeBalances from "../portal/fees/FeeBalances";
 import FeeStructures from "../portal/fees/FeeStructures";
 import MpesaPayments from "../portal/fees/MpesaPayments";
@@ -72,6 +76,8 @@ const AppRoutes = () => (
     <Route path="/donation" element={<Donation />} />
     <Route path="/contacts" element={<Contacts />} />
     <Route path="/login" element={<Login />} />
+    <Route path="/forgot-password" element={<ForgotPassword />} />
+    <Route path="/reset-password" element={<ResetPassword />} />
 
     {/* School portal: logged-in users only */}
     <Route
@@ -147,6 +153,14 @@ const AppRoutes = () => (
         element={
           <ProtectedRoute superAdmin>
             <EmailLog />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="mailbox"
+        element={
+          <ProtectedRoute mailbox>
+            <Mailbox />
           </ProtectedRoute>
         }
       />
@@ -379,6 +393,14 @@ const AppRoutes = () => (
         element={
           <ProtectedRoute finance>
             <Payments />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="fees/reminders"
+        element={
+          <ProtectedRoute finance>
+            <FeeReminders />
           </ProtectedRoute>
         }
       />

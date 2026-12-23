@@ -16,13 +16,15 @@ const envSchema = z.object({
   SMTP_SECURE: z.enum(["true", "false"]).default("true"),
   SMTP_USER: z.string().default(""),
   SMTP_PASS: z.string().default(""),
-  MAIL_FROM: z.string().default("Petal Girls School <noreply@petalgirlsschool.ac.ke>"),
+  MAIL_FROM: z.string().default("Petal Girls Senior School <noreply@petalgirlsschool.ac.ke>"),
   // Where contact form messages are sent
   SCHOOL_OFFICE_EMAIL: z.string().default("principal@petalgirlsschool.ac.ke"),
   // Where "Reply" goes on school emails (the noreply mailbox isn't read by people). Empty = SCHOOL_OFFICE_EMAIL.
   MAIL_REPLY_TO: z.string().default(""),
   // The hosting's limit on emails sent per hour. Larger mailings wait in the queue and go out over several hours.
   MAIL_MAX_PER_HOUR: z.coerce.number().int().min(1).default(100),
+  // Where the Email Log's "Send test email" goes. Empty = the address of the admin who presses it.
+  MAIL_TEST_TO: z.string().default(""),
 
   // Bounce check: reads the sending mailbox over IMAP for "could not deliver" reports.
   // Leave IMAP_HOST empty to turn it off. User and password default to the SMTP ones.
@@ -30,6 +32,14 @@ const envSchema = z.object({
   IMAP_PORT: z.coerce.number().default(993),
   IMAP_USER: z.string().default(""),
   IMAP_PASS: z.string().default(""),
+
+  // Principal's Email page: the principal@ mailbox, read and answered from the portal by the person
+  // who logs in with that address and by the super admin. Off while the user or password is empty.
+  // The server defaults to IMAP_HOST, then SMTP_HOST (IMAP on 993, sending on 465, both SSL).
+  PRINCIPAL_MAIL_USER: z.string().default(""),
+  PRINCIPAL_MAIL_PASS: z.string().default(""),
+  PRINCIPAL_MAIL_HOST: z.string().default(""),
+  PRINCIPAL_MAIL_NAME: z.string().default("Principal, Petal Girls Senior School"),
 
   // M-Pesa (Safaricom Daraja). MPESA_ENV is one of:
   //   off        M-Pesa payments are hidden (the default in production)

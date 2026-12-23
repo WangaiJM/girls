@@ -8,7 +8,7 @@ import sharp from "sharp";
 import { connectDatabase } from "../src/config/db.js";
 import { GalleryAlbum, GalleryPhoto } from "../src/modules/gallery/gallery.model.js";
 
-const ALBUM_TITLE = "Life at Petal Girls School";
+const ALBUM_TITLE = "Life at Petal Girls Senior School";
 const IMAGES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../frontend/src/assets/images");
 
 // File name and caption, in the order the old Gallery showed them.
@@ -18,16 +18,16 @@ const photos: [string, string][] = [
   ["lab_10.jpg", "Students learning in the science laboratory"],
   ["class_10.jpg", "Students learning in a classroom"],
   ["agri_10.jpg", "School agriculture activity"],
-  ["cheers_2.jpg", "Petal Girls School community celebration"],
+  ["cheers_2.jpg", "Petal Girls Senior School community celebration"],
   ["cheers_3.jpg", "Students sharing a joyful moment"],
-  ["class_11.jpg", "A classroom at Petal Girls School"],
+  ["class_11.jpg", "A classroom at Petal Girls Senior School"],
   ["class_8.jpg", "Students working in class"],
-  ["community_1.jpg", "Petal Girls School community gathering"],
+  ["community_1.jpg", "Petal Girls Senior School community gathering"],
   ["community_2.jpg", "School community activity"],
   ["community_3.jpg", "Students and community members together"],
-  ["community_4.jpg", "Petal Girls School community event"],
-  ["class_6.jpg", "Learning at Petal Girls School"],
-  ["cake_logo.jpg", "Petal Girls School celebration cake"],
+  ["community_4.jpg", "Petal Girls Senior School community event"],
+  ["class_6.jpg", "Learning at Petal Girls Senior School"],
+  ["cake_logo.jpg", "Petal Girls Senior School celebration cake"],
 ];
 
 // Same sizes as the portal's upload (frontend/src/portal/site/galleryOptions.ts).

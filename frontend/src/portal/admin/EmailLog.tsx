@@ -174,7 +174,7 @@ const EmailLog = () => {
       </div>
       <p className="portal-muted">
         Every email the system sends, newest first. A mailing to many people is one row: open it to see each email.
-        The test email goes to your own address straight away.
+        The test email goes straight away to the test address set on the server (MAIL_TEST_TO), or to your own address if none is set.
       </p>
 
       {summary && (

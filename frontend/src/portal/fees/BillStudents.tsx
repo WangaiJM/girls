@@ -33,7 +33,8 @@ const BillStudents = () => {
       } else {
         setResult(null);
         setMessage(
-          `${data.summary.create} student${data.summary.create === 1 ? "" : "s"} billed a total of ${ksh(data.summary.totalAmount)} for Term ${term} ${year}.`,
+          `${data.summary.create} student${data.summary.create === 1 ? "" : "s"} billed a total of ${ksh(data.summary.totalAmount)} for Term ${term} ${year}. ` +
+            `${data.summary.emailed} parent email${data.summary.emailed === 1 ? "" : "s"} with the invoice ${data.summary.emailed === 1 ? "is" : "are"} on the way (see the Email Log).`,
         );
       }
     } catch (err) {
@@ -59,7 +60,7 @@ const BillStudents = () => {
       <p className="portal-muted">
         Makes one invoice per student for the term, from the <Link to="/portal/fees/structures">fee structure</Link> for
         her grade and day/boarding, less her bursary. Only current students placed in a class for that year are billed.
-        Students already billed for the term are skipped.
+        Students already billed for the term are skipped. Each new invoice is emailed to her parents.
       </p>
 
       <div className="portal-toolbar">

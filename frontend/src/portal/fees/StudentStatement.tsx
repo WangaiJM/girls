@@ -12,10 +12,12 @@ type Props = {
   statement: FeeStatement;
   showName?: boolean;
   invoiceActions?: (invoice: Invoice) => ReactNode;
+  // Shown under an invoice's table, on the right (the bursar's "Email invoice").
+  invoiceFooter?: (invoice: Invoice) => ReactNode;
   paymentActions?: (payment: Payment) => ReactNode;
 };
 
-const StudentStatement = ({ statement, showName = true, invoiceActions, paymentActions }: Props) => {
+const StudentStatement = ({ statement, showName = true, invoiceActions, invoiceFooter, paymentActions }: Props) => {
   const { student, totals, lines, invoices, payments } = statement;
 
   return (
@@ -117,6 +119,7 @@ const StudentStatement = ({ statement, showName = true, invoiceActions, paymentA
                 </tbody>
               </table>
               {invoice.note && <p className="portal-muted">{invoice.note}</p>}
+              {invoiceFooter && <div className="fee-invoice__foot no-print">{invoiceFooter(invoice)}</div>}
             </div>
           ))}
         </section>

@@ -1,15 +1,15 @@
-# Petal Girls School – Management System: Project Plan
+# Petal Girls Senior School – Management System: Project Plan
 
 This document explains **why** the school website is being extended with a backend, **what** has been decided, and **how** the work is broken into phases. Update it at the end of every phase.
 
-_Last updated: 23 December 2026 · Current status: fees with M-Pesa (test mode) built; email made ready for going live; announcements have formatting and attachments; the Gallery is managed in the portal; everyone has a profile with a passport photo; a super admin manages admin accounts and reads an audit log. Added 23 December: a fees card on the dashboard, printing with the school letterhead (receipts, statements, timetables, report cards), the Class Marks Report, class teacher and principal remarks on report cards, PDF report cards (one student or a whole class), emailing parents when report cards are ready, lighter website photos with phone-sized copies, the 2027 Admission page, announcements to parents and the public limited to the principal and admins, and a letterhead and logo admins can change. Next: connect the school's mailbox, try M-Pesa on the Daraja sandbox, then the school's paybill. Planned: card payments for fees and donations (Paystack)_
+_Last updated: 23 December 2026 · Current status: fees with M-Pesa (test mode) built; email made ready for going live; announcements have formatting and attachments; the Gallery is managed in the portal; everyone has a profile with a passport photo; a super admin manages admin accounts and reads an audit log. Added 23 December: a fees card on the dashboard, printing with the school letterhead (receipts, statements, timetables, report cards), the Class Marks Report, class teacher and principal remarks on report cards, PDF report cards (one student or a whole class), emailing parents when report cards are ready, lighter website photos with phone-sized copies, the 2027 Admission page, announcements to parents and the public limited to the principal and admins, and a letterhead and logo admins can change. The school's mailbox is tested (sending, and bounce reports read back); it is switched on with the live server. Next: try M-Pesa on the Daraja sandbox, then the school's paybill. Planned: card payments for fees and donations (Paystack)_
 
 ---
 
 ## 1. Context summary
 
 ### The school
-Petal Girls School (Naivasha) is a girls' senior school following the Competency-Based Curriculum (CBC), serving **Grades 10, 11 and 12**. The first Grade 10 intake is in 2026.
+Petal Girls Senior School (Naivasha) is a girls' senior school following the Competency-Based Curriculum (CBC), serving **Grades 10, 11 and 12**. The first Grade 10 intake is in 2026.
 
 ### Where we started
 - A public website built with **React + TypeScript + Vite + SCSS**: Home, About, Admission, Programmes, Facilities, Gallery, Donate and Contact pages.
@@ -47,7 +47,7 @@ Build **one feature at a time**, starting with the parts that are easiest to con
 | Portal location | Same React app, under `/portal/...` | Shares styles and one deployment; public site stays as it is |
 | Login | Email **or** student admission number + password. Session kept in a secure httpOnly cookie for 7 days | Students may not have email; the cookie can't be stolen by page scripts |
 | Roles | `admin`, `staff` (with a position such as Teacher or Bursar), `student`, `parent` | Matches the school's users; staff positions allow finer access later |
-| New accounts | Admin sets a temporary password; the user must change it at first login | No passwords are emailed, and only the user knows their final password |
+| New accounts | Admin emails a one-use link to choose a password (or sets a temporary password the user must change at first login) | No passwords are ever emailed, and only the user knows their final password |
 | Code style | Simple, straightforward code; one folder per feature; descriptive commit messages | Easy for the school's developer to read and maintain |
 
 ### Hosting
@@ -124,7 +124,7 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 **Contact form**
 - `POST /api/contact` saves each message, emails the office (`SCHOOL_OFFICE_EMAIL`, "Reply" goes to the sender) and sends the visitor an automatic confirmation.
 - Same validation as the website form, a hidden spam trap, and at most 5 messages per hour per visitor.
-- Admins read messages under **Website Messages**: opening one marks it read, with reply-by-email, mark unread and delete.
+- Admins read messages under **Website Messages**: opening one marks it read, with reply-by-email, mark unread and delete. Whoever can open Principal's Email gets **Reply from principal@** instead: it opens a reply there with the address, "Re:" subject and the visitor's message quoted, and once sent the message shows **Replied** with the date. Other admins' button opens their own mail program.
 - Formspree has been removed: the website's contact form always uses the school's backend.
 
 **Announcements**
@@ -273,6 +273,10 @@ _Built after Phase 9 and the UI pass. M-Pesa was added next (8b) and runs in tes
 
 **Billing** (`/api/fees/invoices`)
 - **Bill Students** makes one invoice per student per term for every current student placed in a class for that year, from the structure for her grade and day/boarding. A **preview** shows each student and amount first, and lists students with no matching structure and students not placed in a class.
+- **Invoice emails:** every new invoice is emailed to her parents (active parents with an email address): the term's items, any bursary, the term's total and her whole balance now due, with a button to the fee statement. Billing the whole school is one mailing in the Email Log (sent after single emails such as receipts); billing one student from her fee page emails at once. The preview sends nothing.
+- **Forgot password and new-account links:** "Forgot your password?" on the login page (email or admission number) emails a link to choose a new password, valid for one hour and one use. The page answers the same whether or not the account exists, at most 5 requests an hour per visitor and one link per account every 5 minutes. Accounts without an email (some students) still ask the office. The super admin's account can't be reset this way (only by the server script). When adding a user with an email, admins can email a welcome link (valid 3 days) instead of a temporary password, and **Send password link** on the Users list sends one at any time. Only a fingerprint (hash) of each link is stored.
+- **Fee reminders** (Fees → Fee Reminders, or Send reminders on Fee Balances): the bursar chooses the smallest balance to remind about (Ksh 1 by default) and previews every current student owing that much, her balance and how many parents can be emailed; students with no reachable parent are marked so the office can call. Sending emails each parent her balance and how to pay, as one mailing in the Email Log. Reminders can be sent once every 7 days; the page shows when they were last sent and by whom.
+- **Email invoice:** each invoice on a student's fee page has an **Email invoice** button (bottom right) to send it to her parents again, e.g. after editing it. It shows when the invoice was last emailed and waits an hour before the same invoice can be sent again, so repeated presses don't flood the parents.
 - Students already billed for the term are skipped, so billing can be run again after new students join. One student can also be billed from her fee page.
 - The items are copied onto the invoice, so later changes to a structure don't change invoices already made. The bursar can edit an invoice (add a trip, remove boarding, change the bursary, add a note) or delete one made by mistake.
 - **Bursary:** a percentage set on the student's fee page and taken off each new invoice (rounded to whole shillings). It isn't shown on the student record, which teachers can see.
@@ -362,12 +366,23 @@ _Built after Phase 8, so email works well before the portal goes live._
 - Every email has an HTML version with the school's name and colours, the details in a neat table (e.g. a receipt's number, amount and date) and a button to the right portal page, plus a plain-text version for simple mail programs. Everything put into an email is escaped, never treated as HTML.
 
 **Delivery checks**
-- Every 15 minutes the server reads the noreply mailbox for **bounce reports** ("could not deliver"). The bounced email is marked in the Email Log, and the person's address is flagged on the Users page so an admin can correct it. Changing the address, or "Address is right", clears the flag.
+- Every 15 minutes the server reads the noreply mailbox for **bounce reports** ("could not deliver"). The bounced email is marked in the Email Log, and the person's address is flagged on the Users page so an admin can correct it. The receiving server's reason is shown in full, on one line. Changing the address, or "Address is right", clears the flag.
 - The **Email Log** has tiles for what is waiting, how many were sent in the last hour (against the limit), and failed and bounced emails in the last 7 days, plus when the bounce check last ran.
 - A mailing (e.g. an announcement emailed to every parent) is **one row** with its counts ("36 sent · 3 failed"), which opens to list each email. Status tabs with counts, a search by address or subject, a type filter and dates help find an email; older rows load 50 at a time.
-- Clicking an email opens it in a **side panel**: its details, the full error for a failed or bounced one, the email as sent (or its plain text), and **Send again** for a failed one. **Send test email** checks the mailbox settings straight away.
+- Clicking an email opens it in a **side panel**: its details, the full error for a failed or bounced one, the email as sent (or its plain text), and **Send again** for a failed one. **Send test email** checks the mailbox settings straight away; it goes to `MAIL_TEST_TO` when that is set in the backend settings, otherwise to the super admin's own address.
 - **Manage Announcements** shows each mailing's progress: how many are waiting, failed or bounced.
 - In development (no `SMTP_HOST`), emails are still printed in the backend terminal and nothing is sent.
+- Emails carry the school crest beside the name **Petal Girls Senior School**. The crest travels inside each email as a small attached picture (`backend/assets/email-logo.png`, made by `npm run images:shrink` and kept out of Git like the other school images), so it shows even in mail programs that block pictures from the web. Without that file, the website's `logo.png` is used instead.
+
+### ✅ Principal's Email
+_The principal's own mailbox (principal@), inside the portal under Communication._
+- Only for the person who logs in with the principal@ address, and the super admin. Nobody else sees the menu link or can open the page.
+- It is the **same mailbox as in webmail**: nothing is copied into the school database, so reading, starring or deleting in one shows in the other.
+- Folders (Inbox, Sent, Junk, Trash…) with unread counts, newest first, 50 at a time, and a search by sender, recipient or subject. The list checks for new mail every minute.
+- Opening an email marks it read. HTML emails are shown in a closed-off frame (no scripts; links open in a new tab), and pictures from the internet stay hidden until **Show pictures** is pressed, because loading them tells the sender the email was opened. Attachments are downloaded, never opened in the portal.
+- **Reply**, **Reply all** (everyone except principal@), **Forward** (the attachments go along), **New email**, with files attached (up to 10 MB together). Emails are sent from principal@ straight away, not through the school's email queue, and a copy is kept in Sent. A reply is threaded with the original, which is marked "replied".
+- Star, mark unread, move to Trash, back to the Inbox, or delete for good from Trash.
+- Every send and change is in the Audit Log. The mailbox password is a server setting (`PRINCIPAL_MAIL_PASS`); with it empty the page is off.
 
 ### ✅ Announcements: formatting and attachments
 **Formatting**
@@ -442,7 +457,7 @@ _Planned, not built yet. Some parents pay fees by card, and donors (many abroad)
 
 These are known follow-ups, deliberately left simple for now:
 
-- **Email:** connect the school's real mailbox (settings only, see above). Later: an unsubscribe option for announcement emails, email templates editable in the portal, and SMS for urgent messages.
+- **Email:** switch the school's mailbox on in the live server's settings (already tested). Later: an unsubscribe option for announcement emails, email templates editable in the portal, and SMS for urgent messages.
 - **Gallery:** moving a photo to another album, and showing an album's photos on other pages.
 - **Announcements:** pictures inside the text (today they show below it), and formatting in the HTML email (today the email gets plain text).
 - **Student import:** if the school's own spreadsheet uses different column names, add a column-matching step; optionally allow updating existing students from a file. Excel (.xlsx) upload if CSV proves awkward.

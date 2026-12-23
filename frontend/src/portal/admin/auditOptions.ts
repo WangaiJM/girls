@@ -30,6 +30,7 @@ export const areaNames: Record<string, string> = {
   announcements: "Announcements",
   contact: "Website messages",
   "email-log": "Email",
+  mailbox: "Principal's Email",
   fees: "Fees",
   mpesa: "M-Pesa",
   site: "Website pages",
@@ -42,6 +43,8 @@ export const areaNames: Record<string, string> = {
 const actionList: [string, string, string][] = [
   ["", "login", "Logged in"],
   ["", "login-failed", "Failed login"],
+  ["", "password-link", "Asked for a password link"],
+  ["", "password-reset", "Chose a new password from an emailed link"],
   ["", "script", "Server script"],
   ["POST", "/api/auth/change-password", "Changed their password"],
   ["POST", "/api/users", "Created a user account"],
@@ -56,6 +59,10 @@ const actionList: [string, string, string][] = [
   ["POST", "/api/announcements/files", "Uploaded an announcement file"],
   ["POST", "/api/email-log/:id/retry", "Retried an email"],
   ["POST", "/api/email-log/test", "Sent a test email"],
+  ["POST", "/api/mailbox/send", "Sent an email from principal@"],
+  ["PATCH", "/api/mailbox/messages/:uid", "Marked an email (principal@)"],
+  ["POST", "/api/mailbox/messages/:uid/trash", "Moved an email to Trash (principal@)"],
+  ["POST", "/api/mailbox/messages/:uid/inbox", "Moved an email to the Inbox (principal@)"],
   ["POST", "/api/classes", "Created a class"],
   ["PATCH", "/api/classes/:id", "Edited a class"],
   ["DELETE", "/api/classes/:id", "Deleted a class"],
@@ -92,6 +99,9 @@ const actionList: [string, string, string][] = [
   ["POST", "/api/fees/invoices/generate", "Billed students"],
   ["PATCH", "/api/fees/invoices/:id", "Edited an invoice"],
   ["DELETE", "/api/fees/invoices/:id", "Deleted an invoice"],
+  ["POST", "/api/users/:id/password-link", "Emailed a password link"],
+  ["POST", "/api/fees/reminders", "Sent fee reminders"],
+  ["POST", "/api/fees/invoices/:id/email", "Emailed an invoice to parents"],
   ["PATCH", "/api/fees/students/:id/bursary", "Changed a bursary"],
   ["POST", "/api/fees/payments", "Recorded a payment"],
   ["POST", "/api/fees/payments/:id/void", "Voided a payment"],
@@ -119,8 +129,9 @@ const actionList: [string, string, string][] = [
 const actionWords = new Map(actionList.map(([method, path, words]) => [`${method} ${path}`.trim(), words]));
 
 export function actionName(entry: AuditEntry) {
-  // Logins and scripts are stored by name; requests as "METHOD /api/...". Page names count as "*".
-  const action = entry.action.replace(/\/$/, "");
+  // Logins and scripts are stored by name; requests as "METHOD /api/...". Page names count as "*",
+  // and the mailbox's email numbers as ":uid".
+  const action = entry.action.replace(/\/$/, "").replace(/^(\w+ \/api\/mailbox\/messages\/)\d+/, "$1:uid");
   const known = actionWords.get(action) ?? actionWords.get(action.replace(/^(\w+ \/api\/site\/pages\/)[^/]+/, "$1*"));
   if (known) return known;
   return entry.action;

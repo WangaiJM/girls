@@ -2961,6 +2961,17 @@ a.dash-fees__figure:hover {
   font-weight: 700;
 }
 
+// Under the invoice's table, at the card's bottom right: when it was emailed + "Email invoice".
+.fee-invoice__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem 1.2rem;
+  margin-top: 1rem;
+  text-align: right;
+}
+
 // Fee item rows: name, amount, remove.
 .fee-items__row {
   display: grid;
@@ -3004,7 +3015,8 @@ a.dash-fees__figure:hover {
 }
 
 // Toolbar inputs normally stretch (flex: 1, at least 20rem); these keep their own size.
-.portal-toolbar .fee-year-input {
+.portal-toolbar .fee-year-input,
+.portal-toolbar .fee-date-label .fee-year-input {
   flex: none;
   width: 9rem;
   min-width: 0;
@@ -3747,4 +3759,171 @@ img.avatar-photo {
   word-break: break-word;
   background: var(--surface-muted);
   border-radius: 6px;
+}
+
+
+// ---------- Principal's Email (mailbox/) ----------
+.mailbox__folders {
+  flex-wrap: wrap;
+}
+
+.mailbox__unseen {
+  display: inline-block;
+  min-width: 2rem;
+  margin-left: 0.6rem;
+  padding: 0 0.6rem;
+  border-radius: 1rem;
+  background: var(--primary-color);
+  color: #fff;
+  font-size: 1.2rem;
+  line-height: 2rem;
+  text-align: center;
+}
+
+.mailbox__refresh {
+  margin-left: auto;
+}
+
+.mailbox__table {
+  td {
+    vertical-align: top;
+  }
+
+  .mailbox__who {
+    width: 26%;
+    overflow-wrap: anywhere;
+  }
+
+  .mailbox__when {
+    width: 1%;
+    white-space: nowrap;
+    color: var(--portal-grey);
+  }
+}
+
+.mailbox__row.is-unread td {
+  font-weight: 700;
+}
+
+.mailbox__row.is-selected td {
+  background: var(--surface-muted);
+}
+
+.mailbox__open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    color: var(--primary-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+}
+
+.mailbox__star {
+  color: #d99a00;
+}
+
+.mailbox__answered {
+  font-weight: 400;
+}
+
+// Shown under the subject only on phones, where the From column is hidden.
+.mailbox__who-small {
+  display: none;
+  color: var(--portal-grey);
+  font-size: 1.2rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.mailbox__pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6rem;
+  margin-top: 1.6rem;
+}
+
+.mail-reader__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.4rem;
+  margin: 1.6rem 0;
+}
+
+.mail-reader__delete {
+  color: #b00020;
+}
+
+.mail-reader__files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.6rem;
+  margin: 0 0 1.4rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--line-color);
+  border-radius: 8px;
+  list-style: none;
+
+  .link-button {
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+}
+
+.mail-reader__view {
+  margin: 0 0 0.8rem;
+  font-size: 1.3rem;
+}
+
+.mail-compose__form {
+  textarea {
+    min-height: 26rem;
+    font-family: inherit;
+  }
+}
+
+.mail-compose__files {
+  margin-bottom: 1.6rem;
+
+  ul {
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    margin-bottom: 0.4rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+.mail-compose__send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+@media (max-width: 600px) {
+  .mailbox__table .mailbox__who {
+    display: none;
+  }
+
+  .mailbox__who-small {
+    display: block;
+  }
 }

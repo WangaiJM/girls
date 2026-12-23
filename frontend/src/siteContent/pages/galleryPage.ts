@@ -9,7 +9,7 @@ const defaults = {
     "Photo albums of learning, sports, events and everyday life at Petal Girls Senior School in Naivasha, Kenya.",
 
   eyebrow: "Our community in pictures",
-  heading: "Life at Petal Girls School",
+  heading: "Life at Petal Girls Senior School",
   intro: "Explore moments from learning, school activities, and our community. Open an album to see its photos.",
 };
 

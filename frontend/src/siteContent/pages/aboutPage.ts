@@ -31,7 +31,7 @@ const defaults = {
   objectivesText:
     "To increase girls’ access to, retention in, and completion of high school, enabling them to enrol in colleges and universities. Their self-reliance can stimulate community economic development and help reduce poverty.",
   missionImage: assemblyImage,
-  missionImageAlt: "Students gathered at a Petal Girls School assembly",
+  missionImageAlt: "Students gathered at a Petal Girls Senior School assembly",
 
   bursaryHeading: "Our Bursary Scheme",
   bursaryText: [

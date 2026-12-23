@@ -64,7 +64,8 @@ const ReportCard = ({ studentId }: Props) => {
             <dt>Student</dt>
             <dd>{student.name} ({student.admissionNo})</dd>
             <dt>Class</dt>
-            <dd>{student.className ?? `Grade ${student.grade}`}</dd>
+            {/* The class she was in that year (from the server); her grade today only when there's no report. */}
+            <dd>{student.className ?? (report ? "Not recorded" : `Grade ${student.grade}`)}</dd>
             {student.pathway && (
               <>
                 <dt>Pathway</dt>

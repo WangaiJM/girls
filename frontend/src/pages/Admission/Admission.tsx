@@ -9,6 +9,7 @@ import { usePageContent } from "../../siteContent/usePageContent";
 const Admission = () => {
   const c = usePageContent(admissionPage);
   if (!c) return <PageLoading />;
+  const paymentRows = c.paymentRows.filter((row) => row.value);
 
   return (
     <div className="admission-page">
@@ -51,6 +52,21 @@ const Admission = () => {
                 </tbody>
               </table>
             </div>
+
+            {paymentRows.length > 0 && (
+              <aside className="admission-payment" aria-labelledby="admission-payment-title">
+                <h3 id="admission-payment-title">{c.paymentHeading}</h3>
+                <dl>
+                  {paymentRows.map(({ label, value }, i) => (
+                    <div key={i}>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <Paragraphs text={c.paymentNote} />
+              </aside>
+            )}
 
             <Paragraphs text={c.feesText} />
           </div>

@@ -91,6 +91,74 @@
   font-weight: 700;
 }
 
+// "How to pay fees": highlighted so parents find the paybill and account number easily.
+.admission-payment {
+  margin: 0 0 2.4rem;
+  padding: 1.8rem 2rem;
+  border: 1px solid var(--border-color);
+  border-left: 5px solid var(--primary-color);
+  border-radius: 0.8rem;
+  background: var(--surface-hover);
+
+  .admission-overview__copy & h3 {
+    margin: 0 0 1.2rem;
+    color: var(--primary-color);
+  }
+
+  // One white panel, a full-width row per detail: name on the left, value on the right.
+  dl {
+    margin-bottom: 1.2rem;
+    border-radius: 0.6rem;
+    background: var(--surface-color);
+    overflow: hidden;
+  }
+
+  dl div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.2rem 1.6rem;
+    padding: 1rem 1.4rem;
+  }
+
+  dl div + div {
+    border-top: 1px solid var(--line-color);
+  }
+
+  dt {
+    color: #666;
+    font-size: 1.2rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  dd {
+    color: var(--accent-color);
+    font-size: 1.6rem;
+    font-weight: 700;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  // On narrow screens the name sits above its value.
+  @media (max-width: 480px) {
+    dl div {
+      flex-direction: column;
+    }
+
+    dd {
+      text-align: left;
+    }
+  }
+
+  p {
+    margin: 0;
+    font-size: 1.4rem;
+    text-align: left;
+  }
+}
+
 .admission-downloads {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

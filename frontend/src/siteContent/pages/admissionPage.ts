@@ -15,6 +15,15 @@ const defaults = {
     { label: "Day", term1: "9,800", term2: "9,400", term3: "7,300", total: "26,500" },
     { label: "Boarding", term1: "19,700", term2: "19,420", term3: "16,480", total: "55,600" },
   ],
+  paymentHeading: "How to pay fees",
+  paymentRows: [
+    { label: "Bank", value: "Cooperative Bank of Kenya, Naivasha Branch" },
+    { label: "M-Pesa Paybill", value: "400200" },
+    { label: "Account number", value: "01192835350900" },
+    { label: "Account name", value: "PETAL GIRLS HIGH SCHOOL" },
+  ],
+  paymentNote:
+    "Pay through M-Pesa (Lipa na M-Pesa → Paybill) or at any Co-op Bank branch. Keep the M-Pesa message or bank slip as proof of payment.",
   feesText: [
     "New students pay a non-refundable application fee of Ksh 1,000 to cover administration costs. Other fees are payable no later than two weeks before the start of each term.",
     "For students whose parents or guardians are facing financial hardship, the school has a limited number of bursaries available. These are offered on a discretionary basis and can cover between 25% and, in exceptional cases, 75% of fees for day and boarding students. PGSS may also offer a personalised payment plan for fees not covered by a bursary.",
@@ -75,6 +84,18 @@ export const admissionPage: SitePage<typeof defaults> = {
             { key: "total", label: "Total", type: "text" },
           ],
         },
+        { key: "paymentHeading", label: "Payment box heading", type: "text", help: "The highlighted box under the table. Empty the rows to hide it." },
+        {
+          key: "paymentRows",
+          label: "Payment details",
+          type: "list",
+          itemLabel: "Detail",
+          itemFields: [
+            { key: "label", label: "Name (e.g. Paybill)", type: "text" },
+            { key: "value", label: "Value (e.g. 400200)", type: "text" },
+          ],
+        },
+        { key: "paymentNote", label: "Payment box note", type: "paragraphs" },
         { key: "feesText", label: "Text under the table", type: "paragraphs" },
         { key: "image", label: "Picture", type: "image" },
         { key: "imageAlt", label: "Picture description", type: "text" },

@@ -31,6 +31,7 @@ import {
   totalsByStudent,
 } from "./feeHelpers.js";
 import { PAYMENT_METHODS, Payment } from "./payment.model.js";
+import { lastReminder, planReminders, sendReminders } from "./feeReminders.js";
 
 const router = Router();
 router.use(requireAuth);
@@ -365,6 +366,27 @@ router.delete("/invoices/:id", requireFinance, async (req, res) => {
   const deleted = await Invoice.findByIdAndDelete(req.params.id).catch(() => null);
   if (!deleted) throw new ApiError(404, "Invoice not found.");
   res.json({ message: `Term ${deleted.term} ${deleted.year} invoice deleted.` });
+});
+
+// ---- Fee reminders ----
+
+const minBalanceSchema = z.coerce.number().int().min(1, "The smallest balance must be at least Ksh 1").max(10_000_000);
+
+// GET /api/fees/reminders/preview?minBalance=1000 — who would be reminded (changes nothing).
+router.get("/reminders/preview", requireFinance, async (req, res) => {
+  const minBalance = minBalanceSchema.parse(req.query.minBalance ?? 1);
+  const { rows } = await planReminders(minBalance);
+  res.json({ minBalance, rows, emails: rows.reduce((sum, row) => sum + row.parents, 0), ...(await lastReminder()) });
+});
+
+// POST /api/fees/reminders { minBalance } — email the parents (at most once every 7 days).
+router.post("/reminders", requireFinance, async (req, res) => {
+  const { minBalance } = z.object({ minBalance: minBalanceSchema }).parse(req.body);
+  const result = await sendReminders(minBalance, req.user!);
+  res.locals.auditLabel = `${result.emails} emails, balances of ${ksh(minBalance)} or more`;
+  res.json({
+    message: `Fee reminders are on their way to ${result.emails} parent${result.emails === 1 ? "" : "s"} of ${result.students} student${result.students === 1 ? "" : "s"} (see the Email Log).`,
+  });
 });
 
 // ---- Balances and statements ----

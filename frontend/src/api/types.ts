@@ -684,3 +684,12 @@ export type MailMessage = {
   flagged: boolean;
   attachments: { index: number; filename: string; contentType: string; size: number }[];
 };
+
+// Fee reminders (/api/fees/reminders/preview)
+export type ReminderPreview = {
+  minBalance: number;
+  rows: { studentId: string; admissionNo: string; name: string; className: string; balance: number; parents: number }[];
+  emails: number; // parent emails that would be sent
+  last: { at: string; by: string; students: number; emails: number; minBalance: number } | null;
+  canSendAt?: string; // set while reminders must wait (7 days after the last sending)
+};

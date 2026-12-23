@@ -3015,7 +3015,8 @@ a.dash-fees__figure:hover {
 }
 
 // Toolbar inputs normally stretch (flex: 1, at least 20rem); these keep their own size.
-.portal-toolbar .fee-year-input {
+.portal-toolbar .fee-year-input,
+.portal-toolbar .fee-date-label .fee-year-input {
   flex: none;
   width: 9rem;
   min-width: 0;

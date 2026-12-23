@@ -100,6 +100,7 @@ const actionList: [string, string, string][] = [
   ["PATCH", "/api/fees/invoices/:id", "Edited an invoice"],
   ["DELETE", "/api/fees/invoices/:id", "Deleted an invoice"],
   ["POST", "/api/users/:id/password-link", "Emailed a password link"],
+  ["POST", "/api/fees/reminders", "Sent fee reminders"],
   ["POST", "/api/fees/invoices/:id/email", "Emailed an invoice to parents"],
   ["PATCH", "/api/fees/students/:id/bursary", "Changed a bursary"],
   ["POST", "/api/fees/payments", "Recorded a payment"],

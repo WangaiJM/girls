@@ -183,6 +183,7 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 - An assessment with no mark is left out of the average instead of counting as zero.
 - Overall: the average of the subject results, with its level and the mean points.
 - Students see **My Results**; parents see **Results** and pick a daughter. Both see released assessments only. Staff open a report card from the student's record and also see unreleased marks, marked as such. Report cards print cleanly.
+- The header shows the class she was in **that year**, not her class today (added later). A student record keeps only her current class, so for a past year it comes from the year-end promotion log (her class before she moved up), else that year's attendance registers, else that year's fee bills (grade only). If none of them knows, the header says "Not recorded".
 - Last year's results stay visible after a student moves up a grade.
 
 ### ✅ Phase 5: Year-end promotion
@@ -402,7 +403,6 @@ These are known follow-ups, deliberately left simple for now:
 - **Calendar and to-do:** repeating events, exporting to Google Calendar (iCal), email reminders for tasks due (needs a scheduled job on the server), and turning an event into a to-do.
 - **Timetable:** Saturday lessons (only Monday to Friday today), printing a timetable, and a whole-school view to spot clashes.
 - **Attendance:** taking it per lesson instead of once a day; an email or SMS when an absence is corrected; SMS to parents instead of only email.
-- **Promotion:** report cards for a past year show the student's current class in the header; they could use the class she was in that year (it is in the promotion log).
 - **Website pages:** more than one undo step (a version history); a preview before publishing; new page sections or whole new pages (today each page's layout is fixed and only its content changes).
 - **Fees:** card payments through Paystack (planned in steps, see **Card payments** above); M-Pesa extras (a Till / Buy Goods number, Safaricom's transaction status check for disputed payments, refunds); printable receipts and statements; fee reminders to parents with a balance; payment plans; exporting balances to a spreadsheet.
 - **Roles and permissions:** four roles plus a super admin today. Later: finer access for staff by position (e.g. Teacher, Bursar, Principal) and per-feature permissions.

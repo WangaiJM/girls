@@ -227,6 +227,7 @@ export type ReportSubject = {
 };
 
 export type ReportCardData = {
+  // className: her class in the report's year (e.g. "Grade 10 Rose (2026)"), not necessarily today's.
   student: { id: string; admissionNo: string; name: string; grade: number; className?: string; pathway?: string; photo?: string };
   terms: { year: number; term: number }[];
   report: {

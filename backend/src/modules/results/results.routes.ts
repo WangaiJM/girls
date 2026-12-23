@@ -15,7 +15,7 @@ import { TeachingAssignment } from "../subjects/teachingAssignment.model.js";
 import { ASSESSMENT_TYPES, Assessment } from "./assessment.model.js";
 import { DEFAULT_BANDS, GradingScale, getBands } from "./gradingScale.model.js";
 import { Mark } from "./mark.model.js";
-import { buildReport, termsWithAssessments } from "./report.js";
+import { buildReport, classInYear, termsWithAssessments } from "./report.js";
 
 const router = Router();
 router.use(requireAuth);
@@ -281,13 +281,15 @@ router.get("/report/:studentId", async (req, res) => {
   const year = Number(req.query.year) || terms[0]?.year;
   const term = Number(req.query.term) || terms[0]?.term;
 
+  // The class she was in that term's year, not necessarily her class today.
   const schoolClass = student.schoolClass as unknown as { grade: number; stream: string; year: number } | null;
+  const reportClass = year ? await classInYear({ _id: student._id, grade: student.grade, schoolClass }, year) : undefined;
   const studentInfo = {
     id: String(student._id),
     admissionNo: student.admissionNo,
     name: [student.firstName, student.middleName, student.lastName].filter(Boolean).join(" "),
     grade: student.grade,
-    className: schoolClass ? `${className(schoolClass)} (${schoolClass.year})` : undefined,
+    className: year ? reportClass : schoolClass ? `${className(schoolClass)} (${schoolClass.year})` : undefined,
     pathway: student.pathway ?? undefined,
     photo: student.photo ? String(student.photo) : undefined,
   };

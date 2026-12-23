@@ -4,6 +4,10 @@
 // result = weighted average of the percentages. An assessment she has no mark for is left
 // out of the average (its weight is not counted), so a missed CAT doesn't count as zero.
 import type { Types } from "mongoose";
+import { Attendance } from "../attendance/attendance.model.js";
+import { className } from "../classes/schoolClass.model.js";
+import { Invoice } from "../fees/invoice.model.js";
+import { PromotionRun, type PromotionEntry } from "../promotion/promotionRun.model.js";
 import { Subject, takesSubject } from "../subjects/subject.model.js";
 import { Assessment } from "./assessment.model.js";
 import { bandFor, getBands } from "./gradingScale.model.js";
@@ -103,4 +107,44 @@ export async function buildReport(student: ReportStudent, year: number, term: nu
     },
     bands,
   };
+}
+
+// ---------- Her class in a given year (for the report card's header) ----------
+
+type ClassLike = { grade: number; stream: string; year: number };
+
+// The class she was in during `year`, as "Grade 10 Rose (2026)", or "Grade 10 (2026)" when only
+// the grade is known. A student record keeps only her current class, so for a past year this
+// looks, in turn, at: her current class (if it is that year's), the year-end promotion that
+// moved her on from that year (it logs her class before the move), that year's attendance
+// registers, and that year's fee bills (grade only). Undefined if none of them knows.
+export async function classInYear(
+  student: { _id: Types.ObjectId; grade: number; schoolClass?: ClassLike | null },
+  year: number,
+) {
+  const current = student.schoolClass;
+  if (current && current.year === year) return `${className(current)} (${year})`;
+
+  // The latest promotion out of that year that wasn't undone, with her in it.
+  const run = await PromotionRun.findOne({ fromYear: year, undoneAt: null, "entries.student": student._id })
+    .sort({ createdAt: -1 })
+    .lean();
+  const entry = (run?.entries as PromotionEntry[] | undefined)?.find((e) => String(e.student) === String(student._id));
+  if (entry?.fromClassName) return `${entry.fromClassName} (${year})`;
+
+  // Her last register that year (a class she moved into mid-year wins).
+  const register = await Attendance.findOne({ student: student._id, date: { $gte: `${year}-01-01`, $lte: `${year}-12-31` } })
+    .sort({ date: -1 })
+    .populate("schoolClass", "grade stream year")
+    .lean();
+  const registerClass = register?.schoolClass as unknown as ClassLike | null | undefined;
+  if (registerClass) return `${className(registerClass)} (${year})`;
+
+  if (entry) return `Grade ${entry.fromGrade} (${year})`;
+  const invoice = await Invoice.findOne({ student: student._id, year }).sort({ term: -1 }).lean();
+  if (invoice) return `Grade ${invoice.grade} (${year})`;
+
+  // No class at all yet (e.g. a new student): her current grade, if the report is for this year.
+  if (!current && year === new Date().getFullYear()) return `Grade ${student.grade} (${year})`;
+  return undefined;
 }

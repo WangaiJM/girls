@@ -132,11 +132,7 @@ const Contacts = () => {
     setSubmissionStatus("");
     try {
       // Messages go to the school's backend; admins read them in the portal (Website Messages).
-      const honeypot = new FormData(event.currentTarget).get("_gotcha");
-      await api("/contact", {
-        method: "POST",
-        body: { ...values, _gotcha: honeypot ?? "" },
-      });
+      await api("/contact", { method: "POST", body: values });
 
       setValues(initialValues);
       setErrors({});
@@ -197,14 +193,6 @@ const Contacts = () => {
             <h3 id="contact-form-title">{c.formHeading}</h3>
             <p className="contact-form__note">{c.formNote}</p>
             <form onSubmit={handleSubmit} noValidate>
-              <input
-                className="contact-form__honeypot"
-                type="text"
-                name="_gotcha"
-                tabIndex={-1}
-                autoComplete="off"
-                aria-hidden="true"
-              />
               <div className="contact-form__fields">
                 <div className="contact-form__group">
                   <label htmlFor="contact-firstname">First name</label>

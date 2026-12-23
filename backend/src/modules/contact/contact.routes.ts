@@ -25,17 +25,13 @@ const contactSchema = z.object({
   email: z.email("Enter a valid email address.").max(254),
   subject: z.string().trim().min(3, "Subject must be at least 3 characters.").max(120),
   message: z.string().trim().min(10, "Message must be at least 10 characters.").max(5000),
-  // Hidden "honeypot" field. People never see it; spam bots fill it in.
-  _gotcha: z.string().optional(),
 });
+// There is no hidden spam-trap field: browser autofill filled it for real visitors, whose
+// messages were then held back. The hourly limit above is the protection against floods.
 
 // POST /api/contact (public)
 router.post("/", contactLimiter, async (req, res) => {
   const data = contactSchema.parse(req.body);
-
-  // The hidden spam-trap field was filled in: most likely a bot, but browser autofill
-  // can do this too. Keep the message (marked as possible spam) but send no emails.
-  const isSpam = Boolean(data._gotcha);
 
   const saved = await ContactMessage.create({
     firstName: data.firstname,
@@ -44,14 +40,7 @@ router.post("/", contactLimiter, async (req, res) => {
     email: data.email,
     subject: data.subject,
     message: data.message,
-    isSpam,
   });
-
-  if (isSpam) {
-    console.warn(`Contact form: spam trap filled, message from ${saved.email} saved as possible spam.`);
-    res.status(201).json({ message: "Thank you. Your message has been sent." });
-    return;
-  }
 
   const fullName = `${saved.firstName} ${saved.lastName}`;
 
@@ -102,7 +91,7 @@ router.post("/", contactLimiter, async (req, res) => {
 router.get("/", requireAuth, requireRole("admin"), async (req, res) => {
   const filter = req.query.unread === "true" ? { isRead: false } : {};
   const messages = await ContactMessage.find(filter).sort({ createdAt: -1 }).limit(200);
-  const unreadCount = await ContactMessage.countDocuments({ isRead: false, isSpam: { $ne: true } });
+  const unreadCount = await ContactMessage.countDocuments({ isRead: false });
   res.json({ messages, unreadCount });
 });
 

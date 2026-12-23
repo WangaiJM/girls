@@ -123,7 +123,7 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 
 **Contact form**
 - `POST /api/contact` saves each message, emails the office (`SCHOOL_OFFICE_EMAIL`, "Reply" goes to the sender) and sends the visitor an automatic confirmation.
-- Same validation as the website form, a hidden spam trap, and at most 5 messages per hour per visitor.
+- Same validation as the website form, and at most 5 messages per hour per visitor. (A hidden spam-trap field was removed in December 2026: browser autofill filled it for real visitors, whose messages were then held back without emails.)
 - Admins read messages under **Website Messages**: opening one marks it read, with reply-by-email, mark unread and delete. Whoever can open Principal's Email gets **Reply from principal@** instead: it opens a reply there with the address, "Re:" subject and the visitor's message quoted, and once sent the message shows **Replied** with the date. Other admins' button opens their own mail program.
 - Formspree has been removed: the website's contact form always uses the school's backend.
 

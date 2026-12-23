@@ -423,7 +423,7 @@ _The principal's own mailbox (principal@), inside the portal under Communication
   - **Admin accounts:** only the super admin can create an admin, make someone an admin, or edit, deactivate, reset the password of or delete another admin. Every admin can still edit their own name, email and phone. Nobody can change the super admin's account from the portal.
   - **Email Log** (test email, retries) is for the super admin only.
   - **Risky actions:** undoing a year-end promotion and restoring a website page to its original text. "Undo last save" on a page stays open to all admins.
-- **Audit Log** (super admin only, under User Management): every change made in the portal (who, when, what, and what was sent), plus every login and failed login with its address. Passwords are never recorded; long content (e.g. a full mark sheet) is cut down to its field names. Personal to-do lists aren't recorded. Rows can't be edited or deleted. Filter by dates, area and name.
+- **Audit Log** (super admin only, under User Management): every change made in the portal (who, when, what, and what was sent), plus every login and failed login with its address. Passwords are never recorded; long content (e.g. a full mark sheet) is cut down to its field names. Personal to-do lists aren't recorded. Rows can't be edited or deleted. Filter by dates, area and name. **Download CSV** saves every row matching the filters shown (not just the 50 on screen; at most the newest 5,000, so choose dates for older ones), with the same plain wording, Kenyan times, the item, area, address and details, ready for Excel.
 
 ### ⏳ Card payments (Paystack): fees and donations
 _Planned, not built yet. Some parents pay fees by card, and donors (many abroad) want to give by card._

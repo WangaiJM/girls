@@ -9,11 +9,11 @@ const defaults = {
   eyebrow: "Join our school community",
   heading: "Welcome to Petal Girls Senior School",
   feesHeading: "Term Dates & Fees",
-  feesCaption: "2026 term dates and tuition fees (Ksh)",
+  feesCaption: "2027 term dates and tuition fees (Ksh)",
   feeRows: [
-    { label: "Dates", term1: "05 Jan - 02 Apr", term2: "27 Apr - 31 Jul", term3: "24 Aug - 20 Nov", total: "" },
+    { label: "Dates", term1: "04 Jan - 09 Apr", term2: "03 May - 30 Jul", term3: "30 Aug - 05 Nov", total: "" },
     { label: "Day", term1: "9,800", term2: "9,400", term3: "7,300", total: "26,500" },
-    { label: "Boarding", term1: "19,700", term2: "18,420", term3: "14,480", total: "52,600" },
+    { label: "Boarding", term1: "19,700", term2: "19,420", term3: "16,480", total: "55,600" },
   ],
   feesText: [
     "New students pay a non-refundable application fee of Ksh 1,000 to cover administration costs. Other fees are payable no later than two weeks before the start of each term.",
@@ -24,9 +24,9 @@ const defaults = {
 
   downloads: [
     {
-      description: "Download Admission Form for the 2026 academic year:",
-      label: "Admission Form For 2026",
-      file: "/documents/admission/Petal%202026%20Admission%20Form.pdf",
+      description: "Download Admission Form for the 2027 academic year:",
+      label: "Admission Form For 2027",
+      file: "/documents/admission/Admission%20form%202027.pdf",
     },
     {
       description: "Download the Bursary Application Form:",
@@ -36,7 +36,7 @@ const defaults = {
     {
       description: "Download PGSS Code of Conduct:",
       label: "PGSS Code of Conduct",
-      file: "/documents/admission/PGS%20Code%20of%20Conduct.pdf",
+      file: "/documents/admission/PGSS%20Code%20of%20Conduct.pdf",
     },
   ],
 };

@@ -186,6 +186,12 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 - The header shows the class she was in **that year**, not her class today (added later). A student record keeps only her current class, so for a past year it comes from the year-end promotion log (her class before she moved up), else that year's attendance registers, else that year's fee bills (grade only). If none of them knows, the header says "Not recorded".
 - Last year's results stay visible after a student moves up a grade.
 
+**Report remarks** (`/api/results/remarks`; added later)
+- Academics → **Report Remarks**: pick a class and a term. Each student shows her term mean, level and position, with a box for the **class teacher's remark** and one for the **principal's remark**. A whole class is saved at once; an empty box clears a remark.
+- The class's class teacher writes the class teacher's remarks; admins and staff whose position is Principal write the principal's. Admins can write both. A class teacher sees only her own classes; under each saved remark is who wrote it and when.
+- Both remarks show under the table on the report card and print with it. Students and parents see them once at least one of that term's assessments is released.
+- Remarks are kept per student and term (at most 500 characters each). Deleting a student deletes her remarks.
+
 **Class Marks Report** (`/api/results/broadsheet`, admins and staff; added later)
 - Pick a class, then a whole term or one assessment. Every student is a row and every subject a column, showing each subject's % and level. A term shows the weighted term %, the same figures as each student's report card.
 - Each student gets the number of subjects with a result, her total, mean %, level, mean points and **position**. Positions go by mean %, not total, so students taking different electives compare fairly. Equal means share a position (1, 2, 2, 4).
@@ -413,7 +419,7 @@ These are known follow-ups, deliberately left simple for now:
 - **Gallery:** moving a photo to another album, dragging photos to reorder them, and showing an album's photos on other pages.
 - **Announcements:** pictures inside the text (today they show below it), and formatting in the HTML email (today the email gets plain text).
 - **Student import:** if the school's own spreadsheet uses different column names, add a column-matching step; optionally allow updating existing students from a file. Excel (.xlsx) upload if CSV proves awkward.
-- **Results and reports:** subject analysis (e.g. how each subject did across classes and terms); the letterhead editable by admins (today a fixed image); class teacher and principal remarks; PDF report cards, emailed to parents; uploading marks from a spreadsheet; later, one Reports page listing every report a user can open.
+- **Results and reports:** subject analysis (e.g. how each subject did across classes and terms); the letterhead editable by admins (today a fixed image); remark suggestions by level and signature lines; PDF report cards, emailed to parents; uploading marks from a spreadsheet; later, one Reports page listing every report a user can open.
 - **Calendar and to-do:** repeating events, exporting to Google Calendar (iCal), email reminders for tasks due (needs a scheduled job on the server), and turning an event into a to-do.
 - **Timetable:** Saturday lessons (only Monday to Friday today), and a whole-school view to spot clashes.
 - **Attendance:** taking it per lesson instead of once a day; an email or SMS when an absence is corrected; SMS to parents instead of only email.

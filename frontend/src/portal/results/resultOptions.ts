@@ -1,5 +1,6 @@
 // Shared bits for the results pages.
 import type { AssessmentType, Band, Broadsheet } from "../../api/types";
+import type { User } from "../../auth/authContext";
 
 export const typeNames: Record<AssessmentType, string> = { cat: "CAT", exam: "Exam", other: "Other" };
 
@@ -43,3 +44,12 @@ export function downloadFile(name: string, text: string, type: string) {
   link.click();
   URL.revokeObjectURL(link.href);
 }
+
+// Who may write the principal's remark: admins and staff whose position is Principal.
+// Keep in step with isPrincipal() in the backend's middleware/auth.ts.
+export function canWritePrincipalRemark(user: User | null) {
+  if (!user) return false;
+  return user.role === "admin" || (user.role === "staff" && (user.position ?? "").trim().toLowerCase() === "principal");
+}
+
+export const REMARK_MAX = 500; // as the backend's reportRemark.model.ts

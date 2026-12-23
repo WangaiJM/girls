@@ -72,6 +72,13 @@ export function requireFinance(req: Request, _res: Response, next: NextFunction)
   next();
 }
 
+// Who may write the principal's remark on report cards: admins (the principal's own account
+// may be an admin) and staff whose position is Principal.
+export function isPrincipal(user: UserDoc) {
+  if (user.role === "admin") return true;
+  return user.role === "staff" && (user.position ?? "").trim().toLowerCase() === "principal";
+}
+
 // The super admin is an admin with isSuperAdmin set (see user.model.ts).
 export function isSuperAdmin(user: UserDoc | undefined) {
   return Boolean(user && user.role === "admin" && user.isSuperAdmin);

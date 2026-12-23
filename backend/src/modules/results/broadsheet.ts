@@ -26,7 +26,7 @@ function positions(means: (number | null)[]) {
 
 // Who was in the class: students in it today, plus those a year-end promotion moved out of it
 // (so a past year's class still has its students).
-async function classMembers(schoolClass: ClassRecord) {
+export async function classMembers(schoolClass: ClassRecord) {
   const runs = await PromotionRun.find({ undoneAt: null, "entries.fromClass": schoolClass._id }).select("entries").lean();
   const promotedIds = runs.flatMap((run) =>
     (run.entries as PromotionEntry[]).filter((e) => String(e.fromClass) === String(schoolClass._id)).map((e) => e.student),

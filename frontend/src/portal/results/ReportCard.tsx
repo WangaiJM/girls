@@ -139,6 +139,23 @@ const ReportCard = ({ studentId }: Props) => {
             </table>
           </div>
 
+          {(report.remarks.classTeacher || report.remarks.principal) && (
+            <dl className="report-remarks">
+              {report.remarks.classTeacher && (
+                <>
+                  <dt>Class teacher's remark</dt>
+                  <dd>{report.remarks.classTeacher}</dd>
+                </>
+              )}
+              {report.remarks.principal && (
+                <>
+                  <dt>Principal's remark</dt>
+                  <dd>{report.remarks.principal}</dd>
+                </>
+              )}
+            </dl>
+          )}
+
           <p className="portal-muted report-key">
             Term % is the weighted average of the term's assessments; a missed assessment is left out rather than
             counted as zero. Levels:{" "}

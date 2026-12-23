@@ -75,6 +75,7 @@ const menuSections: MenuSection[] = [
     links: [
       { to: "/portal/marks", label: "Enter Marks", roles: ["admin", "staff"] },
       { to: "/portal/marks-report", label: "Class Marks Report", roles: ["admin", "staff"] },
+      { to: "/portal/report-remarks", label: "Report Remarks", roles: ["admin", "staff"] },
       { to: "/portal/assessments", label: "Assessments", roles: ["admin", "staff"] },
       { to: "/portal/subjects", label: "Subjects", roles: ["admin", "staff"] },
       { to: "/portal/subject-teachers", label: "Subject Teachers", roles: ["admin", "staff"] },

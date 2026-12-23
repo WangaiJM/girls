@@ -1160,6 +1160,51 @@
   font-style: italic;
 }
 
+// The class teacher's and principal's remarks under the report card's table.
+.report-remarks {
+  margin: 1.6rem 0;
+
+  dt {
+    font-weight: 700;
+    margin-top: 1rem;
+  }
+
+  dd {
+    margin: 0.3rem 0 0;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border-color);
+    white-space: pre-line;
+  }
+}
+
+// ---------- Report remarks page ----------
+.remark-sheet {
+  td {
+    vertical-align: top;
+  }
+
+  textarea {
+    width: 100%;
+    min-width: 22rem;
+    font: inherit;
+    padding: 0.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    resize: vertical;
+  }
+}
+
+.remark-sheet__result {
+  white-space: nowrap;
+}
+
+// Who wrote a remark and when; also the admission number under a name.
+.remark-by {
+  display: block;
+  font-size: 0.85em;
+  color: #666;
+}
+
 // ---------- Class marks report (broadsheet) ----------
 .broadsheet {
   th,

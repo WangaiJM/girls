@@ -5,7 +5,7 @@
 //   - Students and parents see report cards built from released assessments only.
 import { Router } from "express";
 import { z } from "zod";
-import { requireAuth, requireRole } from "../../middleware/auth.js";
+import { isPrincipal, requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import type { UserDoc } from "../users/user.model.js";
 import { SchoolClass, className } from "../classes/schoolClass.model.js";
@@ -15,8 +15,9 @@ import { TeachingAssignment } from "../subjects/teachingAssignment.model.js";
 import { ASSESSMENT_TYPES, Assessment } from "./assessment.model.js";
 import { DEFAULT_BANDS, GradingScale, getBands } from "./gradingScale.model.js";
 import { Mark } from "./mark.model.js";
-import { buildBroadsheet } from "./broadsheet.js";
+import { buildBroadsheet, classMembers } from "./broadsheet.js";
 import { buildReport, classInYear, termsWithAssessments } from "./report.js";
+import { REMARK_KINDS, REMARK_MAX, ReportRemark, type RemarkKind } from "./reportRemark.model.js";
 
 const router = Router();
 router.use(requireAuth);
@@ -288,6 +289,121 @@ router.get("/broadsheet", requireRole("admin", "staff"), async (req, res) => {
   res.json(await buildBroadsheet(schoolClass, { assessmentId: query.assessmentId, term: query.assessmentId ? undefined : query.term }));
 });
 
+// ---------- Report-card remarks ----------
+
+// The class teacher writes her class's remarks; the principal (or an admin) writes the
+// principal's remark for any class. Admins can write both.
+function remarkRights(user: UserDoc, schoolClass: { classTeacher?: unknown }) {
+  const isClassTeacher = Boolean(schoolClass.classTeacher) && String(schoolClass.classTeacher) === String(user._id);
+  return { classTeacher: user.role === "admin" || isClassTeacher, principal: isPrincipal(user) };
+}
+
+async function findClassOr404(id: unknown) {
+  const schoolClass = await SchoolClass.findById(id).lean().catch(() => null);
+  if (!schoolClass) throw new ApiError(404, "Class not found.");
+  return schoolClass;
+}
+
+type RemarkRecord = { text: string; by?: { firstName?: string; lastName?: string } | null; at?: Date | null };
+const remarkView = (r?: RemarkRecord | null) =>
+  r?.text ? { text: r.text, by: r.by ? [r.by.firstName, r.by.lastName].filter(Boolean).join(" ") : undefined, at: r.at ?? undefined } : undefined;
+
+const remarkQuerySchema = z.object({
+  classId: z.string().min(1, "Pick a class"),
+  term: z.coerce.number().int().min(1, "Term must be 1, 2 or 3").max(3, "Term must be 1, 2 or 3"),
+});
+
+// GET /api/results/remarks?classId=...&term=2 — the class's students with their term results
+// (mean, level, position from the marks report) and both remarks.
+router.get("/remarks", requireRole("admin", "staff"), async (req, res) => {
+  const query = remarkQuerySchema.parse(req.query);
+  const schoolClass = await findClassOr404(query.classId);
+  const can = remarkRights(req.user!, schoolClass);
+  if (!can.classTeacher && !can.principal) {
+    throw new ApiError(403, "Only this class's class teacher, the principal and admins can write its remarks.");
+  }
+
+  const sheet = await buildBroadsheet(schoolClass, { term: query.term });
+  const remarks = await ReportRemark.find({ student: { $in: sheet.rows.map((r) => r.id) }, year: schoolClass.year, term: query.term })
+    .populate("classTeacher.by principal.by", "firstName lastName")
+    .lean();
+  const byStudent = new Map(remarks.map((r) => [String(r.student), r]));
+
+  res.json({
+    className: sheet.className,
+    year: schoolClass.year,
+    term: query.term,
+    canClassTeacher: can.classTeacher,
+    canPrincipal: can.principal,
+    hasResults: sheet.summary.ranked > 0,
+    students: sheet.rows.map((row) => {
+      const saved = byStudent.get(row.id);
+      return {
+        id: row.id,
+        admissionNo: row.admissionNo,
+        name: row.name,
+        mean: row.mean,
+        level: row.level,
+        position: row.position,
+        ranked: sheet.summary.ranked,
+        classTeacher: remarkView(saved?.classTeacher as RemarkRecord | undefined),
+        principal: remarkView(saved?.principal as RemarkRecord | undefined),
+      };
+    }),
+  });
+});
+
+const saveRemarksSchema = remarkQuerySchema.extend({
+  kind: z.enum(REMARK_KINDS),
+  remarks: z.array(
+    z.object({
+      studentId: z.string(),
+      text: z.string().trim().max(REMARK_MAX, `A remark can be at most ${REMARK_MAX} characters`), // empty clears it
+    }),
+  ),
+});
+
+// PUT /api/results/remarks — save one column (class teacher's or principal's) for the class.
+router.put("/remarks", requireRole("admin", "staff"), async (req, res) => {
+  const data = saveRemarksSchema.parse(req.body);
+  const schoolClass = await findClassOr404(data.classId);
+  const kind: RemarkKind = data.kind;
+  if (!remarkRights(req.user!, schoolClass)[kind]) {
+    throw new ApiError(403, kind === "principal"
+      ? "Only the principal and admins can write the principal's remarks."
+      : "Only this class's class teacher and admins can write the class teacher's remarks.");
+  }
+
+  const members = new Set((await classMembers(schoolClass)).map((s) => String(s._id)));
+  if (data.remarks.some((r) => !members.has(r.studentId))) {
+    throw new ApiError(400, "One of the students is not in this class.");
+  }
+
+  let saved = 0;
+  let cleared = 0;
+  for (const r of data.remarks) {
+    const key = { student: r.studentId, year: schoolClass.year, term: data.term };
+    const existing = await ReportRemark.findOne(key);
+    const current = existing?.[kind]?.text ?? "";
+    if (r.text === current) continue; // unchanged: keep who wrote it and when
+
+    if (r.text) {
+      await ReportRemark.updateOne(key, { [kind]: { text: r.text, by: req.user!._id, at: new Date() } }, { upsert: true });
+      saved++;
+    } else if (existing) {
+      existing.set(kind, undefined);
+      if (!existing.classTeacher && !existing.principal) await existing.deleteOne();
+      else await existing.save();
+      cleared++;
+    }
+  }
+
+  res.locals.auditLabel = `${className(schoolClass)} (${schoolClass.year}) Term ${data.term}`;
+  const plural = (n: number) => `${n} remark${n === 1 ? "" : "s"}`;
+  const message = [saved && `Saved ${plural(saved)}`, cleared && `${saved ? "cleared" : "Cleared"} ${plural(cleared)}`].filter(Boolean).join(", ");
+  res.json({ message: message ? `${message}.` : "No changes to save." });
+});
+
 // ---------- Report cards ----------
 
 // GET /api/results/report/:studentId?year=2027&term=1 — leave out year/term for the latest term.
@@ -327,7 +443,12 @@ router.get("/report/:studentId", async (req, res) => {
   }
 
   const report = await buildReport(reportStudent, year, term, releasedOnly);
-  res.json({ student: studentInfo, terms, report });
+
+  // Remarks show with the term's results: students and parents see them only once at least
+  // one of that term's assessments is released.
+  const saved = isStaff || report.assessments.length > 0 ? await ReportRemark.findOne({ student: student._id, year, term }).lean() : null;
+  const remarks = { classTeacher: saved?.classTeacher?.text || undefined, principal: saved?.principal?.text || undefined };
+  res.json({ student: studentInfo, terms, report: { ...report, remarks } });
 });
 
 export default router;

@@ -295,6 +295,7 @@ _Built after Phase 9 and the UI pass. M-Pesa was added next (8b) and runs in tes
 - A student with fee records can't be deleted (set her status to Left instead).
 
 **M-Pesa** (`/api/mpesa`, Safaricom Daraja)
+- **For the super admin only for now** (since 24 December 2026): until M-Pesa works with the school's own paybill, parents, students and the bursar don't see the Pay with M-Pesa box, the bursar's prompt or the M-Pesa page, and the server refuses their M-Pesa requests. The setting `MPESA_OPEN_TO_ALL=true` opens it to everyone. Recording an M-Pesa payment by hand with its code stays open to the bursar.
 - **Pay with M-Pesa:** on My Fees, a parent (or the student) enters a phone number and an amount (her balance by default). The M-Pesa PIN prompt (STK Push) appears on that phone, the page waits for the answer, and once paid the payment is recorded with a receipt number and the statement updates.
 - **The bursar can send a prompt** from a student's fee page, e.g. to a parent who is on the phone or at the office. Her parents' numbers are suggested.
 - **Paybill:** a payment made from the M-Pesa menu to the school's paybill, with the admission number as the account number, is recorded for that student automatically (capitals and spaces in the account number don't matter).

@@ -12,6 +12,7 @@ export type User = {
   role: Role;
   isSuperAdmin?: boolean; // the school's developer: manages admin accounts and system settings
   canUseMailbox?: boolean; // may open the Principal's Email page (principal@ login or super admin)
+  canUseMpesa?: boolean; // M-Pesa prompts and the M-Pesa page (super admin only until M-Pesa is live)
   position?: string;
   isActive: boolean;
   mustChangePassword: boolean;

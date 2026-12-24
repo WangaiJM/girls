@@ -1,5 +1,6 @@
 import { Schema, model, type InferSchemaType, type HydratedDocument } from "mongoose";
 import { canUseMailbox } from "../mailbox/mailboxAccess.js";
+import { canUseMpesa } from "../mpesa/mpesaAccess.js";
 
 export const ROLES = ["admin", "staff", "student", "parent"] as const;
 export type Role = (typeof ROLES)[number];
@@ -59,6 +60,7 @@ export function publicUser(user: UserDoc) {
     role: user.role,
     isSuperAdmin: user.isSuperAdmin || undefined,
     canUseMailbox: canUseMailbox(user) || undefined, // the Principal's Email page
+    canUseMpesa: canUseMpesa(user) || undefined, // M-Pesa prompts and the M-Pesa page
     position: user.position,
     isActive: user.isActive,
     mustChangePassword: user.mustChangePassword,

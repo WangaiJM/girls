@@ -86,10 +86,13 @@ const MyFees = () => {
           {statement && statement.student.id === studentId && (
             <StudentStatement statement={statement} showName={isParent} />
           )}
-          <p className="portal-muted no-print">
-            Questions about fees? Please contact the school bursar. M-Pesa payments show here straight away; other
-            payments can take a day or two after the school receives them.
-          </p>
+          {/* Talks about M-Pesa payments, so it shows only while M-Pesa is open to this user. */}
+          {user?.canUseMpesa && (
+            <p className="portal-muted no-print">
+              Questions about fees? Please contact the school bursar. M-Pesa payments show here straight away; other
+              payments can take a day or two after the school receives them.
+            </p>
+          )}
         </>
       )}
     </div>

@@ -6,6 +6,7 @@ import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { env, mpesaMode } from "../../config/env.js";
 import { isFinanceUser, requireAuth, requireFinance } from "../../middleware/auth.js";
+import { canUseMpesa } from "./mpesaAccess.js";
 import { ApiError } from "../../utils/ApiError.js";
 import {
   type NamedStudent,
@@ -25,6 +26,16 @@ import { MpesaPrompt, MpesaTransaction, PAYBILL_STATUSES, PROMPT_STATUSES } from
 
 const router = Router();
 router.use(requireAuth);
+
+// While M-Pesa is for the super admin only (see mpesaAccess.ts), everyone else is told it is off.
+router.use((req, res, next) => {
+  if (canUseMpesa(req.user)) return next();
+  if (req.method === "GET" && req.path === "/status") {
+    res.json({ mode: "off" });
+    return;
+  }
+  throw new ApiError(404, "M-Pesa payments aren't switched on yet.");
+});
 
 // M-Pesa's limit for one payment.
 const MAX_AMOUNT = 250_000;

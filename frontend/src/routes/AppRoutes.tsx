@@ -423,7 +423,7 @@ const AppRoutes = () => (
       <Route
         path="fees/mpesa"
         element={
-          <ProtectedRoute finance>
+          <ProtectedRoute finance mpesa>
             <MpesaPayments />
           </ProtectedRoute>
         }

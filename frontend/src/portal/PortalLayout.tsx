@@ -34,7 +34,8 @@ import Avatar from "./profile/Avatar";
 // finance: shown to admins and to staff whose position is Bursar or Principal (see feeOptions.ts).
 // superAdmin: shown only to the super admin.
 // mailbox: shown to whoever may open the principal@ mailbox (user.canUseMailbox).
-type MenuLink = { to: string; label: string; roles: Role[]; finance?: boolean; superAdmin?: boolean; mailbox?: boolean };
+// mpesa: finance users who may use M-Pesa (user.canUseMpesa: the super admin only until it is live).
+type MenuLink = { to: string; label: string; roles: Role[]; finance?: boolean; superAdmin?: boolean; mailbox?: boolean; mpesa?: boolean };
 type MenuSection = { title: string; icon: ComponentType<SVGProps<SVGSVGElement>>; links: MenuLink[] };
 
 const everyone: Role[] = ["admin", "staff", "student", "parent"];
@@ -108,7 +109,7 @@ const menuSections: MenuSection[] = [
     links: [
       { to: "/portal/fees", label: "Fee Balances", roles: [], finance: true },
       { to: "/portal/fees/payments", label: "Payments Received", roles: [], finance: true },
-      { to: "/portal/fees/mpesa", label: "M-Pesa", roles: [], finance: true },
+      { to: "/portal/fees/mpesa", label: "M-Pesa", roles: [], finance: true, mpesa: true },
       { to: "/portal/fees/billing", label: "Bill Students", roles: [], finance: true },
       { to: "/portal/fees/reminders", label: "Fee Reminders", roles: [], finance: true },
       { to: "/portal/fees/structures", label: "Fee Structures", roles: [], finance: true },
@@ -189,11 +190,13 @@ const PortalLayout = () => {
       links: section.links.filter((link) =>
         link.mailbox
           ? Boolean(user.canUseMailbox)
-          : link.superAdmin
-            ? Boolean(user.isSuperAdmin)
-            : link.finance
-              ? canManageFees(user)
-              : link.roles.includes(user.role),
+          : link.mpesa
+            ? Boolean(user.canUseMpesa) && canManageFees(user)
+            : link.superAdmin
+              ? Boolean(user.isSuperAdmin)
+              : link.finance
+                ? canManageFees(user)
+                : link.roles.includes(user.role),
       ),
     }))
     .filter((section) => section.links.length > 0);

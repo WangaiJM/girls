@@ -47,6 +47,9 @@ const envSchema = z.object({
   //   sandbox    Daraja's test system, with the keys from developer.safaricom.co.ke
   //   production the school's real paybill
   MPESA_ENV: z.enum(["off", "simulate", "sandbox", "production"]).optional(),
+  // Until M-Pesa is working with the school's own paybill, only the super admin sees and uses it.
+  // "true" opens it to parents, students and the bursar (prompts, the M-Pesa page).
+  MPESA_OPEN_TO_ALL: z.enum(["true", "false"]).default("false"),
   MPESA_CONSUMER_KEY: z.string().default(""),
   MPESA_CONSUMER_SECRET: z.string().default(""),
   MPESA_PASSKEY: z.string().default(""), // the Lipa Na M-Pesa Online passkey, for STK prompts

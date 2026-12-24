@@ -24,88 +24,53 @@ The Senior School follows the Competency-Based Curriculum (CBC). Learning engage
 
 Donor support helps the school provide learning opportunities and assistance to students. We believe a strong partnership between parents and the school community is essential, and encourage families to engage in school life and support learners’ progress.
 
-## About This Website
+## About This Website and School System
 
-This repository holds two things:
+This project holds the school's **public website** and its **school management system** (the portal), where the school office, teachers, the bursar, parents and students log in.
 
-- **The public school website:** information about the school, admissions, programmes, facilities, donations, contacts, upcoming events and a photo gallery in albums. Admins edit the pages and manage the gallery from the portal, without changing code.
-- **The school portal** at `/portal`, where admins, staff, students and parents log in. Each role sees what is relevant to it:
-  - users and roles (with a super admin above the other admins, and an audit log of every change and login), a profile with a passport photo for everyone, and "forgot password" and new-account links by email
-  - announcements (with formatting, pictures and PDFs), email, and the principal@ mailbox (with replies to website messages)
-  - classes and student records
-  - results (marks typed in or uploaded from a spreadsheet), report cards (with class teacher and principal remarks, downloadable as PDFs one at a time or a whole class at once, and an email telling parents when they are ready) and a class marks report
-  - year-end promotion
-  - timetable and attendance
-  - school calendar and to-do list
-  - fees, with M-Pesa payments and invoices and receipts emailed to parents
-  - website page editing and the photo gallery
+### What it does
 
-The website and portal are built with React, TypeScript, Vite and SCSS. The API is built with Node.js, Express and MongoDB.
+**On the public website**
+- Information about the school, admissions (with fees and forms), programmes, facilities, donations and contacts.
+- News and announcements, upcoming events and a photo gallery in albums.
+- A contact form that reaches the school office directly.
+- The school office updates all of this itself, without a developer.
 
-> **Project plan:** the background, decisions, and what each phase includes are in [docs/README.md](docs/README.md).
+**In the portal** (each person sees only what concerns them)
+- **School office and administrators:**
+  - accounts for staff, students and parents;
+  - student records and classes, timetables and bell times;
+  - announcements and email;
+  - the website and photo gallery;
+  - moving students up a grade at the end of the year.
+- **Principal:** everything administrators do, plus announcements to parents, remarks on report cards and the principal's school email inside the portal.
+- **Teachers:** marks (typed in or from a spreadsheet), daily attendance (parents of absent students are emailed), class reports with positions, report-card remarks and their timetable.
+- **Bursar:**
+  - fee structures and billing for a whole term;
+  - payments with receipts, balances and statements;
+  - invoices emailed to parents, and weekly fee reminders;
+  - M-Pesa payments, being connected.
+- **Parents:** for each daughter, released results and PDF report cards, attendance, timetable, fee statement and receipts, announcements and the school calendar (which can also be added to a phone or Google Calendar).
+- **Students:** their own results, attendance, timetable, fees and announcements.
+- **Everyone:**
+  - a dashboard;
+  - a profile with a passport photo;
+  - a school calendar and a personal to-do list;
+  - "forgot password" by email.
 
-### Project structure
+### Keeping information safe
+- **Private records:** results, fees and photos are only shown to people who are logged in and allowed to see them.
+- **Results:** they stay hidden until the school releases them.
+- **Money:** payments are never deleted, only cancelled with a reason.
+- **Audit log:** every change and login is recorded for the super administrator.
 
-```
-frontend/   React + TypeScript + Vite: the public website and the portal (/login, /portal)
-backend/    Express + TypeScript + MongoDB: the API used by the portal and the website
-docs/       project plan
-```
+### Progress
+- All ten features the school asked for are built and tested (December 2026), with many improvements since.
+- The system goes live once its server is hosted online.
+- M-Pesa (the school's own paybill), SMS and card payments come next, as the accounts for them are opened.
 
-### Run locally
+### More information
+- **[Project plan and progress report](docs/README.md):** what was built, when and why, the decisions made, what the school needs to provide, and what comes next. Written for the school's management.
+- **[Developer guide](docs/DEVELOPER.md):** how to run, build and deploy the system, and the technical details of every feature.
 
-Install dependencies, then start the Vite development server from the `frontend` folder:
-
-```sh
-cd frontend
-npm install
-npm run dev
-```
-
-The site runs on `http://localhost:5300`. (Not Vite's usual 5173: Windows can reserve a block of ports for Hyper-V/WSL that includes it, and Vite then fails with "listen EACCES".) In development, Vite forwards requests to `/api` to the backend at `http://localhost:5000`.
-
-Check the production build and lint the project (inside `frontend/`) with:
-
-```sh
-npm run build
-npm run lint
-```
-
-### Run the backend (school portal API)
-
-The backend needs MongoDB: either installed locally, or a free MongoDB Atlas cluster.
-
-```sh
-cd backend
-npm install
-cp .env.example .env      # then edit .env: MONGODB_URI, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
-npm run seed:admin        # creates the first admin account (run once)
-npm run dev               # API on http://localhost:5000
-```
-
-With both `frontend` and `backend` running, open `http://localhost:5300/login` and sign in with the admin account. You will be asked to choose a new password, then you can create staff, student and parent accounts under **Users**.
-
-To try the portal with sample data, `npm run seed:demo` adds demo classes, students, parents, teachers, marks and fees (local databases only; `npm run seed:demo -- --remove` takes it out again).
-
-Useful backend commands: `npm run typecheck`, `npm run build` (compiles to `dist/`), `npm start` (runs the compiled build).
-
-In development the backend needs no outside services:
-- **Email:** with `SMTP_HOST` left empty, emails are printed in the backend terminal instead of being sent. Every email still appears in the portal's Email Log. With the school mailbox set, emails go out through a queue that keeps under the hosting's hourly limit (`MAIL_MAX_PER_HOUR`), and bounces are read back from the mailbox over IMAP (`IMAP_HOST`). The **Principal's Email** page (principal@ in the portal) needs `PRINCIPAL_MAIL_USER` and `PRINCIPAL_MAIL_PASS`; it is off while the password is empty. The crest inside emails is `backend/assets/email-logo.png` (made by `npm run images:shrink`).
-- **M-Pesa:** runs in a test mode (`MPESA_ENV=simulate`, the default in development) that makes no calls to Safaricom. Payment prompts succeed after a few seconds, and the bursar can fake a paybill payment.
-- **Safaricom's Daraja API:** using its sandbox or the school's real paybill needs Daraja keys and an HTTPS address for the API. The settings are listed in `.env.example`.
-
-### Contact form
-
-The Contact page checks entries in the browser and sends them to the school's backend (`/api/contact`). Each message is saved, emailed to the school office, and the sender gets an automatic reply. Admins read and answer messages in the portal under **Website Messages**. Never add passwords, private credentials, student records or other confidential information to this public repository.
-
-### Deploy to Host Africa shared hosting
-
-Run `npm run build` inside `frontend/`, then upload the contents of the generated `frontend/dist` directory to the hosting account’s website document root, **including the hidden `.htaccess` file**.
-
-The build also writes each public page as its own HTML file with its text, search title and description already in it (`about.html`, `admission.html`, …), so search engines, AI assistants and link previews see the real page even without running JavaScript. It also writes `sitemap.xml` and `llms.txt`; `robots.txt` lets AI search assistants read the public pages but blocks AI training crawlers and the portal. `.htaccess` sends `/about` to `about.html` and every other address to the app. The page text is the original text unless `PRERENDER_API_URL` is set to the live API's address (e.g. `PRERENDER_API_URL=https://<api address>/api npm run build`): then the edits saved in the portal are written in. Each page's search title and description are edited in the portal under **Website Pages → a page → Search engines**.
-
-The website now needs the backend for several features: the contact form, login and the portal, announcements, upcoming events, the photo gallery, edited page content and uploaded pictures. Host the backend before uploading a new website build; otherwise, the contact form shows "The school server is not responding". Pages fall back to their original text when the backend can't be reached.
-
-M-Pesa payments need the backend on HTTPS, because Safaricom sends payment results to it.
-
-> **Image assets:** Large school photos under `frontend/src/assets/images/` are excluded by `.gitignore` to keep Git pushes small. Keep the local assets available when building, or arrange separate image hosting before building from a fresh clone. The pages use the website-sized copies in `assets/images/site/` (1600 px, plus a 960 px copy that phones download). After adding a photo, run `npm run images:shrink` in `backend/` and import it from `site/`: the script makes both copies and keeps the full-size photo in `originals/`.
+The website and portal are built with React and TypeScript; the server part with Node.js, Express and MongoDB. Never add passwords, private credentials, student records or other confidential information to this public repository.

@@ -120,6 +120,7 @@ const actionList: [string, string, string][] = [
   ["PUT", "/api/gallery/albums/:id/order", "Reordered gallery photos"],
   ["PATCH", "/api/gallery/photos/:id", "Edited a photo caption"],
   ["DELETE", "/api/gallery/photos/:id", "Deleted a gallery photo"],
+  ["POST", "/api/gallery/photos/:id/move", "Moved a gallery photo to another album"],
   ["PATCH", "/api/profile", "Changed their phone number"],
   ["POST", "/api/profile/photo", "Changed their photo"],
   ["DELETE", "/api/profile/photo", "Removed their photo"],

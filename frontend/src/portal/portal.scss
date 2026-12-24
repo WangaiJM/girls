@@ -3711,6 +3711,25 @@ label.portal-button.is-disabled {
   }
 }
 
+// "Move" open on a photo: the album list and its buttons under the photo's own buttons.
+.photo-admin-card__move {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem;
+  border-radius: 6px;
+  background: #faf7fa;
+
+  select {
+    font: inherit;
+    font-size: 1.3rem;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: #fff;
+  }
+}
+
 // ---------- Profiles and passport photos ----------
 // A photo shown where initials used to be (top bar, Users list, dashboard).
 img.avatar-photo {

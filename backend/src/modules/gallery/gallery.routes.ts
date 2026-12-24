@@ -227,17 +227,46 @@ router.patch("/photos/:id", ...adminOnly, async (req, res) => {
   res.json({ photo: photoView(photo), message: "Caption saved." });
 });
 
+// After a photo leaves an album (deleted or moved): a lost cover falls back to the album's
+// first photo, and an album left with no photos is taken off the website.
+// Returns true when the album was emptied.
+async function afterPhotoLeft(albumId: unknown, photoId: unknown) {
+  const coverFilter: Record<string, unknown> = { _id: albumId, cover: photoId };
+  const inAlbum: Record<string, unknown> = { album: albumId };
+  await GalleryAlbum.updateOne(coverFilter, { $unset: { cover: 1 } });
+  if (await GalleryPhoto.exists(inAlbum)) return false;
+  await GalleryAlbum.updateOne({ _id: albumId }, { published: false });
+  return true;
+}
+
 router.delete("/photos/:id", ...adminOnly, async (req, res) => {
   const photo = await GalleryPhoto.findById(req.params.id).select("album").catch(() => null);
   if (!photo) throw new ApiError(404, "Photo not found.");
   await photo.deleteOne();
-  // A deleted cover falls back to the album's first photo.
-  await GalleryAlbum.updateOne({ _id: photo.album, cover: photo._id }, { $unset: { cover: 1 } });
-  // A published album that lost its last photo is taken off the website.
-  if (!(await GalleryPhoto.exists({ album: photo.album }))) {
-    await GalleryAlbum.updateOne({ _id: photo.album }, { published: false });
-  }
+  await afterPhotoLeft(photo.album, photo._id);
   res.json({ message: "Photo deleted." });
+});
+
+// POST /api/gallery/photos/:id/move  { albumId } — moves a photo to the end of another album.
+// Its caption goes with it. If the target album is published, the photo shows there at once.
+router.post("/photos/:id/move", ...adminOnly, async (req, res) => {
+  const { albumId } = z.object({ albumId: z.string().min(1, "Choose an album") }).parse(req.body);
+  const photo = await GalleryPhoto.findById(req.params.id).select("album").catch(() => null);
+  if (!photo) throw new ApiError(404, "Photo not found.");
+  const target = await GalleryAlbum.findById(albumId).catch(() => null);
+  if (!target) throw new ApiError(404, "That album no longer exists. Reload the page and try again.");
+  if (String(target._id) === String(photo.album)) throw new ApiError(400, "The photo is already in that album.");
+
+  const from = photo.album;
+  const last = await GalleryPhoto.findOne({ album: target._id }).sort({ order: -1 }).select("order");
+  await GalleryPhoto.updateOne({ _id: photo._id }, { album: target._id, order: (last?.order ?? 0) + 1 });
+  const emptied = await afterPhotoLeft(from, photo._id);
+
+  const fromAlbum = await GalleryAlbum.findById(from).select("title");
+  res.locals.auditLabel = `From "${fromAlbum?.title ?? "?"}" to "${target.title}"`; // for the audit log
+  res.json({
+    message: `Photo moved to "${target.title}".${emptied ? " This album has no photos left, so it is now a draft." : ""}`,
+  });
 });
 
 // PUT /api/gallery/albums/:id/order  { photoIds: [...] } — the album's photos in their new order.

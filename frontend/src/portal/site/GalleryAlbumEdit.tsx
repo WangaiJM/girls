@@ -1,6 +1,7 @@
 // Admins: one Gallery album. Change its details, add photos, caption, reorder and delete them,
 // choose the cover, and publish or hide the album. Photos are reordered by dragging a photo onto
 // another one's place (computers), or with the arrow buttons (keyboards and phones).
+// "Move" sends a photo (with its caption) to the end of another album.
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../../api/client";
@@ -27,6 +28,10 @@ const GalleryAlbumEdit = () => {
   const [uploadErrors, setUploadErrors] = useState<string[]>([]);
   const [dragFrom, setDragFrom] = useState<number | null>(null); // the photo being dragged
   const [dragOver, setDragOver] = useState<number | null>(null); // where it would land
+  // Moving a photo to another album: the other albums, the photo being moved and the album chosen.
+  const [otherAlbums, setOtherAlbums] = useState<GalleryAlbum[]>([]);
+  const [moving, setMoving] = useState<string | null>(null);
+  const [moveTo, setMoveTo] = useState("");
 
   const showAlbum = (data: GalleryAlbum) => {
     setAlbum(data);
@@ -42,6 +47,9 @@ const GalleryAlbumEdit = () => {
         setPhotos(data.photos);
       })
       .catch((err) => setError(err instanceof Error ? err.message : "Could not load the album."));
+    api<{ albums: GalleryAlbum[] }>("/gallery/manage")
+      .then((data) => setOtherAlbums(data.albums.filter((a) => a.id !== albumId)))
+      .catch(() => setOtherAlbums([]));
   }, [albumId]);
 
   // The album list's numbers (photo count, cover) after photos change.
@@ -164,6 +172,25 @@ const GalleryAlbumEdit = () => {
     });
   };
 
+  const startMove = (photo: GalleryPhoto) => {
+    setMoving(photo.id);
+    setMoveTo("");
+  };
+
+  const movePhoto = (photo: GalleryPhoto) => {
+    if (!moveTo) return;
+    run(async () => {
+      const res = await api<{ message: string }>(`/gallery/photos/${photo.id}/move`, {
+        method: "POST",
+        body: { albumId: moveTo },
+      });
+      setPhotos((current) => current.filter((p) => p.id !== photo.id));
+      setMoving(null);
+      await reloadAlbum();
+      return res.message;
+    });
+  };
+
   if (!album) {
     return (
       <div>
@@ -256,7 +283,7 @@ const GalleryAlbumEdit = () => {
         <p className="portal-muted">
           Choose several photos at once if you like. Big phone photos are made smaller before upload. Captions show
           under each photo on the website; press Enter or click away to save one. To change the order, drag a photo
-          to its new place, or use the arrow buttons.
+          to its new place, or use the arrow buttons. Move puts a photo at the end of another album.
         </p>
         {uploadErrors.length > 0 && (
           <div className="portal-error" role="alert">
@@ -344,10 +371,41 @@ const GalleryAlbumEdit = () => {
                         Make cover
                       </button>
                     )}
+                    {otherAlbums.length > 0 && (
+                      <button type="button" onClick={() => startMove(photo)} disabled={busy || moving === photo.id}>
+                        Move
+                      </button>
+                    )}
                     <button type="button" className="danger" onClick={() => deletePhoto(photo)} disabled={busy}>
                       Delete
                     </button>
                   </div>
+                  {moving === photo.id && (
+                    <div className="photo-admin-card__move">
+                      <select
+                        value={moveTo}
+                        onChange={(e) => setMoveTo(e.target.value)}
+                        aria-label={`Album to move photo ${index + 1} to`}
+                        autoFocus
+                      >
+                        <option value="">Move to album…</option>
+                        {otherAlbums.map((other) => (
+                          <option key={other.id} value={other.id}>
+                            {other.title}
+                            {other.published ? "" : " (draft)"}
+                          </option>
+                        ))}
+                      </select>
+                      <div className="photo-admin-card__actions">
+                        <button type="button" onClick={() => movePhoto(photo)} disabled={busy || !moveTo}>
+                          Move here
+                        </button>
+                        <button type="button" onClick={() => setMoving(null)} disabled={busy}>
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </li>
               );
             })}

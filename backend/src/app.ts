@@ -18,6 +18,8 @@ import feeRoutes from "./modules/fees/fees.routes.js";
 import mpesaRoutes from "./modules/mpesa/mpesa.routes.js";
 import payhookRoutes from "./modules/mpesa/payhooks.routes.js";
 import eventRoutes from "./modules/events/events.routes.js";
+import { maintenanceGate } from "./modules/maintenance/maintenance.js";
+import maintenanceRoutes from "./modules/maintenance/maintenance.routes.js";
 import emailRoutes from "./modules/email/email.routes.js";
 import mailboxRoutes from "./modules/mailbox/mailbox.routes.js";
 import promotionRoutes from "./modules/promotion/promotion.routes.js";
@@ -54,6 +56,10 @@ app.use(auditTrail);
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", time: new Date().toISOString() });
 });
+
+// Maintenance mode: closes the portal (not the public website) for all but the super admin.
+app.use(maintenanceGate);
+app.use("/api/maintenance", maintenanceRoutes);
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);

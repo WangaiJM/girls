@@ -4111,3 +4111,138 @@ img.avatar-photo {
     display: block;
   }
 }
+
+// ---------- Maintenance mode ----------
+// The page everyone but the super admin sees while the portal is closed.
+.maintenance-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+  background: var(--portal-bg);
+}
+
+.maintenance-card {
+  width: 100%;
+  max-width: 52rem;
+  padding: 4rem 3.2rem 3.2rem;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 1rem 4rem rgb(26 35 126 / 10%);
+  text-align: center;
+
+  h1 {
+    margin: 0.6rem 0 0.4rem;
+    color: var(--accent-color);
+    font-size: 2.8rem;
+  }
+
+  // The site's paragraph style is left-aligned; this page is centred throughout.
+  p {
+    text-align: center;
+  }
+}
+
+.maintenance-card__logo {
+  width: 7.2rem;
+  height: 7.2rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.maintenance-card__school {
+  margin: 0.8rem 0 2rem;
+  color: var(--primary-color);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.maintenance-card__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 6.4rem;
+  height: 6.4rem;
+  border-radius: 50%;
+  background: #fdeef4;
+  font-size: 3rem;
+}
+
+.maintenance-card__lead {
+  font-size: 1.7rem;
+  color: #444;
+}
+
+.maintenance-card__until {
+  display: inline-block;
+  margin: 0.6rem 0 1.2rem;
+  padding: 0.6rem 1.4rem;
+  border-radius: 999px;
+  background: #eef0fb;
+  color: var(--accent-color);
+}
+
+.maintenance-card__message {
+  color: #555;
+  white-space: pre-line;
+  line-height: 1.6;
+}
+
+.maintenance-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2.4rem;
+}
+
+.maintenance-card__contact {
+  margin-top: 2rem;
+}
+
+// The super admin's way in, below the page on /login.
+.maintenance-card__admin {
+  margin-top: 2rem;
+  font-size: 1.25rem;
+}
+
+// The settings page shows the page as a preview, not full height.
+.maintenance-preview .maintenance-page {
+  min-height: 0;
+  border-radius: 16px;
+}
+
+// The public website's notice while the portal is closed.
+.maintenance-bar {
+  padding: 0.9rem 1.5rem;
+  background: var(--accent-color);
+  color: #fff;
+  font-size: 1.4rem;
+  text-align: center;
+}
+
+// The super admin's reminder in the portal while it is closed to everyone else.
+.maintenance-admin-bar {
+  margin: 1.2rem 3.2rem 0;
+  padding: 1rem 1.4rem;
+  border-radius: 10px;
+  background: #fff4e5;
+  color: #7a4a00;
+  font-size: 1.4rem;
+
+  a {
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 768px) {
+  .maintenance-card {
+    padding: 3rem 1.8rem 2.4rem;
+  }
+
+  .maintenance-admin-bar {
+    margin: 1rem 1.5rem 0;
+  }
+}

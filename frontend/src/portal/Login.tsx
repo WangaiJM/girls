@@ -2,6 +2,8 @@ import "./portal.scss";
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/authContext";
+import MaintenancePage from "./maintenance/MaintenancePage";
+import { useMaintenance } from "./maintenance/maintenanceOptions";
 
 const Login = () => {
   const { user, loading, login } = useAuth();
@@ -12,6 +14,9 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  // During maintenance the page explains why; the super admin opens the form below it.
+  const { status: maintenance } = useMaintenance();
+  const [showForm, setShowForm] = useState(false);
 
   // Where to go after login: the page they tried to open, or the dashboard.
   const goTo = (location.state as { from?: string } | null)?.from ?? "/portal";
@@ -32,6 +37,16 @@ const Login = () => {
       setSubmitting(false);
     }
   };
+
+  if (maintenance?.on && !showForm) {
+    return (
+      <MaintenancePage status={maintenance}>
+        <button type="button" className="link-button maintenance-card__admin" onClick={() => setShowForm(true)}>
+          Administrator login
+        </button>
+      </MaintenancePage>
+    );
+  }
 
   return (
     <div className="container login-page">

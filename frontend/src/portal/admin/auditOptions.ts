@@ -97,6 +97,7 @@ const actionList: [string, string, string][] = [
   ["DELETE", "/api/events/:id/dates/:date", "Removed one date of a repeating event"],
   ["PUT", "/api/events/:id/dates/:date", "Changed one date of a repeating event"],
   ["POST", "/api/events/feed", "Made a calendar link (iCal)"],
+  ["PUT", "/api/maintenance", "Changed maintenance mode"],
   ["DELETE", "/api/events/feed", "Turned off their calendar link"],
   ["PUT", "/api/fees/structures", "Saved a fee structure"],
   ["DELETE", "/api/fees/structures/:id", "Deleted a fee structure"],

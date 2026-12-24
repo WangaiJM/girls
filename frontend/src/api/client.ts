@@ -66,6 +66,9 @@ async function send<T>(path: string, init: RequestInit): Promise<T> {
 
   const data = await response.json().catch(() => ({}));
 
+  // The portal was closed for maintenance: pages showing it check again at once.
+  if (response.status === 503 && data.maintenance) window.dispatchEvent(new Event("portal-maintenance")); // MAINTENANCE_EVENT
+
   // 502/503/504 come from the proxy or host when the backend itself is down.
   if ([502, 503, 504].includes(response.status) && !data.error) {
     throw new ApiRequestError(

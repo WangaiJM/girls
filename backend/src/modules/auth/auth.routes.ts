@@ -7,6 +7,7 @@ import { isProduction } from "../../config/env.js";
 import { AUTH_COOKIE, createToken, requireAuth } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { auditEvent } from "../audit/audit.js";
+import { closedMessage, getMaintenance } from "../maintenance/maintenance.js";
 import { User, publicUser } from "../users/user.model.js";
 import { emailPasswordLink, hashToken } from "./passwordLink.js";
 
@@ -63,6 +64,9 @@ router.post("/login", loginLimiter, async (req, res) => {
     auditEvent({ action: "login-failed", area: "auth", user, details: { login, reason: "deactivated" }, ip: req.ip });
     throw new ApiError(403, "Your account has been deactivated. Contact the school office.");
   }
+  // Maintenance mode: only the super admin may log in.
+  const maintenance = await getMaintenance();
+  if (maintenance.on && !user.isSuperAdmin) throw new ApiError(503, closedMessage(maintenance));
 
   user.lastLoginAt = new Date();
   await user.save();

@@ -474,6 +474,20 @@ _The principal's own mailbox (principal@), inside the portal under Communication
   - **Risky actions:** undoing a year-end promotion and restoring a website page to its original text. "Undo last save" on a page stays open to all admins.
 - **Audit Log** (super admin only, under User Management): every change made in the portal (who, when, what, and what was sent), plus every login and failed login with its address. Passwords are never recorded; long content (e.g. a full mark sheet) is cut down to its field names. Personal to-do lists aren't recorded. Rows can't be edited or deleted. Filter by dates, area and name. **Download CSV** saves every row matching the filters shown (not just the 50 on screen; at most the newest 5,000, so choose dates for older ones), with the same plain wording, Kenyan times, the item, area, address and details, ready for Excel.
 
+### ✅ Maintenance mode
+- **User Management → Maintenance Mode** (super admin only): **Close the portal for maintenance**, with a message (500 characters at most, a default is filled in) and an optional expected end time (Kenyan time). **Open the portal again** ends it. Both are in the Audit Log ("Portal closed" / "Portal open"). The page shows a preview of what everyone else sees.
+- **While it is on** (`maintenanceGate` in `modules/maintenance/maintenance.ts`, mounted in `app.ts` before every route):
+  - Every API request gets `503 { error, maintenance: true }` unless the user is the super admin, or it is one of these:
+    - `/api/health`, `/api/maintenance`, `/api/payhooks/…` (Safaricom), login and logout;
+    - website reads (GET only): `/api/auth/me`, `/api/site/…`, `/api/media/…`, the public gallery, public announcements and their files, `/api/events/public`, calendar feeds.
+  - Login refuses everyone but the super admin with the same message.
+  - The contact form gets its own message ("Messages can't be sent while the school system is being updated…").
+- **On the website and in the portal** (`portal/maintenance/`):
+  - `useMaintenance()` asks `GET /api/maintenance` every minute, and at once when any request comes back with `maintenance: true` (`api/client.ts` fires the `portal-maintenance` event).
+  - The portal (`PortalLayout`) and `/login` show `MaintenancePage` (logo, "We'll be back soon", the message, expected back, Try again, a link to the website, the office phone from Header & Footer). The login page has an **Administrator login** link under it, for the super admin.
+  - The super admin sees an orange reminder bar in the portal, and the public website shows a blue notice bar at the top (`MaintenanceBar`).
+- **Storage:** one `maintenance` document (on, message, until, who and when), read again at most every 10 seconds by each server.
+
 ### ⏳ Card payments (Paystack): fees and donations
 _Planned, not built yet. Some parents pay fees by card, and donors (many abroad) want to give by card._
 

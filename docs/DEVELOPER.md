@@ -520,7 +520,7 @@ _Planned, not built yet. Some parents pay fees by card, and donors (many abroad)
 
 These are known follow-ups, deliberately left simple for now:
 
-- **Email:** switch the school's mailbox on in the live server's settings (already tested). Later: an unsubscribe option for announcement emails, email templates editable in the portal, and SMS for urgent messages.
+- **Email:** an unsubscribe option for announcement emails, email templates editable in the portal, and SMS for urgent messages.
 - **Gallery:** moving several photos at once (one at a time today), and showing an album's photos on other pages.
 - **Announcements:** pictures inside the text (today they show below it), and formatting in the HTML email (today the email gets plain text).
 - **Student import:** if the school's own spreadsheet uses different column names, add a column-matching step; optionally allow updating existing students from a file. Excel (.xlsx) upload if CSV proves awkward.

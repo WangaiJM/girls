@@ -126,6 +126,7 @@ Phase 9 was done before Phase 8 on purpose: fees with M-Pesa depend on accounts 
   - **Gallery:** photos can be moved between albums.
   - **Calendar:** repeating calendar events, and the calendar on phones and Google Calendar.
   - **Maintenance mode:** the super administrator can close the portal while work is done.
+  - **Going live:** the new website and the portal are online, with a backup made every day.
 
 ---
 
@@ -155,7 +156,7 @@ Phase 9 was done before Phase 8 on purpose: fees with M-Pesa depend on accounts 
 - **Risky actions are limited:** sensitive actions (managing administrator accounts, undoing a promotion, restoring a web page) are limited to the super administrator.
 - **Passwords:** they are stored scrambled, and a password reset link works once and only for an hour.
 - **Email:** emails never contain marks or other private details. They link to the portal instead.
-- **Backups:** all records, including uploaded photos and documents, are kept in one database, so a backup covers everything.
+- **Backups:** all records, including uploaded photos and documents, are kept in one database, so a backup covers everything. A backup is made automatically every day, and the last 14 are kept.
 
 ---
 
@@ -184,10 +185,10 @@ These details are set by the school in the portal. Sensible defaults are in plac
 - **SMS:** for urgent messages.
 - **Card payments:** fees and donations by card, through Paystack, which serves Kenyan schools. This is planned in three steps, described in the developer guide.
 
-**Going live:** the portal needs its server part to be hosted online, with a secure (https) address. Once that is done:
-- the new website goes up;
-- the school's email and the first accounts are switched on;
-- the school's data is entered.
+**Live since 24 December 2026:** the new website, the portal and the school's email are running online. What remains is for the school to:
+- add the principal and staff accounts;
+- enter the subjects, classes and fees for 2027;
+- import the students, and then invite parents to log in.
 
 ---
 

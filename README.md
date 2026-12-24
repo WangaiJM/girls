@@ -67,7 +67,7 @@ This project holds the school's **public website** and its **school management s
 
 ### Progress
 - All ten features the school asked for are built and tested (December 2026), with many improvements since.
-- The system goes live once its server is hosted online.
+- The new website and the portal went live on 24 December 2026. The school's own data (staff, classes, fees, students) is being entered next.
 - M-Pesa (the school's own paybill), SMS and card payments come next, as the accounts for them are opened.
 
 ### More information

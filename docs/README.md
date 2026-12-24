@@ -350,6 +350,7 @@ _Built before Phase 8, by choice: the website comes first, then a UI pass, then 
 ### ✅ UI pass: portal look and dashboard
 _Built after Phase 9, before Phase 8._
 - New portal frame: a white rounded panel on a tinted page, a side menu with the school logo, icons and the current page as a pink pill, and a top row with search (pages, and students for staff), a notification bell (unread website messages for admins) and the user.
+- On computers the side menu can be shrunk to icons only (the menu button under the logo; remembered on that computer). A section's pages then pop out beside its icon. Phones and tablets keep the slide-in drawer.
 - On phones and tablets the menu slides in from the left.
 - New dashboard (`GET /api/dashboard/stats`, read-only): four summary tiles, a bar chart (students per class, or a daughter's latest results by subject), an attendance ring (today's registers, or her attendance this year), the latest marks, quick links, and a side column with a month calendar, upcoming events and the notice board.
 - Admins and staff see school-wide figures; students and parents see her / their daughters' (released results only).

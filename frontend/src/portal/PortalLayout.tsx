@@ -2,8 +2,9 @@
 // and a top row (search, notifications, user) above the page itself.
 // The side menu is grouped into sections that open and close like dropdowns.
 // On phones and tablets the menu slides in from the left behind a menu button.
+// On computers it can be shrunk to icons only; a section's pages then pop out beside its icon.
 import "./portal.scss";
-import { useEffect, useState, type ComponentType, type FormEvent, type SVGProps } from "react";
+import { useEffect, useRef, useState, type ComponentType, type FormEvent, type SVGProps } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api/client";
 import { useAuth, type Role } from "../auth/authContext";
@@ -152,6 +153,11 @@ const roleNames: Record<Role, string> = {
   parent: "Parent",
 };
 
+// The icons-only choice is remembered on this computer.
+const COLLAPSED_KEY = "portal-menu-collapsed";
+// Below this width the menu is a drawer instead (same as the 1024px rule in portal.scss).
+const drawerQuery = "(max-width: 1024px)";
+
 const PortalLayout = () => {
   const { user, logout } = useAuth();
   const site = usePageContent(sitePage); // the logo admins chose on Header & Footer
@@ -167,6 +173,35 @@ const PortalLayout = () => {
   const [query, setQuery] = useState("");
   // Unread website messages, shown on the bell. Only admins can read them.
   const [unreadMessages, setUnreadMessages] = useState(0);
+
+  // Icons-only menu (computers only). `flyout` is the section whose pages are popped out.
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSED_KEY) === "1");
+  const [isDrawer, setIsDrawer] = useState(() => window.matchMedia(drawerQuery).matches);
+  const [flyout, setFlyout] = useState<string | null>(null);
+  const menuRef = useRef<HTMLElement>(null);
+  const iconsOnly = collapsed && !isDrawer;
+
+  useEffect(() => {
+    const media = window.matchMedia(drawerQuery);
+    const onChange = () => setIsDrawer(media.matches);
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
+  // A popped-out list closes on a click elsewhere or Escape.
+  useEffect(() => {
+    if (!flyout) return;
+    const onClick = (event: MouseEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setFlyout(null);
+    };
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setFlyout(null);
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [flyout]);
 
   // Checked again on each page change, so the count drops after reading messages.
   useEffect(() => {
@@ -207,10 +242,23 @@ const PortalLayout = () => {
   };
 
   const toggleSection = (section: MenuSection) => {
+    if (iconsOnly) {
+      setFlyout(flyout === section.title ? null : section.title);
+      return;
+    }
     setToggled({ ...toggled, [section.title]: !isSectionOpen(section) });
   };
 
-  const closeMobileMenu = () => setMobileMenuOpen(false);
+  const toggleCollapsed = () => {
+    localStorage.setItem(COLLAPSED_KEY, collapsed ? "0" : "1");
+    setCollapsed(!collapsed);
+    setFlyout(null);
+  };
+
+  const closeMobileMenu = () => {
+    setMobileMenuOpen(false);
+    setFlyout(null);
+  };
 
   // Search: menu pages whose name contains what was typed. Staff can also search students.
   const canSearchStudents = user.role === "admin" || user.role === "staff";
@@ -248,7 +296,11 @@ const PortalLayout = () => {
           <button type="button" className="portal__overlay" aria-label="Close menu" onClick={closeMobileMenu} />
         )}
 
-        <nav className={`portal__menu${mobileMenuOpen ? " is-open" : ""}`} aria-label="Portal menu">
+        <nav
+          ref={menuRef}
+          className={`portal__menu${mobileMenuOpen ? " is-open" : ""}${iconsOnly ? " is-collapsed" : ""}`}
+          aria-label="Portal menu"
+        >
           <div className="portal__brand">
             <Link to="/" title="Go to the school website">
               {site && <img src={mediaUrl(site.logo)} alt="" />}
@@ -262,14 +314,34 @@ const PortalLayout = () => {
             </button>
           </div>
 
+          {/* Computers only: shrink the menu to icons, or widen it again. Its own row, so it never squeezes the name. */}
+          <div className="portal__collapse-row">
+            <button
+              type="button"
+              className="portal__collapse"
+              onClick={toggleCollapsed}
+              aria-label={iconsOnly ? "Show the full menu" : "Shrink the menu to icons"}
+              aria-expanded={!iconsOnly}
+              title={iconsOnly ? "Show the full menu" : "Shrink the menu to icons"}
+            >
+              <MenuIcon />
+            </button>
+          </div>
+
           <div className="portal__menu-items">
-            <NavLink to="/portal" end className="portal__menu-home" onClick={closeMobileMenu}>
+            <NavLink
+              to="/portal"
+              end
+              className="portal__menu-home"
+              onClick={closeMobileMenu}
+              title={iconsOnly ? "Dashboard" : undefined}
+            >
               <DashboardIcon className="portal__menu-icon" />
-              Dashboard
+              <span className="portal__menu-title">Dashboard</span>
             </NavLink>
 
             {sections.map((section) => {
-              const open = isSectionOpen(section);
+              const open = iconsOnly ? flyout === section.title : isSectionOpen(section);
               const current = section.links.some((link) => link.to === pathname);
               const listId = `menu-${section.title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
               const Icon = section.icon;
@@ -281,13 +353,15 @@ const PortalLayout = () => {
                     aria-expanded={open}
                     aria-controls={listId}
                     onClick={() => toggleSection(section)}
+                    title={iconsOnly ? section.title : undefined}
                   >
                     <Icon className="portal__menu-icon" />
                     <span className="portal__menu-title">{section.title}</span>
                     <ChevronDownIcon className={`portal__menu-chevron${open ? " is-open" : ""}`} />
                   </button>
                   {open && (
-                    <ul id={listId}>
+                    <ul id={listId} className={iconsOnly ? "portal__menu-flyout" : undefined}>
+                      {iconsOnly && <li className="portal__menu-flyout-title">{section.title}</li>}
                       {section.links.map((link) => (
                         <li key={link.label}>
                           <NavLink to={link.to} end onClick={closeMobileMenu}>
@@ -302,9 +376,9 @@ const PortalLayout = () => {
             })}
           </div>
 
-          <button type="button" className="portal__logout" onClick={handleLogout}>
+          <button type="button" className="portal__logout" onClick={handleLogout} title={iconsOnly ? "Log out" : undefined}>
             <LogoutIcon className="portal__menu-icon" />
-            Log out
+            <span className="portal__menu-title">Log out</span>
           </button>
         </nav>
 

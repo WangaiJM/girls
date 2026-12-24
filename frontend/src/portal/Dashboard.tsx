@@ -583,7 +583,7 @@ const Dashboard = () => {
               {upcoming.map((e) => {
                 const start = new Date(`${e.startDate}T12:00:00`);
                 return (
-                  <div key={e.id} className="event-card">
+                  <div key={`${e.id}-${e.startDate}`} className="event-card">
                     <span className="event-card__date" aria-hidden="true">
                       <strong>{start.getDate()}</strong>
                       {start.toLocaleDateString("en-KE", { month: "short" })}

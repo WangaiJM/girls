@@ -1,5 +1,6 @@
 import { Schema, model } from "mongoose";
 import { AUDIENCES } from "../announcements/announcement.model.js";
+import { REPEATS } from "./repeat.js";
 
 export const EVENT_CATEGORIES = ["term", "exam", "meeting", "sports", "holiday", "other"] as const;
 
@@ -18,10 +19,19 @@ const eventSchema = new Schema(
     location: { type: String, trim: true },
     audience: { type: [String], enum: AUDIENCES, required: true },
     author: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    // Repeating events (see repeat.ts): startDate/endDate are the first date; the others are worked
+    // out when asked for. repeatUntil = the last day a date may start (empty only for yearly = no end).
+    repeat: { type: String, enum: REPEATS, default: "none" },
+    repeatUntil: { type: String },
+    skipDates: { type: [String], default: undefined }, // single dates taken out of the series
+    // The last day the event (or any of its dates) reaches, for range queries. Older events
+    // saved before repeats existed don't have it; their endDate is used instead.
+    lastDate: { type: String },
   },
   { timestamps: true },
 );
 
 eventSchema.index({ startDate: 1, endDate: 1 });
+eventSchema.index({ startDate: 1, lastDate: 1 });
 
 export const SchoolEvent = model("SchoolEvent", eventSchema, "events");

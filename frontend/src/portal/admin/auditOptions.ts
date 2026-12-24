@@ -94,6 +94,8 @@ const actionList: [string, string, string][] = [
   ["POST", "/api/events", "Added a calendar event"],
   ["PATCH", "/api/events/:id", "Edited a calendar event"],
   ["DELETE", "/api/events/:id", "Deleted a calendar event"],
+  ["DELETE", "/api/events/:id/dates/:date", "Removed one date of a repeating event"],
+  ["PUT", "/api/events/:id/dates/:date", "Changed one date of a repeating event"],
   ["PUT", "/api/fees/structures", "Saved a fee structure"],
   ["DELETE", "/api/fees/structures/:id", "Deleted a fee structure"],
   ["POST", "/api/fees/structures/copy", "Copied fee structures"],
@@ -132,8 +134,11 @@ const actionWords = new Map(actionList.map(([method, path, words]) => [`${method
 
 export function actionName(entry: AuditEntry) {
   // Logins and scripts are stored by name; requests as "METHOD /api/...". Page names count as "*",
-  // and the mailbox's email numbers as ":uid".
-  const action = entry.action.replace(/\/$/, "").replace(/^(\w+ \/api\/mailbox\/messages\/)\d+/, "$1:uid");
+  // the mailbox's email numbers as ":uid", and a repeating event's date as ":date".
+  const action = entry.action
+    .replace(/\/$/, "")
+    .replace(/^(\w+ \/api\/mailbox\/messages\/)\d+/, "$1:uid")
+    .replace(/^(\w+ \/api\/events\/:id\/dates\/)\d{4}-\d{2}-\d{2}$/, "$1:date");
   const known = actionWords.get(action) ?? actionWords.get(action.replace(/^(\w+ \/api\/site\/pages\/)[^/]+/, "$1*"));
   if (known) return known;
   return entry.action;

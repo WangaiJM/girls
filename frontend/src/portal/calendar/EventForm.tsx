@@ -1,8 +1,10 @@
 // Form for adding a calendar event, or editing one when `event` is passed in.
+// For a repeating event, `onlyDate` edits just that one date (it leaves the series);
+// otherwise the whole series is edited, starting from its first date.
 import { useState, type FormEvent } from "react";
 import { api } from "../../api/client";
-import type { Audience, EventCategory, SchoolEvent } from "../../api/types";
-import { categoryNames, categoryOrder } from "./calendarOptions";
+import type { Audience, EventCategory, EventRepeat, SchoolEvent } from "../../api/types";
+import { categoryNames, categoryOrder, repeatNames } from "./calendarOptions";
 
 const audienceOptions: { value: Audience; label: string }[] = [
   { value: "public", label: "Public website (Home page)" },
@@ -14,20 +16,27 @@ const audienceOptions: { value: Audience; label: string }[] = [
 type Props = {
   event?: SchoolEvent;
   startDate?: string; // the day picked on the calendar, for a new event
+  onlyDate?: boolean; // a repeating event: change only the date shown (event.startDate)
   onSaved: (message: string) => void;
   onCancel: () => void;
 };
 
-const EventForm = ({ event, startDate, onSaved, onCancel }: Props) => {
+const EventForm = ({ event, startDate, onlyDate = false, onSaved, onCancel }: Props) => {
+  // Editing a whole series starts from its first date, not the date that was clicked.
+  const series = event?.repeat && !onlyDate;
+  const firstStart = series ? event.seriesStartDate! : event?.startDate;
+  const firstEnd = series ? event.seriesEndDate! : event?.endDate;
   const [values, setValues] = useState({
     title: event?.title ?? "",
     description: event?.description ?? "",
     category: event?.category ?? ("other" as EventCategory),
-    startDate: event?.startDate ?? startDate ?? "",
-    endDate: event && event.endDate !== event.startDate ? event.endDate : "",
+    startDate: firstStart ?? startDate ?? "",
+    endDate: firstEnd && firstEnd !== firstStart ? firstEnd : "",
     startTime: event?.startTime ?? "",
     endTime: event?.endTime ?? "",
     location: event?.location ?? "",
+    repeat: (onlyDate ? "none" : (event?.repeat ?? "none")) as EventRepeat,
+    repeatUntil: onlyDate ? "" : (event?.repeatUntil ?? ""),
   });
   const [audience, setAudience] = useState<Audience[]>(event?.audience ?? ["staff", "student", "parent"]);
   const [saving, setSaving] = useState(false);
@@ -47,9 +56,11 @@ const EventForm = ({ event, startDate, onSaved, onCancel }: Props) => {
     setError("");
     try {
       const body = { ...values, audience };
-      const res = event
-        ? await api<{ message: string }>(`/events/${event.id}`, { method: "PATCH", body })
-        : await api<{ message: string }>("/events", { method: "POST", body });
+      const res = !event
+        ? await api<{ message: string }>("/events", { method: "POST", body })
+        : onlyDate
+          ? await api<{ message: string }>(`/events/${event.id}/dates/${event.startDate}`, { method: "PUT", body })
+          : await api<{ message: string }>(`/events/${event.id}`, { method: "PATCH", body });
       onSaved(res.message);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save the event.");
@@ -60,7 +71,11 @@ const EventForm = ({ event, startDate, onSaved, onCancel }: Props) => {
 
   return (
     <form className="portal-card portal-form portal-form--wide" onSubmit={handleSubmit}>
-      <h3>{event ? "Edit event" : "New event"}</h3>
+      <h3>{!event ? "New event" : onlyDate ? "Edit this date only" : event.repeat ? "Edit the whole series" : "Edit event"}</h3>
+      {onlyDate && (
+        <p className="portal-muted">Changes here apply only to this date. The other dates of the series stay as they are.</p>
+      )}
+      {series && <p className="portal-muted">Changes here apply to every date of the series. The dates are counted from the first one.</p>}
       <label className="portal-field">
         Title
         <input
@@ -89,11 +104,11 @@ const EventForm = ({ event, startDate, onSaved, onCancel }: Props) => {
 
       <div className="portal-form__row">
         <label className="portal-field">
-          Date
+          {series ? "First date" : "Date"}
           <input type="date" value={values.startDate} onChange={(e) => setValues({ ...values, startDate: e.target.value })} required />
         </label>
         <label className="portal-field">
-          Until (for events over several days)
+          Ends on (for events over several days)
           <input
             type="date"
             value={values.endDate}
@@ -102,6 +117,31 @@ const EventForm = ({ event, startDate, onSaved, onCancel }: Props) => {
           />
         </label>
       </div>
+
+      {!onlyDate && (
+        <div className="portal-form__row">
+          <label className="portal-field">
+            Repeats
+            <select value={values.repeat} onChange={(e) => setValues({ ...values, repeat: e.target.value as EventRepeat })}>
+              {(Object.keys(repeatNames) as EventRepeat[]).map((r) => (
+                <option key={r} value={r}>{repeatNames[r]}</option>
+              ))}
+            </select>
+          </label>
+          {values.repeat !== "none" && (
+            <label className="portal-field">
+              Repeat until{values.repeat === "yearly" ? " (empty = every year)" : ""}
+              <input
+                type="date"
+                value={values.repeatUntil}
+                min={values.startDate}
+                onChange={(e) => setValues({ ...values, repeatUntil: e.target.value })}
+                required={values.repeat !== "yearly"}
+              />
+            </label>
+          )}
+        </div>
+      )}
 
       <div className="portal-form__row">
         <label className="portal-field">

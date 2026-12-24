@@ -1,6 +1,6 @@
 // Shared by the calendar pages, the dashboard and the website's Upcoming Events.
 // Dates are "YYYY-MM-DD" text, the same as the backend stores them.
-import type { EventCategory, SchoolEvent } from "../../api/types";
+import type { EventCategory, EventRepeat, SchoolEvent } from "../../api/types";
 
 export const categoryNames: Record<EventCategory, string> = {
   term: "Term dates",
@@ -62,6 +62,20 @@ export function eventWhen(e: Pick<SchoolEvent, "startDate" | "endDate" | "startT
   if (e.endDate !== e.startDate) text += ` – ${formatDay(e.endDate)}`;
   if (e.startTime) text += `, ${e.startTime}${e.endTime ? `–${e.endTime}` : ""}`;
   return text;
+}
+
+export const repeatNames: Record<EventRepeat, string> = {
+  none: "Does not repeat",
+  weekly: "Every week",
+  fortnightly: "Every 2 weeks",
+  monthly: "Every month",
+  yearly: "Every year",
+};
+
+// "Repeats every week until Fri 26 Mar 2027", or "" for a one-off event.
+export function repeatText(e: Pick<SchoolEvent, "repeat" | "repeatUntil">) {
+  if (!e.repeat) return "";
+  return `Repeats ${repeatNames[e.repeat].toLowerCase()}${e.repeatUntil ? ` until ${formatDay(e.repeatUntil)}` : ""}`;
 }
 
 // "January 2027"

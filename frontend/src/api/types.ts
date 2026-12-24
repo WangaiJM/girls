@@ -400,7 +400,14 @@ export type SchoolEvent = {
   audience: Audience[];
   authorId?: string;
   authorName?: string;
+  // Repeating events only: each date comes as its own event (same id); these describe the series.
+  repeat?: Exclude<EventRepeat, "none">;
+  repeatUntil?: string; // last day a date may start; none = yearly with no end
+  seriesStartDate?: string;
+  seriesEndDate?: string;
 };
+
+export type EventRepeat = "none" | "weekly" | "fortnightly" | "monthly" | "yearly";
 
 export type Todo = {
   id: string;

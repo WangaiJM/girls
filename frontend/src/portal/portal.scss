@@ -1887,6 +1887,12 @@
   white-space: pre-line;
 }
 
+// "Repeats every week until …" under a repeating event's title.
+.event-item__repeat {
+  font-size: 1.3rem;
+  margin-top: 0.2rem;
+}
+
 .event-item__footer {
   font-size: 1.25rem;
   margin-top: 0.6rem;

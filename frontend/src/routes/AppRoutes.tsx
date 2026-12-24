@@ -17,6 +17,7 @@ import Login from "../portal/Login";
 import PortalLayout from "../portal/PortalLayout";
 import ProtectedRoute from "../portal/ProtectedRoute";
 import AuditLog from "../portal/admin/AuditLog";
+import MaintenanceSettings from "../portal/maintenance/MaintenanceSettings";
 import EmailLog from "../portal/admin/EmailLog";
 import Mailbox from "../portal/mailbox/Mailbox";
 import Messages from "../portal/admin/Messages";
@@ -177,6 +178,14 @@ const AppRoutes = () => (
         element={
           <ProtectedRoute superAdmin>
             <AuditLog />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="maintenance"
+        element={
+          <ProtectedRoute superAdmin>
+            <MaintenanceSettings />
           </ProtectedRoute>
         }
       />

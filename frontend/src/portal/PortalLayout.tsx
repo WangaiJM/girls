@@ -31,6 +31,8 @@ import { sitePage } from "../siteContent/pages/sitePage";
 import { usePageContent } from "../siteContent/usePageContent";
 import { canManageFees } from "./fees/feeOptions";
 import Avatar from "./profile/Avatar";
+import MaintenancePage from "./maintenance/MaintenancePage";
+import { useMaintenance } from "./maintenance/maintenanceOptions";
 
 // finance: shown to admins and to staff whose position is Bursar or Principal (see feeOptions.ts).
 // superAdmin: shown only to the super admin.
@@ -133,6 +135,7 @@ const menuSections: MenuSection[] = [
     links: [
       { to: "/portal/users", label: "Users", roles: ["admin"] },
       { to: "/portal/audit-log", label: "Audit Log", roles: [], superAdmin: true },
+      { to: "/portal/maintenance", label: "Maintenance Mode", roles: [], superAdmin: true },
     ],
   },
   {
@@ -203,6 +206,9 @@ const PortalLayout = () => {
     };
   }, [flyout]);
 
+  // Maintenance mode: everyone but the super admin sees the maintenance page instead of the portal.
+  const { status: maintenance } = useMaintenance();
+
   // Checked again on each page change, so the count drops after reading messages.
   useEffect(() => {
     if (user?.role !== "admin") return;
@@ -212,6 +218,7 @@ const PortalLayout = () => {
   }, [user?.role, pathname]);
 
   if (!user) return null;
+  if (maintenance?.on && !user.isSuperAdmin) return <MaintenancePage status={maintenance} />;
 
   const handleLogout = async () => {
     await logout();
@@ -443,6 +450,13 @@ const PortalLayout = () => {
               </Link>
             </div>
           </header>
+
+          {maintenance?.on && (
+            <p className="maintenance-admin-bar" role="status">
+              Maintenance mode is on: only you can use the portal; everyone else sees the maintenance page.{" "}
+              <Link to="/portal/maintenance">Open it again</Link>
+            </p>
+          )}
 
           <main className="portal__content">
             <Outlet />

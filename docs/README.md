@@ -125,6 +125,7 @@ Phase 9 was done before Phase 8 on purpose: fees with M-Pesa depend on accounts 
   - **Portal:** a side menu that can shrink to icons.
   - **Gallery:** photos can be moved between albums.
   - **Calendar:** repeating calendar events, and the calendar on phones and Google Calendar.
+  - **Maintenance mode:** the super administrator can close the portal while work is done.
 
 ---
 
@@ -150,6 +151,7 @@ Phase 9 was done before Phase 8 on purpose: fees with M-Pesa depend on accounts 
 - **Private records:** results, fees, attendance and photos are only shown to people who are logged in, and only to those who should see them. A parent sees only her own daughters.
 - **Locked out at once:** a switched-off account is locked out immediately, including students who leave the school.
 - **A record of every change:** the audit log records every change and every login: who, what and when. It can't be edited.
+- **Maintenance mode:** while the system is being worked on (for example when the school's data is first imported), the super administrator can close the portal with one switch. Everyone else sees a "We'll be back soon" page with a message and the expected time back, and can't log in. The public website stays open with a short notice, and M-Pesa payments are still received.
 - **Risky actions are limited:** sensitive actions (managing administrator accounts, undoing a promotion, restoring a web page) are limited to the super administrator.
 - **Passwords:** they are stored scrambled, and a password reset link works once and only for an hour.
 - **Email:** emails never contain marks or other private details. They link to the portal instead.

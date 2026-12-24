@@ -147,7 +147,8 @@ const Contacts = () => {
           Object.fromEntries(err.details.map((detail) => [detail.field, detail.message])) as ContactErrors,
         );
         setSubmissionStatus("Please correct the highlighted fields and try again.");
-      } else if (err instanceof ApiRequestError && err.status === 429) {
+      } else if (err instanceof ApiRequestError && (err.status === 429 || err.status === 503)) {
+        // Too many messages, or the school system is being updated (maintenance mode).
         setSubmissionStatus(err.message);
       } else {
         setSubmissionStatus(

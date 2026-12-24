@@ -3,6 +3,7 @@ import AuthProvider from "./auth/AuthProvider";
 import Footer from "./components/Footer/Footer";
 import Header from "./components/Header/Header";
 import PageSeo from "./components/PageSeo/PageSeo";
+import MaintenanceBar from "./portal/maintenance/MaintenanceBar";
 import AppRoutes from "./routes/AppRoutes";
 import { useSiteIcon } from "./siteContent/useSiteIcon";
 
@@ -24,6 +25,7 @@ export const Layout = () => {
   return (
     <>
       <PageSeo />
+      {pathname !== "/login" && <MaintenanceBar />}
       <Header />
       <main>
         <AppRoutes />

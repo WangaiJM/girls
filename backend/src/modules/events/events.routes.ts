@@ -3,14 +3,16 @@
 // Public upcoming events also show on the website's Home page.
 // A repeating event is one saved event; each of its dates is sent as its own event (same id,
 // that date's startDate/endDate) with seriesStartDate/seriesEndDate for editing the series.
-import { Router } from "express";
+import { randomBytes } from "node:crypto";
+import { Router, type Request } from "express";
 import { z } from "zod";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { AUDIENCES } from "../announcements/announcement.model.js";
 import { todayInKenya } from "../attendance/attendance.model.js";
-import type { UserDoc } from "../users/user.model.js";
+import { User, type UserDoc } from "../users/user.model.js";
 import { EVENT_CATEGORIES, SchoolEvent } from "./event.model.js";
+import { calendarFeed } from "./ical.js";
 import { REPEATS, addDays, isOccurrence, occurrences, repeatProblem, seriesLastDate } from "./repeat.js";
 
 const router = Router();
@@ -148,6 +150,73 @@ router.get("/public", async (_req, res) => {
   res.json({ events: next.map((e) => ({ ...e, authorId: undefined })) });
 });
 
+// ---------- Calendar feed (iCal) ----------
+
+// The events a user may see: staff and admins everything, students and parents their role + public.
+function audienceFilter(role: string): Record<string, unknown> {
+  return role === "student" || role === "parent" ? { audience: { $in: [role, "public"] } } : {};
+}
+
+// The feed covers the last 2 months and the next 18.
+const FEED_DAYS_BACK = 61;
+const FEED_DAYS_AHEAD = 549;
+
+// GET /api/events/feed/<token>.ics — the user's calendar for Google Calendar, iPhones, Outlook.
+// No login: calendar apps can't log in, so the secret in the address is the key. A link that
+// was reset, or a switched-off account, gets 404.
+router.get("/feed/:file", async (req, res) => {
+  const token = String(req.params.file).replace(/\.ics$/, "");
+  if (!/^[a-f0-9]{48}$/.test(token)) throw new ApiError(404, "Calendar not found.");
+  const user = await User.findOne({ calendarToken: token, isActive: true }).select("role");
+  if (!user) throw new ApiError(404, "Calendar not found.");
+
+  const today = todayInKenya();
+  const from = addDays(today, -FEED_DAYS_BACK);
+  const to = addDays(today, FEED_DAYS_AHEAD);
+  const events = (await SchoolEvent.find({ ...rangeFilter(from, to), ...audienceFilter(user.role) })
+    .sort({ startDate: 1 })
+    .limit(2000)
+    .lean()) as unknown as (EventRecord & { updatedAt?: Date })[];
+  const dates = events.flatMap((e) =>
+    occurrences(e, from, to).map((on) => ({ ...eventView(e, on), updatedAt: e.updatedAt })),
+  );
+
+  res.set("Content-Type", "text/calendar; charset=utf-8");
+  res.set("Content-Disposition", 'inline; filename="petal-girls-calendar.ics"');
+  res.set("Cache-Control", "private, max-age=900");
+  res.send(calendarFeed("Petal Girls Senior School", dates.slice(0, 3000)));
+});
+
+// The address of a user's feed, on the same address the request came to (the API's own).
+function feedUrl(req: Request, token: string) {
+  return `${req.protocol}://${req.get("host")}/api/events/feed/${token}.ics`;
+}
+
+// GET /api/events/feed — my feed link, or null when I haven't made one.
+router.get("/feed", requireAuth, async (req, res) => {
+  const me = await User.findById(req.user!._id).select("+calendarToken");
+  res.json({ url: me?.calendarToken ? feedUrl(req, me.calendarToken) : null });
+});
+
+// POST /api/events/feed — makes my feed link, or a new one (the old link stops working).
+router.post("/feed", requireAuth, async (req, res) => {
+  const token = randomBytes(24).toString("hex");
+  const hadOne = await User.exists({ _id: req.user!._id, calendarToken: { $exists: true } });
+  await User.updateOne({ _id: req.user!._id }, { calendarToken: token });
+  res.json({
+    url: feedUrl(req, token),
+    message: hadOne
+      ? "New link made. The old link no longer works: add the new one to your calendar."
+      : "Your calendar link is ready.",
+  });
+});
+
+// DELETE /api/events/feed — turns my feed off.
+router.delete("/feed", requireAuth, async (req, res) => {
+  await User.updateOne({ _id: req.user!._id }, { $unset: { calendarToken: 1 } });
+  res.json({ message: "Calendar link turned off. Calendars using it will stop updating." });
+});
+
 // ---------- Logged-in users ----------
 
 // GET /api/events?from=2027-01-01&to=2027-01-31 — events that overlap the range.
@@ -155,9 +224,7 @@ router.get("/", requireAuth, async (req, res) => {
   const { from, to } = rangeSchema.parse(req.query);
   if (from > to) throw new ApiError(400, "The start date must be before the end date.");
 
-  const role = req.user!.role;
-  const filter = rangeFilter(from, to);
-  if (role === "student" || role === "parent") filter.audience = { $in: [role, "public"] };
+  const filter = { ...rangeFilter(from, to), ...audienceFilter(req.user!.role) };
 
   const events = (await SchoolEvent.find(filter)
     .sort({ startDate: 1, startTime: 1 })

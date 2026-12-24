@@ -1887,6 +1887,12 @@
   white-space: pre-line;
 }
 
+// "Repeats every week until …" under a repeating event's title.
+.event-item__repeat {
+  font-size: 1.3rem;
+  margin-top: 0.2rem;
+}
+
 .event-item__footer {
   font-size: 1.25rem;
   margin-top: 0.6rem;
@@ -3708,6 +3714,25 @@ label.portal-button.is-disabled {
     &.danger {
       color: #b00020;
     }
+  }
+}
+
+// "Move" open on a photo: the album list and its buttons under the photo's own buttons.
+.photo-admin-card__move {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem;
+  border-radius: 6px;
+  background: #faf7fa;
+
+  select {
+    font: inherit;
+    font-size: 1.3rem;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: #fff;
   }
 }
 

@@ -251,6 +251,7 @@ Status key: ✅ done · 🔜 next · ⏳ planned
 - A month view (Monday first) with the month's events listed below; click a day to see only that day. On phones each day shows a dot instead of event names.
 - Each event has a title, type (term dates, exams, meeting, sports, holiday, other), a date or date range, optional times and place, details, and an **audience** like announcements: website, staff, students, parents.
 - Admins and staff add events. Staff change only their own; admins change any.
+- **Repeating events** (added later): every week, every 2 weeks, every month or every year, until a chosen date (yearly ones may repeat with no end; at most two years otherwise). Each date shows on the calendar, the dashboard and the Home page. A date can be changed or removed on its own (**Edit this date** / **Delete this date**: a changed date becomes an event of its own), or the whole series at once. A monthly event on the 31st skips months without one; 29 February only repeats in leap years.
 - Staff and admins see every event, so they can plan around them. Students and parents see events for their role and public ones.
 - **Website:** the next 4 public events show as **Upcoming Events** on the Home page, below News & Announcements, as cards with a date tile and a tag coloured by category (term dates, exams, meeting, sports, holiday, other), the time, place and up to four lines of description. The section is hidden when there are none.
 
@@ -408,7 +409,7 @@ _The principal's own mailbox (principal@), inside the portal under Communication
 **In the portal** (**Website → Gallery**, admins only)
 - Create an album (title, date of the event, description). It stays a **draft**, hidden from the website, until it is published, so photos can be uploaded and captioned first.
 - Add many photos at once. Each one is shrunk in the browser before upload (a 6 MB phone photo becomes about 250 KB) and a small copy is made for the grids. JPG, PNG and WebP are accepted.
-- Caption photos, reorder them (drag a photo to its new place, or use the ← → buttons on keyboards and phones; added later), choose the album's cover (otherwise its first photo), delete photos, publish or hide the album, and delete it with its photos. An album whose last photo is deleted is hidden automatically.
+- Caption photos, reorder them (drag a photo to its new place, or use the ← → buttons on keyboards and phones; added later), choose the album's cover (otherwise its first photo), move a photo (with its caption) to the end of another album, delete photos, publish or hide the album, and delete it with its photos. An album whose last photo is deleted or moved away is hidden automatically.
 - The Gallery's heading and introduction are edited under **Website Pages → Gallery**.
 - Photos are stored in the database like the other website pictures, apart from the Media Library.
 - The 15 photos the Gallery showed before were loaded into a first album, "Life at Petal Girls School", with a one-off script.
@@ -460,11 +461,11 @@ _Planned, not built yet. Some parents pay fees by card, and donors (many abroad)
 These are known follow-ups, deliberately left simple for now:
 
 - **Email:** switch the school's mailbox on in the live server's settings (already tested). Later: an unsubscribe option for announcement emails, email templates editable in the portal, and SMS for urgent messages.
-- **Gallery:** moving a photo to another album, and showing an album's photos on other pages.
+- **Gallery:** moving several photos at once (one at a time today), and showing an album's photos on other pages.
 - **Announcements:** pictures inside the text (today they show below it), and formatting in the HTML email (today the email gets plain text).
 - **Student import:** if the school's own spreadsheet uses different column names, add a column-matching step; optionally allow updating existing students from a file. Excel (.xlsx) upload if CSV proves awkward.
 - **Results and reports:** subject analysis (e.g. how each subject did across classes and terms); remark suggestions by level; a position in class on the report card (if the school wants it); later, one Reports page listing every report a user can open.
-- **Calendar and to-do:** repeating events, exporting to Google Calendar (iCal), email reminders for tasks due (needs a scheduled job on the server), and turning an event into a to-do.
+- **Calendar and to-do:** exporting to Google Calendar (iCal), email reminders for tasks due (needs a scheduled job on the server), and turning an event into a to-do.
 - **Timetable:** Saturday lessons (only Monday to Friday today), and a whole-school view to spot clashes.
 - **Attendance:** taking it per lesson instead of once a day; an email or SMS when an absence is corrected; SMS to parents instead of only email.
 - **Website pages:** more than one undo step (a version history); a preview before publishing; new page sections or whole new pages (today each page's layout is fixed and only its content changes).

@@ -1,5 +1,7 @@
 // The school calendar: a month grid with the month's events listed below.
 // Click a day to see just that day. Admins and staff add events; staff change only their own.
+// A repeating event shows on each of its dates; each date can be changed or removed on its own,
+// or the whole series at once.
 import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import type { SchoolEvent } from "../../api/types";
@@ -12,6 +14,7 @@ import {
   formatDay,
   monthGrid,
   monthTitle,
+  repeatText,
   todayKey,
   weekdayNames,
 } from "./calendarOptions";
@@ -34,6 +37,7 @@ const Calendar = () => {
   // The form is open when adding (editing = null) or editing (editing = the event).
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<SchoolEvent | null>(null);
+  const [onlyDate, setOnlyDate] = useState(false); // editing one date of a repeating event
 
   const days = monthGrid(year, month);
   const from = days[0].key;
@@ -61,8 +65,9 @@ const Calendar = () => {
     setSelectedDay(todayKey());
   };
 
-  const openForm = (event: SchoolEvent | null) => {
+  const openForm = (event: SchoolEvent | null, justThisDate = false) => {
     setEditing(event);
+    setOnlyDate(justThisDate);
     setFormOpen(true);
     setMessage("");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -75,11 +80,18 @@ const Calendar = () => {
     setReloadCount(reloadCount + 1);
   };
 
-  const deleteEvent = async (event: SchoolEvent) => {
-    if (!window.confirm(`Delete "${event.title}"?`)) return;
+  // justThisDate: take one date out of a repeating event; otherwise delete the event (all its dates).
+  const deleteEvent = async (event: SchoolEvent, justThisDate = false) => {
+    const question = justThisDate
+      ? `Remove "${event.title}" on ${formatDay(event.startDate)} only? Its other dates stay.`
+      : event.repeat
+        ? `Delete "${event.title}" and all its dates?`
+        : `Delete "${event.title}"?`;
+    if (!window.confirm(question)) return;
     setMessage("");
     try {
-      const res = await api<{ message: string }>(`/events/${event.id}`, { method: "DELETE" });
+      const path = justThisDate ? `/events/${event.id}/dates/${event.startDate}` : `/events/${event.id}`;
+      const res = await api<{ message: string }>(path, { method: "DELETE" });
       setMessage(res.message);
       setReloadCount(reloadCount + 1);
     } catch (err) {
@@ -108,8 +120,9 @@ const Calendar = () => {
 
       {formOpen && (
         <EventForm
-          key={editing?.id ?? "new"}
+          key={editing ? `${editing.id}-${editing.startDate}-${onlyDate}` : "new"}
           event={editing ?? undefined}
+          onlyDate={onlyDate}
           startDate={selectedDay || undefined}
           onSaved={handleSaved}
           onCancel={() => setFormOpen(false)}
@@ -146,7 +159,7 @@ const Calendar = () => {
             >
               <span className="calendar__date">{d.day}</span>
               {dayEvents.slice(0, 3).map((e) => (
-                <span key={e.id} className={`calendar__chip calendar__chip--${e.category}`}>{e.title}</span>
+                <span key={`${e.id}-${e.startDate}`} className={`calendar__chip calendar__chip--${e.category}`}>{e.title}</span>
               ))}
               {dayEvents.length > 3 && <span className="calendar__more">+{dayEvents.length - 3} more</span>}
               {dayEvents.length > 0 && <span className="calendar__dot" aria-hidden="true" />}
@@ -167,23 +180,36 @@ const Calendar = () => {
       ) : (
         <div className="event-list">
           {listed.map((e) => (
-            <article key={e.id} className={`event-item event-item--${e.category}`}>
+            <article key={`${e.id}-${e.startDate}`} className={`event-item event-item--${e.category}`}>
               <p className="event-item__meta">
                 <span className="portal-status">{categoryNames[e.category]}</span> {eventWhen(e)}
                 {e.location && ` · ${e.location}`}
               </p>
               <h4>{e.title}</h4>
+              {e.repeat && <p className="portal-muted event-item__repeat">{repeatText(e)}</p>}
               {e.description && <p className="event-item__body">{e.description}</p>}
               {canAdd && (
                 <p className="portal-muted event-item__footer">
                   For: {e.audience.map((a) => audienceNames[a]).join(", ")}
                   {e.authorName && ` · added by ${e.authorName}`}
-                  {canChange(e) && (
+                  {canChange(e) && !e.repeat && (
                     <>
                       {" · "}
                       <button type="button" className="link-button" onClick={() => openForm(e)}>Edit</button>
                       {" · "}
                       <button type="button" className="link-button" onClick={() => deleteEvent(e)}>Delete</button>
+                    </>
+                  )}
+                  {canChange(e) && e.repeat && (
+                    <>
+                      {" · "}
+                      <button type="button" className="link-button" onClick={() => openForm(e, true)}>Edit this date</button>
+                      {" · "}
+                      <button type="button" className="link-button" onClick={() => openForm(e)}>Edit series</button>
+                      {" · "}
+                      <button type="button" className="link-button" onClick={() => deleteEvent(e, true)}>Delete this date</button>
+                      {" · "}
+                      <button type="button" className="link-button" onClick={() => deleteEvent(e)}>Delete series</button>
                     </>
                   )}
                 </p>

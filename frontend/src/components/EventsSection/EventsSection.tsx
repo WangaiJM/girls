@@ -35,7 +35,7 @@ const EventsSection = () => {
         {events.map((e) => {
           const start = startParts(e.startDate);
           return (
-            <li key={e.id} className={`home-event home-event--${e.category}`}>
+            <li key={`${e.id}-${e.startDate}`} className={`home-event home-event--${e.category}`}>
               <div className="home-event__date" aria-hidden="true">
                 <span>{start.month}</span>
                 <strong>{start.day}</strong>

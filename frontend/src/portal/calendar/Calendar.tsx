@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import type { SchoolEvent } from "../../api/types";
 import { useAuth } from "../../auth/authContext";
+import CalendarFeed from "./CalendarFeed";
 import EventForm from "./EventForm";
 import {
   categoryNames,
@@ -38,6 +39,7 @@ const Calendar = () => {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<SchoolEvent | null>(null);
   const [onlyDate, setOnlyDate] = useState(false); // editing one date of a repeating event
+  const [feedOpen, setFeedOpen] = useState(false); // "Add to my calendar" (iCal link)
 
   const days = monthGrid(year, month);
   const from = days[0].key;
@@ -113,10 +115,19 @@ const Calendar = () => {
     <div>
       <div className="portal-heading">
         <h2>School Calendar</h2>
-        {canAdd && !formOpen && (
-          <button type="button" className="portal-button" onClick={() => openForm(null)}>Add event</button>
-        )}
+        <div className="portal-heading__side">
+          {!feedOpen && (
+            <button type="button" className="portal-button portal-button--light" onClick={() => setFeedOpen(true)}>
+              Add to my calendar
+            </button>
+          )}
+          {canAdd && !formOpen && (
+            <button type="button" className="portal-button" onClick={() => openForm(null)}>Add event</button>
+          )}
+        </div>
       </div>
+
+      {feedOpen && <CalendarFeed onClose={() => setFeedOpen(false)} />}
 
       {formOpen && (
         <EventForm

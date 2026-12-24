@@ -44,6 +44,8 @@ app.use(cors({ origin: env.FRONTEND_URL, credentials: true, exposedHeaders: ["Co
 app.use("/api/mailbox/send", express.json({ limit: "15mb" }));
 app.use(express.json({ limit: "2mb" }));
 app.use(cookieParser());
+// Calendar feed links carry a secret: keep it out of the request log.
+morgan.token("url", (req: express.Request) => (req.originalUrl ?? req.url ?? "").replace(/(\/api\/events\/feed\/)[a-f0-9]+/, "$1…"));
 app.use(morgan(isProduction ? "combined" : "dev"));
 
 // Records every change made by a logged-in user, once the response is sent (see audit.ts).

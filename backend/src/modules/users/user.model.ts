@@ -39,6 +39,10 @@ const userSchema = new Schema(
     resetTokenHash: { type: String, select: false },
     resetTokenExpires: { type: Date, select: false },
     resetLinkSentAt: { type: Date, select: false },
+    // The secret in this user's calendar feed link (School Calendar → Add to my calendar).
+    // Kept as it is (not hashed) so the user can see their link again; it only shows calendar
+    // events they can already see, and can be reset at any time.
+    calendarToken: { type: String, select: false, index: { unique: true, sparse: true } },
   },
   { timestamps: true },
 );

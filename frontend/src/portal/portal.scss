@@ -1742,6 +1742,17 @@
     text-align: center;
     margin: 0;
   }
+
+  // Phones: the month name shrinks so the Today button stays on the screen.
+  @media (max-width: 480px) {
+    gap: 0.6rem;
+
+    h3 {
+      flex: 1;
+      min-width: 0;
+      font-size: 1.6rem;
+    }
+  }
 }
 
 .calendar {
@@ -1885,6 +1896,35 @@
 
 .event-item__body {
   white-space: pre-line;
+}
+
+// School Calendar → Add to my calendar: the private iCal link and how to add it.
+.calendar-feed__link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin: 1rem 0;
+
+  input {
+    flex: 1 1 30rem;
+    min-width: 0;
+    font: inherit;
+    font-size: 1.35rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: #faf7fa;
+  }
+}
+
+.calendar-feed__steps {
+  margin: 0 0 1.2rem;
+  padding-left: 2rem;
+  line-height: 1.6;
+
+  li + li {
+    margin-top: 0.4rem;
+  }
 }
 
 // "Repeats every week until …" under a repeating event's title.

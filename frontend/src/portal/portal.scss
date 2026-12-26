@@ -112,8 +112,13 @@
   }
 }
 
+// Only as tall as its items, so Log out comes right after the last one. When they don't fit in the
+// window, this list scrolls and Log out stays in view.
 .portal__menu-items {
-  flex: 1;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .portal__menu-icon {
@@ -180,6 +185,7 @@
 }
 
 .portal__logout {
+  flex-shrink: 0;
   margin-top: 1.6rem;
 }
 
@@ -212,9 +218,31 @@
   }
 }
 
+// Computers: the menu stays in view while the page scrolls, so Log out is always at hand.
+@media (min-width: 1025px) {
+  .portal__menu {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    max-height: 100vh;
+    border-right: none;
+  }
+
+  // The line between menu and page, drawn here so it runs the full height.
+  .portal__main {
+    border-left: 1px solid #f4ecf1;
+  }
+}
+
 // ---------- Icons-only menu (computers; the class is only set above 1024px) ----------
 .portal__menu.is-collapsed {
   width: 8rem;
+  max-height: none;
+
+  // Scrolling would cut off the pop-outs.
+  .portal__menu-items {
+    overflow: visible;
+  }
 
   .portal__brand {
     justify-content: center;
@@ -480,7 +508,6 @@
     z-index: 50;
     width: 28rem;
     max-width: 85vw;
-    overflow-y: auto;
     background: #fff;
     border-right: none;
     box-shadow: 0 0 3rem rgb(0 0 0 / 15%);
@@ -1442,6 +1469,10 @@
   .portal__overlay,
   .no-print {
     display: none !important;
+  }
+
+  .portal__main {
+    border: none;
   }
 
   .portal__content {

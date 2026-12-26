@@ -23,6 +23,7 @@ import { Payment } from "../fees/payment.model.js";
 import { darajaTimestamp } from "./daraja.js";
 import { SIMULATE_CANCEL_PHONE, checkPrompt, displayPhone, normalisePhone, receivePaybillPayment, startPrompt } from "./mpesa.js";
 import { MpesaPrompt, MpesaTransaction, PAYBILL_STATUSES, PROMPT_STATUSES } from "./mpesa.model.js";
+import { namesFor, type ShowName } from "../users/hiddenUsers.js";
 
 const router = Router();
 router.use(requireAuth);
@@ -76,7 +77,7 @@ type PromptLike = {
   createdAt: Date;
 };
 
-function promptView(p: PromptLike) {
+function promptView(p: PromptLike, showName: ShowName) {
   return {
     id: String(p._id),
     student: studentRef(p.student as StudentRef),
@@ -86,7 +87,7 @@ function promptView(p: PromptLike) {
     resultDesc: p.resultDesc ?? undefined,
     mpesaCode: p.mpesaCode ?? undefined,
     receiptNo: receiptOf(p.payment),
-    requestedByName: p.requestedByName ?? undefined,
+    requestedByName: showName(p.requestedByName),
     simulated: Boolean(p.simulated),
     createdAt: p.createdAt,
   };
@@ -108,7 +109,7 @@ type TransactionLike = {
   createdAt: Date;
 };
 
-function transactionView(t: TransactionLike) {
+function transactionView(t: TransactionLike, showName: ShowName) {
   return {
     id: String(t._id),
     mpesaCode: t.transId,
@@ -119,7 +120,7 @@ function transactionView(t: TransactionLike) {
     status: t.status,
     student: studentRef(t.student as StudentRef),
     receiptNo: receiptOf(t.payment),
-    resolvedByName: t.resolvedByName ?? undefined,
+    resolvedByName: showName(t.resolvedByName),
     note: t.note ?? undefined,
     simulated: Boolean(t.simulated),
     createdAt: t.createdAt,
@@ -153,7 +154,7 @@ router.post("/prompts", promptLimiter, async (req, res) => {
 
   const prompt = await startPrompt({ student, phone, amount: data.amount, user: req.user! });
   res.status(201).json({
-    prompt: promptView((await loadPrompt(prompt._id))!),
+    prompt: promptView((await loadPrompt(prompt._id))!, await namesFor(req.user)),
     message: `Prompt sent to ${displayPhone(phone)}. Enter the M-Pesa PIN on that phone to pay ${ksh(data.amount)}.`,
   });
 });
@@ -166,7 +167,7 @@ router.get("/prompts/:id", async (req, res) => {
     throw new ApiError(403, "You can only follow prompts you sent.");
   }
   await checkPrompt(found._id);
-  res.json({ prompt: promptView((await loadPrompt(found._id))!) });
+  res.json({ prompt: promptView((await loadPrompt(found._id))!, await namesFor(req.user)) });
 });
 
 // GET /api/mpesa/prompts?status=pending — the latest prompts, for the bursar.
@@ -180,7 +181,8 @@ router.get("/prompts", requireFinance, async (req, res) => {
     .populate("student", studentFields)
     .populate("payment", "receiptNo")
     .lean();
-  res.json({ prompts: prompts.map(promptView) });
+  const showName = await namesFor(req.user);
+  res.json({ prompts: prompts.map((p) => promptView(p, showName)) });
 });
 
 // GET /api/mpesa/paybill?status=unmatched — payments made straight to the paybill.
@@ -194,8 +196,9 @@ router.get("/paybill", requireFinance, async (req, res) => {
     .populate("student", studentFields)
     .populate("payment", "receiptNo")
     .lean();
+  const showName = await namesFor(req.user);
   res.json({
-    transactions: transactions.map(transactionView),
+    transactions: transactions.map((t) => transactionView(t, showName)),
     unmatched: await MpesaTransaction.countDocuments({ status: "unmatched" }),
   });
 });

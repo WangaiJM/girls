@@ -21,7 +21,7 @@ const router = Router();
 
 function requireMailbox(req: Request, _res: Response, next: NextFunction) {
   if (!mailboxConfigured) throw new ApiError(503, "The principal's mailbox isn't set up on the server yet.");
-  if (!canUseMailbox(req.user)) throw new ApiError(403, "Only the principal and the super admin can open this mailbox.");
+  if (!canUseMailbox(req.user)) throw new ApiError(403, "Only the principal and the author can open this mailbox.");
   next();
 }
 

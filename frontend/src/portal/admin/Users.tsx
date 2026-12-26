@@ -250,7 +250,7 @@ const Users = () => {
                     <td>{user.phone}</td>
                     <td>{user.isActive ? "Active" : "Deactivated"}</td>
                     <td className="portal-table__actions">
-                      {!manageable && <small className="portal-muted">Super admin only</small>}
+                      {!manageable && <small className="portal-muted">View only</small>}
                       {manageable && <button type="button" onClick={() => openEditForm(user)}>Edit</button>}
                       {!isMe && manageable && (
                         <>

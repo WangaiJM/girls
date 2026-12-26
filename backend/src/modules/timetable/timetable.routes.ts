@@ -12,6 +12,7 @@ import { TeachingAssignment } from "../subjects/teachingAssignment.model.js";
 import type { UserDoc } from "../users/user.model.js";
 import { BellSchedule, getPeriods, type Period } from "./bellSchedule.model.js";
 import { DAYS, DAY_NAMES, TimetableEntry } from "./timetableEntry.model.js";
+import { personFor } from "../users/hiddenUsers.js";
 
 const router = Router();
 router.use(requireAuth);
@@ -51,7 +52,7 @@ type EntryRecord = {
 };
 
 // Lessons matching the filter, each with its class, subject and (from Subject Teachers) teacher.
-async function loadEntries(filter: Record<string, unknown>) {
+async function loadEntries(filter: Record<string, unknown>, viewer: UserDoc) {
   const entries = (await TimetableEntry.find(filter)
     .populate("schoolClass", "grade stream year")
     .populate("subject", "name")
@@ -59,7 +60,7 @@ async function loadEntries(filter: Record<string, unknown>) {
 
   const assignmentFilter: Record<string, unknown> = { schoolClass: { $in: entries.map((e) => e.schoolClass?._id) } };
   const assignments = (await TeachingAssignment.find(assignmentFilter)
-    .populate("teacher", "firstName lastName")
+    .populate(personFor(viewer, "teacher"))
     .lean()) as unknown as { schoolClass: unknown; subject: unknown; teacher: { firstName: string; lastName: string } | null }[];
   const teacherByKey = new Map(
     assignments.map((a) => [`${String(a.schoolClass)}|${String(a.subject)}`, a.teacher ? `${a.teacher.firstName} ${a.teacher.lastName}` : undefined]),
@@ -150,7 +151,7 @@ router.get("/mine", async (req, res) => {
     const entries =
       assignments.length === 0
         ? []
-        : await loadEntries({ $or: assignments.map((a) => ({ schoolClass: a.schoolClass, subject: a.subject })) });
+        : await loadEntries({ $or: assignments.map((a) => ({ schoolClass: a.schoolClass, subject: a.subject })) }, user);
     res.json({ periods, timetables: [{ title: "My lessons", showClass: true, entries }] });
     return;
   }
@@ -166,7 +167,7 @@ router.get("/mine", async (req, res) => {
     timetables.push({
       title: user.role === "parent" ? `${s.firstName} ${s.lastName} · ${className(schoolClass)}` : className(schoolClass),
       showClass: false,
-      entries: await loadEntries({ schoolClass: schoolClass._id }),
+      entries: await loadEntries({ schoolClass: schoolClass._id }, req.user!),
     });
   }
   res.json({ periods, timetables });
@@ -180,7 +181,7 @@ router.get("/class/:classId", async (req, res) => {
   res.json({
     className: `${className(schoolClass)} (${schoolClass.year})`,
     periods: (await getPeriods()).map(periodView),
-    entries: await loadEntries({ schoolClass: schoolClass._id }),
+    entries: await loadEntries({ schoolClass: schoolClass._id }, req.user!),
   });
 });
 
@@ -216,7 +217,7 @@ router.put("/class/:classId/slot", requireRole("admin"), async (req, res) => {
       period: period._id,
       schoolClass: { $ne: schoolClass._id },
       $or: theirLessons.map((a) => ({ schoolClass: a.schoolClass, subject: a.subject })),
-    });
+    }, req.user!);
     if (others.length > 0) {
       const o = others[0];
       warning = `Note: ${o.teacherName ?? "this teacher"} also teaches ${o.subjectName} to ${o.className} on ${DAY_NAMES[data.day]}, ${period.name}.`;

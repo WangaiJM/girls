@@ -147,7 +147,7 @@ const StudentStatement = ({ statement, showName = true, invoiceActions, invoiceF
                       <Link to={`/portal/fees/receipts/${p.id}`} title="Open the receipt to print it">{p.receiptNo}</Link>
                       {p.isVoid && (
                         <small className="fee-void-note">
-                          Voided by {p.voidedByName}: {p.voidReason}
+                          Voided{p.voidedByName && ` by ${p.voidedByName}`}: {p.voidReason}
                         </small>
                       )}
                     </td>

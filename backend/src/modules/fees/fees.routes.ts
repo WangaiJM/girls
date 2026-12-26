@@ -32,6 +32,7 @@ import {
 } from "./feeHelpers.js";
 import { PAYMENT_METHODS, Payment } from "./payment.model.js";
 import { lastReminder, planReminders, sendReminders } from "./feeReminders.js";
+import { namesFor } from "../users/hiddenUsers.js";
 
 const router = Router();
 router.use(requireAuth);
@@ -376,7 +377,7 @@ const minBalanceSchema = z.coerce.number().int().min(1, "The smallest balance mu
 router.get("/reminders/preview", requireFinance, async (req, res) => {
   const minBalance = minBalanceSchema.parse(req.query.minBalance ?? 1);
   const { rows } = await planReminders(minBalance);
-  res.json({ minBalance, rows, emails: rows.reduce((sum, row) => sum + row.parents, 0), ...(await lastReminder()) });
+  res.json({ minBalance, rows, emails: rows.reduce((sum, row) => sum + row.parents, 0), ...(await lastReminder(req.user!)) });
 });
 
 // POST /api/fees/reminders { minBalance } — email the parents (at most once every 7 days).
@@ -473,7 +474,8 @@ router.get("/students/:id/statement", async (req, res) => {
   // Voided payments are shown to the bursar only; to parents they would just be confusing.
   const paymentFilter: Record<string, unknown> = { student: student._id };
   if (!finance) paymentFilter.isVoid = false;
-  const payments = (await Payment.find(paymentFilter).sort({ date: 1, createdAt: 1 }).lean()).map(paymentView);
+  const showName = await namesFor(req.user);
+  const payments = (await Payment.find(paymentFilter).sort({ date: 1, createdAt: 1 }).lean()).map((p) => paymentView(p, showName));
 
   // One list of charges and payments by date; on the same day the charge comes first.
   const entries = [
@@ -540,7 +542,7 @@ router.get("/payments/:id/receipt", async (req, res) => {
   const paid = earlier.reduce((sum, p) => sum + p.amount, 0);
 
   const c = student.schoolClass as unknown as { grade: number; stream: string; year: number } | null;
-  const view = paymentView(payment);
+  const view = paymentView(payment, await namesFor(req.user));
   // Safaricom's prompt id means nothing to parents (the M-Pesa code replaces it when it arrives).
   if (view.reference && isPromptId(view.reference)) view.reference = undefined;
   res.json({
@@ -611,7 +613,7 @@ router.post("/payments", requireFinance, async (req, res) => {
   const emailedTo = data.emailParents ? await emailReceipt(student, payment, balance) : 0;
 
   res.status(201).json({
-    payment: paymentView(payment),
+    payment: paymentView(payment, await namesFor(req.user)),
     balance,
     message:
       `Payment of ${ksh(payment.amount)} recorded on receipt ${payment.receiptNo}.` +
@@ -632,6 +634,7 @@ router.get("/payments", requireFinance, async (req, res) => {
     .populate("student", "admissionNo firstName middleName lastName")
     .lean();
 
+  const showName = await namesFor(req.user);
   const byMethod: Record<string, number> = {};
   let total = 0;
   for (const p of payments) {
@@ -646,7 +649,7 @@ router.get("/payments", requireFinance, async (req, res) => {
     payments: payments.map((p) => {
       const s = p.student as unknown as ({ _id: unknown; admissionNo: string } & NamedStudent) | null;
       return {
-        ...paymentView(p),
+        ...paymentView(p, showName),
         student: s ? { id: String(s._id), admissionNo: s.admissionNo, name: fullName(s) } : undefined,
       };
     }),
@@ -667,7 +670,7 @@ router.post("/payments/:id/void", requireFinance, async (req, res) => {
   payment.voidReason = reason;
   await payment.save();
   res.locals.auditLabel = `Receipt ${payment.receiptNo}`; // for the audit log
-  res.json({ payment: paymentView(payment), message: `Receipt ${payment.receiptNo} voided.` });
+  res.json({ payment: paymentView(payment, await namesFor(req.user)), message: `Receipt ${payment.receiptNo} voided.` });
 });
 
 export default router;

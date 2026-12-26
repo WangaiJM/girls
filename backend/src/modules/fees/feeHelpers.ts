@@ -9,6 +9,7 @@ import { Student } from "../students/student.model.js";
 import { User, type UserDoc } from "../users/user.model.js";
 import { Invoice } from "./invoice.model.js";
 import { type PaymentMethod, Payment, nextReceiptNo } from "./payment.model.js";
+import { type ShowName } from "../users/hiddenUsers.js";
 
 export type NamedStudent = { firstName: string; middleName?: string | null; lastName: string };
 export const fullName = (s: NamedStudent) => [s.firstName, s.middleName, s.lastName].filter(Boolean).join(" ");
@@ -84,7 +85,8 @@ export type PaymentLike = {
   voidReason?: string | null;
 };
 
-export function paymentView(p: PaymentLike) {
+// `showName` comes from namesFor(viewer).
+export function paymentView(p: PaymentLike, showName: ShowName) {
   return {
     id: String(p._id),
     receiptNo: p.receiptNo,
@@ -93,10 +95,10 @@ export function paymentView(p: PaymentLike) {
     reference: p.reference ?? undefined,
     date: p.date,
     note: p.note ?? undefined,
-    recordedByName: p.recordedByName ?? undefined,
+    recordedByName: showName(p.recordedByName),
     isVoid: p.isVoid,
     voidedAt: p.voidedAt ?? undefined,
-    voidedByName: p.voidedByName ?? undefined,
+    voidedByName: showName(p.voidedByName),
     voidReason: p.voidReason ?? undefined,
   };
 }

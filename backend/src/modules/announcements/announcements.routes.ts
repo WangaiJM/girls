@@ -11,6 +11,7 @@ import { User, type UserDoc } from "../users/user.model.js";
 import { AUDIENCES, Announcement, liveFilter } from "./announcement.model.js";
 import { AnnouncementFile, MAX_ATTACHMENTS } from "./announcementFile.model.js";
 import { attachmentLines, emailParagraphs } from "./announcementText.js";
+import { personFor } from "../users/hiddenUsers.js";
 
 const router = Router();
 
@@ -66,7 +67,7 @@ function toJson(announcement: AnnouncementRecord) {
     pinned: announcement.pinned,
     publishAt: announcement.publishAt,
     expiresAt: announcement.expiresAt,
-    authorId: String(author?._id ?? announcement.author),
+    authorId: String(author?._id ?? announcement.author ?? ""),
     authorName: author?.firstName ? `${author.firstName} ${author.lastName}` : undefined,
     emailedCount: announcement.emailedCount,
     emailedAt: announcement.emailedAt,
@@ -177,7 +178,8 @@ async function emailAudience(announcement: InstanceType<typeof Announcement>, au
           announcement.title,
           ...emailParagraphs(announcement.body),
           ...attachmentLines(announcement.attachments),
-          `Posted by ${author.firstName} ${author.lastName}. You can also read this in the school portal.`,
+          // The super admin is never named to others (see hiddenUsers.ts).
+          `${author.isSuperAdmin ? "" : `Posted by ${author.firstName} ${author.lastName}. `}You can also read this in the school portal.`,
         ],
         button: { label: "Open announcements", path: "/portal/announcements" },
       },
@@ -230,16 +232,16 @@ router.get("/", requireAuth, async (req, res) => {
   const announcements = await Announcement.find(filter)
     .sort({ pinned: -1, publishAt: -1 })
     .limit(50)
-    .populate("author", "firstName lastName");
+    .populate(personFor(req.user, "author"));
   res.json({ announcements: announcements.map(toJson) });
 });
 
 // GET /api/announcements/manage  (every announcement, including scheduled and expired)
-router.get("/manage", requireAuth, requireRole("admin", "staff"), async (_req, res) => {
+router.get("/manage", requireAuth, requireRole("admin", "staff"), async (req, res) => {
   const announcements = await Announcement.find()
     .sort({ createdAt: -1 })
     .limit(200)
-    .populate("author", "firstName lastName");
+    .populate(personFor(req.user, "author"));
   const progress = await mailingProgress(announcements.filter((a) => a.emailedCount > 0).map((a) => a.id as string));
   res.json({ announcements: announcements.map((a) => ({ ...toJson(a), emailProgress: progress.get(a.id as string) })) });
 });
@@ -307,7 +309,7 @@ router.post("/", requireAuth, requireRole("admin", "staff"), async (req, res) =>
     }
   }
 
-  await announcement.populate("author", "firstName lastName");
+  await announcement.populate(personFor(req.user, "author"));
   res.status(201).json({ announcement: toJson(announcement), message });
 });
 
@@ -334,7 +336,7 @@ router.patch("/:id", requireAuth, requireRole("admin", "staff"), async (req, res
 
   await announcement.save();
   if (attachments) await saveAttachments(announcement.id, attachments);
-  await announcement.populate("author", "firstName lastName");
+  await announcement.populate(personFor(req.user, "author"));
   res.json({ announcement: toJson(announcement), message: "Announcement updated." });
 });
 

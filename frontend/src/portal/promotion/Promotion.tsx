@@ -96,7 +96,7 @@ const Promotion = () => {
     if (!plan) return;
     const sure = window.confirm(
       `Promote ${plan.rows.length} students from ${plan.fromYear} to ${plan.toYear}?\n\n` +
-        "Graduates' logins will be switched off. Only the super admin can undo it afterwards.",
+        "Graduates' logins will be switched off. Only the author can undo it afterwards.",
     );
     if (!sure) return;
 
@@ -202,7 +202,7 @@ const Promotion = () => {
           {plan.alreadyRunAt && (
             <p className="portal-notice">
               The {plan.fromYear} classes were already promoted on {formatDate(plan.alreadyRunAt)}. To run it again,
-              the super admin must first undo that promotion below.
+              the author must first undo that promotion below.
             </p>
           )}
 

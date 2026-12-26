@@ -22,6 +22,7 @@ import { REMARK_KINDS, REMARK_MAX, ReportRemark, type RemarkKind } from "./repor
 import { earlierMailings, mailingView, planReportEmails, sendReportEmails } from "./reportEmails.js";
 import { ReportMailing } from "./reportMailing.model.js";
 import { mailingProgress } from "../email/mailingProgress.js";
+import { personFor } from "../users/hiddenUsers.js";
 
 const router = Router();
 router.use(requireAuth);
@@ -329,7 +330,7 @@ router.get("/remarks", requireRole("admin", "staff"), async (req, res) => {
 
   const sheet = await buildBroadsheet(schoolClass, { term: query.term });
   const remarks = await ReportRemark.find({ student: { $in: sheet.rows.map((r) => r.id) }, year: schoolClass.year, term: query.term })
-    .populate("classTeacher.by principal.by", "firstName lastName")
+    .populate(personFor(req.user, "classTeacher.by principal.by"))
     .lean();
   const byStudent = new Map(remarks.map((r) => [String(r.student), r]));
 
@@ -501,7 +502,7 @@ async function reportEmailPlan(input: unknown) {
 router.get("/report-emails/preview", requireRole("admin"), async (req, res) => {
   const plan = await reportEmailPlan(req.query);
   const { recipients: _recipients, classIds: _classIds, ...preview } = plan;
-  res.json({ ...preview, earlier: await earlierMailings(plan) });
+  res.json({ ...preview, earlier: await earlierMailings(plan, req.user!) });
 });
 
 // POST /api/results/report-emails { year, term, classId? } — queue the emails.
@@ -521,8 +522,8 @@ router.post("/report-emails", requireRole("admin"), async (req, res) => {
 });
 
 // GET /api/results/report-emails — the latest 30 mailings, with how far each has got.
-router.get("/report-emails", requireRole("admin"), async (_req, res) => {
-  const mailings = await ReportMailing.find().sort({ createdAt: -1 }).limit(30).populate("sentBy", "firstName lastName").lean();
+router.get("/report-emails", requireRole("admin"), async (req, res) => {
+  const mailings = await ReportMailing.find().sort({ createdAt: -1 }).limit(30).populate(personFor(req.user, "sentBy")).lean();
   const progress = await mailingProgress(mailings.map((m) => String(m._id)));
   res.json({ mailings: mailings.map((m) => ({ ...mailingView(m), progress: progress.get(String(m._id)) })) });
 });

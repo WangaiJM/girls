@@ -11,6 +11,7 @@ import { TimetableEntry } from "../timetable/timetableEntry.model.js";
 import { User } from "../users/user.model.js";
 import { Subject } from "./subject.model.js";
 import { TeachingAssignment } from "./teachingAssignment.model.js";
+import { personFor } from "../users/hiddenUsers.js";
 
 const router = Router();
 router.use(requireAuth, requireRole("admin", "staff"));
@@ -117,7 +118,7 @@ router.get("/assignments", async (req, res) => {
   const assignments = (await TeachingAssignment.find(filter)
     .populate("schoolClass", "grade stream year")
     .populate("subject", "name")
-    .populate("teacher", "firstName lastName")
+    .populate(personFor(req.user, "teacher"))
     .lean()
     .catch(() => [])) as unknown as AssignmentRecord[];
 

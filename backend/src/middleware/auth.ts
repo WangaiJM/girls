@@ -87,7 +87,7 @@ export function isSuperAdmin(user: UserDoc | undefined) {
 // Only the super admin may continue.
 export function requireSuperAdmin(req: Request, _res: Response, next: NextFunction) {
   if (!req.user) throw new ApiError(401, "Please log in.");
-  if (!isSuperAdmin(req.user)) throw new ApiError(403, "Only the super admin can do this.");
+  if (!isSuperAdmin(req.user)) throw new ApiError(403, "Only the author can do this.");
   next();
 }
 

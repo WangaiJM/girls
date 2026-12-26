@@ -1,7 +1,7 @@
 // Classes (grade + stream + year). Admins manage them; staff can view the list.
 import { Router } from "express";
 import { z } from "zod";
-import { requireAuth, requireRole } from "../../middleware/auth.js";
+import { isSuperAdmin, requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { Attendance } from "../attendance/attendance.model.js";
 import { Student } from "../students/student.model.js";
@@ -9,6 +9,7 @@ import { TeachingAssignment } from "../subjects/teachingAssignment.model.js";
 import { TimetableEntry } from "../timetable/timetableEntry.model.js";
 import { User } from "../users/user.model.js";
 import { GRADES, SchoolClass, className } from "./schoolClass.model.js";
+import { personFor } from "../users/hiddenUsers.js";
 
 const router = Router();
 router.use(requireAuth);
@@ -67,7 +68,7 @@ router.get("/", requireRole("admin", "staff"), async (req, res) => {
 
   const classes = (await SchoolClass.find(filter)
     .sort({ year: -1, grade: 1, stream: 1 })
-    .populate("classTeacher", "firstName lastName")
+    .populate(personFor(req.user, "classTeacher"))
     .lean()) as unknown as ClassRecord[];
 
   // Count active students per class in one query.
@@ -81,8 +82,10 @@ router.get("/", requireRole("admin", "staff"), async (req, res) => {
 });
 
 // GET /api/classes/teachers — staff who can be picked as class teacher.
-router.get("/teachers", requireRole("admin"), async (_req, res) => {
-  const teachers = await User.find({ role: { $in: ["staff", "admin"] }, isActive: true })
+router.get("/teachers", requireRole("admin"), async (req, res) => {
+  const filter: Record<string, unknown> = { role: { $in: ["staff", "admin"] }, isActive: true };
+  if (!isSuperAdmin(req.user)) filter.isSuperAdmin = { $ne: true }; // hidden from other admins
+  const teachers = await User.find(filter)
     .sort({ lastName: 1, firstName: 1 })
     .select("firstName lastName position");
   res.json({
@@ -103,7 +106,7 @@ router.post("/", requireRole("admin"), async (req, res) => {
     year: data.year,
     classTeacher: await checkTeacher(data.classTeacherId),
   });
-  await created.populate("classTeacher", "firstName lastName");
+  await created.populate(personFor(req.user, "classTeacher"));
   res.status(201).json({ class: classView(created.toObject() as unknown as ClassRecord) });
 });
 

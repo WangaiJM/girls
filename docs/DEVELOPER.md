@@ -489,6 +489,11 @@ _The principal's own mailbox (principal@), inside the portal under Communication
   - The super admin sees an orange reminder bar in the portal, and the public website shows a blue notice bar at the top (`MaintenanceBar`).
 - **Storage:** one `maintenance` document (on, message, until, who and when), read again at most every 10 seconds by each server.
 
+### ✅ Website and portal: no right-click or inspect shortcuts
+- On every page of the built site, the portal and login pages included (`frontend/src/protect.ts`, called in `main.tsx`), the right-click menu and the shortcuts for the developer tools (F12, Ctrl+Shift+I/J/C/K), View source (Ctrl+U) and Save page (Ctrl+S) are blocked, on Macs too. Off in development.
+- Left alone: form fields, long press on phones, copying and printing.
+- **Only a deterrent:** the browser's own menu still opens these tools, so nothing secret may be in the website's code. Real protection is in the API, which checks every request.
+
 ### ⏳ Card payments (Paystack): fees and donations
 _Planned, not built yet. Some parents pay fees by card, and donors (many abroad) want to give by card._
 

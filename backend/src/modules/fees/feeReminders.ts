@@ -8,6 +8,7 @@ import { User, type UserDoc } from "../users/user.model.js";
 import { fullName, ksh, totalsByStudent } from "./feeHelpers.js";
 import { FeeReminder } from "./feeReminder.model.js";
 import { sendEmail } from "../../services/mailer.js";
+import { namesFor } from "../users/hiddenUsers.js";
 
 export const REMINDER_WAIT_DAYS = 7;
 const DAY = 24 * 60 * 60 * 1000;
@@ -56,12 +57,12 @@ export async function planReminders(minBalance: number) {
 }
 
 // The latest sending, and when reminders may be sent again (undefined = now).
-export async function lastReminder() {
+export async function lastReminder(viewer: UserDoc) {
   const last = await FeeReminder.findOne().sort({ createdAt: -1 }).lean();
   if (!last) return { last: null, canSendAt: undefined };
   const next = last.createdAt.getTime() + REMINDER_WAIT_DAYS * DAY;
   return {
-    last: { at: last.createdAt.toISOString(), by: last.sentByName ?? "", students: last.students, emails: last.emails, minBalance: last.minBalance },
+    last: { at: last.createdAt.toISOString(), by: (await namesFor(viewer))(last.sentByName) ?? "", students: last.students, emails: last.emails, minBalance: last.minBalance },
     canSendAt: next > Date.now() ? new Date(next).toISOString() : undefined,
   };
 }
@@ -70,7 +71,7 @@ const kenyaDay = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { timeZone: "Africa/Nairobi", weekday: "long", day: "numeric", month: "long" });
 
 export async function sendReminders(minBalance: number, by: UserDoc) {
-  const { canSendAt } = await lastReminder();
+  const { canSendAt } = await lastReminder(by);
   if (canSendAt) throw new ApiError(429, `Fee reminders were sent less than ${REMINDER_WAIT_DAYS} days ago. You can send them again on ${kenyaDay(canSendAt)}.`);
 
   const { rows, owing } = await planReminders(minBalance);

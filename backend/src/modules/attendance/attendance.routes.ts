@@ -11,6 +11,7 @@ import { Student } from "../students/student.model.js";
 import { TeachingAssignment } from "../subjects/teachingAssignment.model.js";
 import { User, type UserDoc } from "../users/user.model.js";
 import { ATTENDANCE_STATUSES, Attendance, formatSchoolDate, todayInKenya } from "./attendance.model.js";
+import { personFor } from "../users/hiddenUsers.js";
 
 const router = Router();
 router.use(requireAuth);
@@ -131,7 +132,7 @@ router.get("/register", requireRole("admin", "staff"), async (req, res) => {
 
   const students = await Student.find({ schoolClass: schoolClass._id, status: "active" }).sort({ lastName: 1, firstName: 1 }).lean();
   const records = await Attendance.find({ student: { $in: students.map((s) => s._id) }, date: query.date })
-    .populate("markedBy", "firstName lastName")
+    .populate(personFor(req.user, "markedBy"))
     .lean();
   const recordByStudent = new Map(records.map((r) => [String(r.student), r]));
 

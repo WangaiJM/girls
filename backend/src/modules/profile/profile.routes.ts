@@ -5,7 +5,7 @@
 import express, { Router } from "express";
 import type { Types } from "mongoose";
 import { z } from "zod";
-import { requireAuth } from "../../middleware/auth.js";
+import { isSuperAdmin, requireAuth } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { looksLike } from "../site/media.model.js";
 import { Student } from "../students/student.model.js";
@@ -126,6 +126,8 @@ router.get("/photos/:id", async (req, res) => {
   if (!photo) throw new ApiError(404, "Photo not found.");
 
   const user = req.user!;
+  // To everyone else the super admin doesn't exist (see users/hiddenUsers.ts).
+  if (!isSuperAdmin(user) && (await User.exists({ photo: photo._id, isSuperAdmin: true }))) throw new ApiError(404, "Photo not found.");
   const isStaff = user.role === "admin" || user.role === "staff";
   const isOwn = String(user.photo) === String(photo._id);
   const isFamily =

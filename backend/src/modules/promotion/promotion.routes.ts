@@ -5,6 +5,7 @@ import { requireAuth, requireRole, requireSuperAdmin } from "../../middleware/au
 import { ApiError } from "../../utils/ApiError.js";
 import { buildPlan, runPromotion, summarise, undoPromotion } from "./promotion.js";
 import { PromotionRun, type PromotionEntry } from "./promotionRun.model.js";
+import { personFor } from "../users/hiddenUsers.js";
 
 const router = Router();
 router.use(requireAuth, requireRole("admin"));
@@ -70,11 +71,11 @@ router.post("/run", async (req, res) => {
 });
 
 // GET /api/promotion/runs — the log, newest first.
-router.get("/runs", async (_req, res) => {
+router.get("/runs", async (req, res) => {
   const runs = (await PromotionRun.find()
     .sort({ createdAt: -1 })
-    .populate("runBy", "firstName lastName")
-    .populate("undoneBy", "firstName lastName")
+    .populate(personFor(req.user, "runBy"))
+    .populate(personFor(req.user, "undoneBy"))
     .lean()) as unknown as RunRecord[];
   const latestId = await latestRunId();
   res.json({ runs: runs.map((r) => runView(r, latestId)) });
@@ -83,8 +84,8 @@ router.get("/runs", async (_req, res) => {
 // GET /api/promotion/runs/:id — one run with every student's line.
 router.get("/runs/:id", async (req, res) => {
   const run = (await PromotionRun.findById(req.params.id)
-    .populate("runBy", "firstName lastName")
-    .populate("undoneBy", "firstName lastName")
+    .populate(personFor(req.user, "runBy"))
+    .populate(personFor(req.user, "undoneBy"))
     .lean()
     .catch(() => null)) as unknown as RunRecord | null;
   if (!run) throw new ApiError(404, "Promotion not found.");

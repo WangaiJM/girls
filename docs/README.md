@@ -108,7 +108,7 @@ Phase 9 was done before Phase 8 on purpose: fees with M-Pesa depend on accounts 
   - pictures and PDFs on announcements;
   - the photo gallery managed by the school;
   - profiles and passport photos for everyone;
-  - a super administrator, and a record of every change (the audit log);
+  - an author, and a record of every change (the audit log);
   - students who leave lose access automatically.
 - **23 December:**
   - **Printing:** printouts on the school letterhead (receipts, statements, timetables, report cards).
@@ -121,11 +121,11 @@ Phase 9 was done before Phase 8 on purpose: fees with M-Pesa depend on accounts 
   - **Fees:** invoices emailed to parents, and weekly fee reminders.
   - **Passwords:** "forgot password" by email, and welcome links for new accounts.
   - **Records:** editing a parent's details, and downloading the audit log for Excel.
-  - **M-Pesa:** shown only to the super administrator until it is connected.
+  - **M-Pesa:** shown only to the author until it is connected.
   - **Portal:** a side menu that can shrink to icons.
   - **Gallery:** photos can be moved between albums.
   - **Calendar:** repeating calendar events, and the calendar on phones and Google Calendar.
-  - **Maintenance mode:** the super administrator can close the portal while work is done.
+  - **Maintenance mode:** the author can close the portal while work is done.
   - **Going live:** the new website and the portal are online, with a backup made every day.
 
 ---
@@ -137,7 +137,7 @@ Phase 9 was done before Phase 8 on purpose: fees with M-Pesa depend on accounts 
 | One system | The public website and the portal are one system | One place to maintain, one look, one login page |
 | Logging in | With an email address, or for students their admission number | Not every student has an email address |
 | Passwords | New users get a link to choose their own password (or a temporary one they must change) | Nobody else ever knows a user's final password |
-| Who sees what | Admins, staff (by position, e.g. Principal, Bursar), students, parents, plus one super administrator | Each person sees only what concerns them |
+| Who sees what | Admins, staff (by position, e.g. Principal, Bursar), students, parents, plus one author | Each person sees only what concerns them |
 | Results | Hidden from students and parents until the school releases them; missed tests aren't counted as zero | The school controls when results are seen, and the averages stay fair |
 | Money | Payments are never deleted, only cancelled with a reason; every payment has a receipt number | A complete, trustworthy record for audits |
 | Website text | The school edits it in the portal; the original text is always kept and can be restored | Mistakes can be undone |
@@ -152,8 +152,8 @@ Phase 9 was done before Phase 8 on purpose: fees with M-Pesa depend on accounts 
 - **Private records:** results, fees, attendance and photos are only shown to people who are logged in, and only to those who should see them. A parent sees only her own daughters.
 - **Locked out at once:** a switched-off account is locked out immediately, including students who leave the school.
 - **A record of every change:** the audit log records every change and every login: who, what and when. It can't be edited.
-- **Maintenance mode:** while the system is being worked on (for example when the school's data is first imported), the super administrator can close the portal with one switch. Everyone else sees a "We'll be back soon" page with a message and the expected time back, and can't log in. The public website stays open with a short notice, and M-Pesa payments are still received.
-- **Risky actions are limited:** sensitive actions (managing administrator accounts, undoing a promotion, restoring a web page) are limited to the super administrator.
+- **Maintenance mode:** while the system is being worked on (for example when the school's data is first imported), the author can close the portal with one switch. Everyone else sees a "We'll be back soon" page with a message and the expected time back, and can't log in. The public website stays open with a short notice, and M-Pesa payments are still received.
+- **Risky actions are limited:** sensitive actions (managing administrator accounts, undoing a promotion, restoring a web page) are limited to the author.
 - **Passwords:** they are stored scrambled, and a password reset link works once and only for an hour.
 - **Email:** emails never contain marks or other private details. They link to the portal instead.
 - **Backups:** all records, including uploaded photos and documents, are kept in one database, so a backup covers everything. A backup is made automatically every day, and the last 14 are kept.

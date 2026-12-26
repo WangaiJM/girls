@@ -6,10 +6,11 @@ import { Types } from "mongoose";
 import { sendEmail } from "../../services/mailer.js";
 import { SchoolClass, className } from "../classes/schoolClass.model.js";
 import { Student } from "../students/student.model.js";
-import { User } from "../users/user.model.js";
+import { User, type UserDoc } from "../users/user.model.js";
 import { Assessment } from "./assessment.model.js";
 import { buildBroadsheet } from "./broadsheet.js";
 import { ReportMailing } from "./reportMailing.model.js";
+import { personFor } from "../users/hiddenUsers.js";
 
 type ClassRecord = { _id: Types.ObjectId; grade: number; stream: string; year: number };
 type Daughter = { id: string; name: string; className: string };
@@ -96,10 +97,10 @@ function noParentReason(parents: { isActive?: boolean; email?: string | null; em
 }
 
 // Earlier mailings for the same term that covered any of these classes.
-export async function earlierMailings(plan: ReportEmailPlan) {
+export async function earlierMailings(plan: ReportEmailPlan, viewer: UserDoc) {
   const earlier = await ReportMailing.find({ year: plan.year, term: plan.term, classes: { $in: plan.classIds } })
     .sort({ createdAt: -1 })
-    .populate("sentBy", "firstName lastName")
+    .populate(personFor(viewer, "sentBy"))
     .lean();
   return earlier.map(mailingView);
 }

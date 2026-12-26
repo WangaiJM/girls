@@ -14,6 +14,7 @@ import { User, type UserDoc } from "../users/user.model.js";
 import { EVENT_CATEGORIES, SchoolEvent } from "./event.model.js";
 import { calendarFeed } from "./ical.js";
 import { REPEATS, addDays, isOccurrence, occurrences, repeatProblem, seriesLastDate } from "./repeat.js";
+import { personFor } from "../users/hiddenUsers.js";
 
 const router = Router();
 
@@ -72,7 +73,7 @@ function eventView(e: EventRecord, on?: { startDate: string; endDate: string }) 
     endTime: e.endTime || undefined,
     location: e.location || undefined,
     audience: e.audience,
-    authorId: String(author?._id ?? e.author),
+    authorId: String(author?._id ?? e.author ?? ""),
     authorName: author?.firstName ? `${author.firstName} ${author.lastName}` : undefined,
     ...(e.repeat && e.repeat !== "none"
       ? { repeat: e.repeat, repeatUntil: e.repeatUntil || undefined, seriesStartDate: e.startDate, seriesEndDate: e.endDate }
@@ -229,7 +230,7 @@ router.get("/", requireAuth, async (req, res) => {
   const events = (await SchoolEvent.find(filter)
     .sort({ startDate: 1, startTime: 1 })
     .limit(500)
-    .populate("author", "firstName lastName")
+    .populate(personFor(req.user, "author"))
     .lean()) as unknown as EventRecord[];
   res.json({ events: datesInRange(events, from, to).slice(0, 1000) });
 });

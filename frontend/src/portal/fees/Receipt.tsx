@@ -71,7 +71,7 @@ const Receipt = () => {
         )}
         {payment.isVoid && (
           <p className="receipt__balance">
-            Voided by {payment.voidedByName}: {payment.voidReason?.replace(/\.$/, "")}. This payment does not count
+            Voided{payment.voidedByName && ` by ${payment.voidedByName}`}: {payment.voidReason?.replace(/\.$/, "")}. This payment does not count
             towards her fees.
           </p>
         )}

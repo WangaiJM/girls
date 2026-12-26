@@ -62,8 +62,8 @@ This project holds the school's **public website** and its **school management s
 - **Private records:** results, fees and photos are only shown to people who are logged in and allowed to see them.
 - **Results:** they stay hidden until the school releases them.
 - **Money:** payments are never deleted, only cancelled with a reason.
-- **Audit log:** every change and login is recorded for the super administrator.
-- **Maintenance mode:** while work is done on the system, the super administrator can close the portal for everyone else, who then see a "We'll be back soon" page; the public website stays open.
+- **Audit log:** every change and login is recorded for the author.
+- **Maintenance mode:** while work is done on the system, the author can close the portal for everyone else, who then see a "We'll be back soon" page; the public website stays open.
 
 ### Progress
 - All ten features the school asked for are built and tested (December 2026), with many improvements since.

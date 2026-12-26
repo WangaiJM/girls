@@ -6,6 +6,7 @@ import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { looksLike, MAX_IMAGE_BYTES, MAX_PDF_BYTES, Media, MEDIA_TYPES } from "./media.model.js";
 import { mediaUsage } from "./pageContent.model.js";
+import { personFor } from "../users/hiddenUsers.js";
 
 const router = Router();
 
@@ -47,11 +48,11 @@ router.get("/:id", async (req, res) => {
 // ---------- Admins ----------
 
 // GET /api/media — every uploaded file (without its contents), newest first, with the pages using it.
-router.get("/", requireAuth, requireRole("admin"), async (_req, res) => {
+router.get("/", requireAuth, requireRole("admin"), async (req, res) => {
   const files = (await Media.find()
     .select("-data")
     .sort({ createdAt: -1 })
-    .populate("uploadedBy", "firstName lastName")
+    .populate(personFor(req.user, "uploadedBy"))
     .lean()) as unknown as MediaRecord[];
   const usage = await mediaUsage();
   res.json({ media: files.map((m) => mediaView(m, usage.get(String(m._id)))) });

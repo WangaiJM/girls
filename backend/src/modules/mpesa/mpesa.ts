@@ -51,7 +51,7 @@ export async function startPrompt(data: {
   student: { _id: Types.ObjectId; admissionNo: string };
   phone: string;
   amount: number;
-  user: { _id: Types.ObjectId; firstName: string; lastName: string };
+  user: { _id: Types.ObjectId; firstName: string; lastName: string; isSuperAdmin?: boolean | null };
 }) {
   if (mpesaMode === "off") throw new ApiError(400, "M-Pesa payments are not switched on yet.");
 
@@ -78,7 +78,8 @@ export async function startPrompt(data: {
     merchantRequestId: sent.merchantRequestId,
     simulated: mpesaMode === "simulate",
     requestedBy: data.user._id,
-    requestedByName: `${data.user.firstName} ${data.user.lastName}`,
+    // Left out for the super admin: it goes into the payment's note, which others read.
+    requestedByName: data.user.isSuperAdmin ? undefined : `${data.user.firstName} ${data.user.lastName}`,
   });
 }
 

@@ -11,6 +11,7 @@ import { Subject } from "../subjects/subject.model.js";
 import { User } from "../users/user.model.js";
 import { checkLetterhead } from "./letterhead.js";
 import { PageContent, SITE_PAGES } from "./pageContent.model.js";
+import { personFor } from "../users/hiddenUsers.js";
 
 const router = Router();
 
@@ -67,8 +68,8 @@ router.get("/numbers", async (_req, res) => {
 // ---------- Admins ----------
 
 // GET /api/site/pages — when each page was last changed and by whom.
-router.get("/pages", requireAuth, requireRole("admin"), async (_req, res) => {
-  const docs = (await PageContent.find().populate("updatedBy", "firstName lastName").lean()) as unknown as PageRecord[];
+router.get("/pages", requireAuth, requireRole("admin"), async (req, res) => {
+  const docs = (await PageContent.find().populate(personFor(req.user, "updatedBy")).lean()) as unknown as PageRecord[];
   const pages = docs.map((d) => ({
     page: d.page,
     changedFields: Object.keys(d.content ?? {}).length,
@@ -87,7 +88,7 @@ router.put("/pages/:page", requireAuth, requireRole("admin"), async (req, res) =
   const existing = (await PageContent.findOne({ page }).lean()) as unknown as PageRecord | null;
   // Throwing away all of a page's changes at once is for the super admin only.
   const isRestore = Object.keys(content).length === 0 && Object.keys(existing?.content ?? {}).length > 0;
-  if (isRestore && !isSuperAdmin(req.user)) throw new ApiError(403, "Only the super admin can restore a page to its original text.");
+  if (isRestore && !isSuperAdmin(req.user)) throw new ApiError(403, "Only the author can restore a page to its original text.");
   await PageContent.updateOne(
     { page },
     { $set: { content, previous: existing?.content ?? {}, updatedBy: req.user!._id } },
